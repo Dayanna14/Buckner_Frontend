@@ -1,0 +1,111 @@
+.pantalla {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 32px 20px;
+  box-sizing: border-box;
+}
+
+.marca {
+  text-align: center;
+}
+.nombre {
+  margin: 0;
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 46px;
+  background: var(--rb-boton-brillo);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(203, 162, 234, 0.45));
+}
+.destello {
+  font-size: 30px;
+  vertical-align: middle;
+}
+.residencia {
+  margin: 4px 0 0;
+  letter-spacing: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--rb-dorado);
+}
+
+.tarjeta {
+  width: 100%;
+  max-width: 400px;
+  box-sizing: border-box;
+  padding: 28px 24px;
+  border: 1px solid rgba(203, 162, 234, 0.25);
+  box-shadow: 0 0 30px rgba(40, 104, 198, 0.25);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.saludo {
+  margin: 0;
+  font-size: 28px;
+  color: var(--rb-lavanda);
+}
+h1 {
+  font-size: 26px;
+}
+.intro {
+  margin: 0 0 6px;
+  color: var(--rb-niebla);
+}
+
+.enlace {
+  align-self: flex-end;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--rb-celeste);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ayuda,
+.error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.ayuda {
+  background: rgba(145, 210, 244, 0.12);
+  color: var(--rb-niebla);
+}
+.error {
+  background: rgba(248, 113, 113, 0.15);
+  color: var(--rb-error);
+  font-weight: 700;
+}
+
+.ingresar {
+  height: 50px;
+  font-size: 16px;
+}
+
+.apoyo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--rb-gris-lunar);
+  font-size: 12px;
+  font-weight: 600;
+}
+.apoyo img {
+  height: 30px;
+}

@@ -1,0 +1,54 @@
+// Tema de Angular Material para RedBeca (paleta "Cosmos": cielo de noche con luces)
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  color-scheme: dark;
+
+  // Tema base de Material 3 en modo oscuro
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$violet-palette,
+        theme-type: dark,
+      ),
+      typography: (
+        plain-family: 'Nunito',
+        brand-family: 'Fraunces',
+      ),
+      density: 0,
+    )
+  );
+
+  // Colores exactos de la guía de estilo Cosmos (reemplazan los del tema base)
+  @include mat.theme-overrides(
+    (
+      primary: #2868c6,
+      on-primary: #ffffff,
+      primary-container: #3f3381,
+      on-primary-container: #ffffff,
+      secondary: #cba2ea,
+      on-secondary: #101c29,
+      tertiary: #ed9e6f,
+      on-tertiary: #101c29,
+      error: #f87171,
+      on-error: #101c29,
+      surface: #0a1c3d,
+      on-surface: #ffffff,
+      on-surface-variant: #d6e2f5,
+      surface-container: #1d1f5a,
+      surface-container-high: #1d1f5a,
+      surface-container-highest: #2d1f44,
+      outline: #9fb3d1,
+      outline-variant: #3f3381,
+    )
+  );
+}
+
+body {
+  margin: 0;
+  height: 100%;
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}

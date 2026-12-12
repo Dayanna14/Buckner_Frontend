@@ -1,0 +1,8 @@
+<div class="contenedor">
+  <div class="tarjeta-destacada">
+    <p class="saludo">Hola, {{ username }}</p>
+    <h1>Ya estás dentro de RedBeca ✦</h1>
+    <p class="subtitulo">Tu rol: <span class="mono">{{ roles.join(', ') }}</span></p>
+  </div>
+  <button matButton="outlined" (click)="cerrarSesion()">Cerrar sesión</button>
+</div>

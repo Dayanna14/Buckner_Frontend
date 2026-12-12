@@ -1,0 +1,13 @@
+.contenedor {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 48px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.saludo {
+  margin: 0 0 6px;
+  font-size: 32px;
+  color: var(--rb-dorado);
+}

@@ -1,0 +1,82 @@
+<div class="pantalla">
+  <header class="marca">
+    <p class="nombre">Red <span class="destello">✦</span> Beca</p>
+    <p class="residencia">RESIDENCIA JUVENIL</p>
+  </header>
+
+  <div class="tarjeta">
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <p class="saludo">¡Hola de nuevo!</p>
+      <h1>Iniciar sesión</h1>
+      <p class="intro">Ingresa con tu usuario y contraseña de la casa.</p>
+
+      @if (sesionExpirada) {
+        <p class="ayuda" role="status">
+          <mat-icon aria-hidden="true">schedule</mat-icon>
+          Tu sesión expiró. Vuelve a ingresar para seguir donde estabas.
+        </p>
+      }
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Usuario</mat-label>
+        <mat-icon matPrefix aria-hidden="true">person</mat-icon>
+        <input matInput type="text" formControlName="username" autocomplete="username" />
+        @if (form.controls.username.hasError('required')) {
+          <mat-error>Ingresa tu usuario.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Contraseña</mat-label>
+        <mat-icon matPrefix aria-hidden="true">lock</mat-icon>
+        <input
+          matInput
+          [type]="ocultarClave() ? 'password' : 'text'"
+          formControlName="password"
+          autocomplete="current-password"
+        />
+        <button
+          type="button"
+          matIconButton
+          matSuffix
+          (click)="alternarClave()"
+          [attr.aria-label]="ocultarClave() ? 'Mostrar contraseña' : 'Ocultar contraseña'"
+          [attr.aria-pressed]="!ocultarClave()"
+        >
+          <mat-icon aria-hidden="true">{{ ocultarClave() ? 'visibility' : 'visibility_off' }}</mat-icon>
+        </button>
+        @if (form.controls.password.hasError('required')) {
+          <mat-error>Ingresa tu contraseña.</mat-error>
+        }
+      </mat-form-field>
+
+      <button type="button" class="enlace" (click)="verOlvide = !verOlvide">¿Olvidaste tu contraseña?</button>
+      @if (verOlvide) {
+        <p class="ayuda" role="note">
+          <mat-icon aria-hidden="true">support_agent</mat-icon>
+          Pídele a la asistenta de la casa que te dé una contraseña nueva.
+        </p>
+      }
+
+      @if (errorMessage) {
+        <p class="error" role="alert">{{ errorMessage }}</p>
+      }
+
+      <button type="submit" matButton="filled" class="btn-brillo ingresar" [disabled]="submitting">
+        {{ submitting ? 'Ingresando…' : 'Ingresar' }}
+      </button>
+
+      @if (despertando) {
+        <p class="ayuda" role="status">
+          <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+          Despertando el servidor, la primera vez del día puede tardar hasta un minuto…
+        </p>
+      }
+    </form>
+  </div>
+
+  <footer class="apoyo">
+    <span>con el apoyo de</span>
+    <img src="img/logo/buckner-peru-blanco.png" alt="Buckner Perú" />
+  </footer>
+</div>
