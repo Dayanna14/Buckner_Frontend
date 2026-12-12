@@ -1,0 +1,45 @@
+@if (esAdmin) {
+  <!-- ===== Panel de la asistenta: barra lateral ===== -->
+  <nav class="lateral" aria-label="Menú principal">
+    <a class="marca" routerLink="/inicio">
+      <span class="logo-casa">✦</span>
+      <span>
+        <span class="marca-nombre">Red✦Beca</span>
+        <span class="marca-sub">Panel de la asistenta</span>
+      </span>
+    </a>
+
+    @for (grupo of gruposAdmin; track grupo.titulo) {
+      <p class="grupo">{{ grupo.titulo }}</p>
+      @for (op of grupo.opciones; track op.ruta) {
+        <a class="opcion" [routerLink]="op.ruta" routerLinkActive="activa">
+          <mat-icon aria-hidden="true">{{ op.icono }}</mat-icon>
+          {{ op.texto }}
+        </a>
+      }
+    }
+
+    <div class="pie">
+      <div class="usuaria">
+        <span class="avatar">{{ inicial }}</span>
+        <span>
+          <span class="usuaria-nombre">{{ apodo }}</span>
+          <span class="usuaria-rol">{{ rolTexto }}</span>
+        </span>
+      </div>
+      <button mat-icon-button matTooltip="Cerrar sesión" aria-label="Cerrar sesión" (click)="cerrarSesion()">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </div>
+  </nav>
+} @else {
+  <!-- ===== App de las chicas: barra de abajo ===== -->
+  <nav class="abajo" aria-label="Menú principal">
+    @for (op of opcionesChicas; track op.ruta) {
+      <a class="tab" [routerLink]="op.ruta" routerLinkActive="activa">
+        <mat-icon aria-hidden="true">{{ op.icono }}</mat-icon>
+        <span>{{ op.texto }}</span>
+      </a>
+    }
+  </nav>
+}

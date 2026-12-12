@@ -1,8 +1,27 @@
-<div class="contenedor">
-  <div class="tarjeta-destacada">
-    <p class="saludo">Hola, {{ username }}</p>
-    <h1>Ya estás dentro de RedBeca ✦</h1>
-    <p class="subtitulo">Tu rol: <span class="mono">{{ roles.join(', ') }}</span></p>
-  </div>
-  <button matButton="outlined" (click)="cerrarSesion()">Cerrar sesión</button>
-</div>
+<app-menucomponent></app-menucomponent>
+
+@if (esAdmin) {
+  <!-- ===== Resumen de la asistenta ===== -->
+  <main class="pagina">
+    <section class="tarjeta-destacada hero">
+      <p class="sub">{{ saludoHora }}, {{ apodo }} 👋</p>
+      <h1>Así va la casa hoy</h1>
+      <p class="nota">Aquí irán los números del día, los gráficos de gastos y las zonas.</p>
+    </section>
+  </main>
+} @else {
+  <!-- ===== Hoy de las chicas ===== -->
+  <main class="pagina-movil">
+    <header class="cabecera">
+      <span class="avatar">{{ apodo.charAt(0).toUpperCase() }}</span>
+      <div>
+        <p class="fecha">{{ hoy | date: "EEEE d 'de' MMMM" }}</p>
+        <p class="saludo">Hola, {{ apodo }}</p>
+      </div>
+    </header>
+    <section class="tarjeta-destacada">
+      <p class="sub">MI ZONA ESTA SEMANA</p>
+      <p class="nota">Aquí irá tu zona, la entrega y tus pendientes.</p>
+    </section>
+  </main>
+}

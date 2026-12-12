@@ -150,3 +150,20 @@ h1 + .subtitulo {
 .noti-error { --mat-snack-bar-button-color: var(--rb-error); }
 .noti-error .mdc-snackbar__surface { border-left-color: var(--rb-error); }
 .noti-error .mat-mdc-simple-snack-bar .mat-mdc-snack-bar-label::before { content: 'error'; color: var(--rb-error); }
+
+/* ===== Contenedor de las páginas =====
+   .pagina       → vistas de la asistenta: deja espacio a la izquierda para la barra lateral
+   .pagina-movil → vistas de las chicas: deja espacio abajo para la barra de abajo */
+.pagina {
+  box-sizing: border-box;
+  max-width: 1180px;
+  margin-left: 232px;
+  padding: 28px 24px;
+}
+.pagina-movil {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 16px 110px;
+}

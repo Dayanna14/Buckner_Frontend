@@ -1,9 +1,14 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeEsPe from '@angular/common/locales/es-PE';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth-interceptor';
+
+// Fechas y números en español de Perú ("viernes 11 de diciembre", S/)
+registerLocaleData(localeEsPe);
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -13,5 +18,6 @@ export const appConfig: ApplicationConfig = {
     // Fechas en formato DD/MM/AAAA (Perú) en todos los datepicker
     provideNativeDateAdapter(),
     { provide: MAT_DATE_LOCALE, useValue: 'es-PE' },
+    { provide: LOCALE_ID, useValue: 'es-PE' },
   ],
 };

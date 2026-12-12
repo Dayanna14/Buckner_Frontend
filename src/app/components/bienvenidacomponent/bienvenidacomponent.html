@@ -1,0 +1,98 @@
+<div class="pantalla">
+  <!-- Filtro de "viento" para el pelo (ondas que se mueven) -->
+  <svg class="filtros" aria-hidden="true">
+    <filter id="viento">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed="3">
+        <animate attributeName="baseFrequency" dur="6s" values="0.012 0.03;0.016 0.036;0.012 0.03" repeatCount="indefinite" />
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" scale="6" />
+    </filter>
+  </svg>
+
+  <!-- Las 5 escenas una encima de otra: solo la actual se ve -->
+  <div class="escenario">
+    @for (escena of escenas; track escena.imagen; let i = $index) {
+      @if (escena.capas; as capas) {
+        <!-- Títere: piezas que se mueven solas + efectos + viento en el pelo -->
+        <div class="ilustracion titere" [class.activa]="i === actual()">
+          <img class="capa" [src]="capas.base" [alt]="escena.titulo" />
+          @for (zona of capas.viento ?? []; track zona) {
+            <img class="capa viento" [src]="capas.base" alt="" [style.clip-path]="zona" />
+          }
+          @for (ef of capas.efectos ?? []; track $index) {
+            <div
+              class="efecto"
+              [class]="'efecto ' + ef.tipo"
+              [style.left.%]="ef.left"
+              [style.top.%]="ef.top"
+              [style.width.%]="ef.width"
+              [style.height.%]="ef.height"
+            >
+              @if (ef.tipo !== 'luz') {
+                @for (n of particulas; track n) {
+                  <span [style.left.%]="n * 16 + 4" [style.animation-delay.s]="n * 0.35"></span>
+                }
+              }
+            </div>
+          }
+          @for (pz of capas.piezas; track pz.src) {
+            <img
+              class="pieza"
+              [class]="'pieza ' + pz.anim"
+              [src]="pz.src"
+              alt=""
+              [style.left.%]="pz.left"
+              [style.top.%]="pz.top"
+              [style.width.%]="pz.width"
+            />
+          }
+        </div>
+      } @else {
+        <img class="ilustracion" [class.activa]="i === actual()" [src]="escena.imagen" [alt]="escena.titulo" />
+      }
+    }
+    <!-- Brillos que titilan -->
+    @for (b of brillos; track $index) {
+      <span class="brillo" [style.top.%]="b.top" [style.left.%]="b.left" [style.animation-delay.s]="b.retraso">✦</span>
+    }
+  </div>
+  <div class="degradado"></div>
+
+  @if (!esUltima) {
+    <button type="button" class="saltar" (click)="saltar()">Saltar</button>
+  }
+
+  <div class="contenido">
+    <p class="nombre">Red <span class="destello">✦</span> Beca</p>
+    <p class="residencia">RESIDENCIA JUVENIL</p>
+
+    <!-- Se repinta en cada escena para que el texto vuelva a animarse -->
+    @for (escena of [escenas[actual()]]; track actual()) {
+      <div class="textos">
+        <h1>{{ escena.titulo }}</h1>
+        <p>{{ escena.texto }}</p>
+      </div>
+    }
+
+    <div class="puntos" role="tablist" aria-label="Escenas de la bienvenida">
+      @for (escena of escenas; track escena.imagen; let i = $index) {
+        <button
+          type="button"
+          class="punto"
+          [class.activo]="i === actual()"
+          [attr.aria-label]="escena.titulo"
+          (click)="irA(i)"
+        ></button>
+      }
+    </div>
+
+    @if (esUltima) {
+      <button type="button" class="btn-brillo empezar" (click)="empezar()">Empezar →</button>
+    }
+
+    <footer class="apoyo">
+      <span>con el apoyo de</span>
+      <img src="img/logo/buckner-peru-blanco.png" alt="Buckner Perú" />
+    </footer>
+  </div>
+</div>

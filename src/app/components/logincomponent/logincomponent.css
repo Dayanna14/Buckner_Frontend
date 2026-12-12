@@ -17,6 +17,8 @@
   font-family: 'Fraunces', serif;
   font-weight: 700;
   font-size: 46px;
+  line-height: 1.25;
+  padding-top: 4px;
   background: var(--rb-boton-brillo);
   -webkit-background-clip: text;
   background-clip: text;

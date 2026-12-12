@@ -1,13 +1,44 @@
-.contenedor {
-  max-width: 480px;
-  margin: 0 auto;
-  padding: 48px 20px;
+.hero h1 {
+  font-size: 32px;
+  margin: 6px 0 10px;
+}
+.sub {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--rb-niebla);
+}
+.nota {
+  margin: 6px 0 0;
+  color: var(--rb-gris-lunar);
+}
+.cabecera {
   display: flex;
-  flex-direction: column;
-  gap: 20px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--rb-boton-brillo);
+  color: var(--rb-medianoche);
+  font: 700 20px 'Fraunces', serif;
+}
+.fecha {
+  margin: 0;
+  font-size: 13px;
+  color: var(--rb-niebla);
+}
+.fecha::first-letter {
+  text-transform: uppercase;
 }
 .saludo {
-  margin: 0 0 6px;
+  margin: 0;
   font-size: 32px;
-  color: var(--rb-dorado);
+  line-height: 1;
 }
