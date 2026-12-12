@@ -1,0 +1,81 @@
+<main class="pagina" [class.con-barra-abajo]="!esAdmin">
+    <div class="header-section">
+        <div>
+            <h1 class="titulo-principal">Limpieza y turnos</h1>
+            <p class="subtitulo-principal">Quién tiene cada zona, quién cocina, quién compra y quién saca la basura.</p>
+        </div>
+        <div class="botones">
+            <a mat-stroked-button class="btn-secundario" routerLink="/limpieza/entregas"><mat-icon>fact_check</mat-icon> Entregas por resolver</a>
+            <button mat-flat-button class="btn-registrar" routerLink="/limpieza/insertar"><mat-icon>add</mat-icon> Registrar turno</button>
+        </div>
+    </div>
+
+    <div class="tarjeta card-table">
+        <table mat-table [dataSource]="dataSource">
+
+            <ng-container matColumnDef="c1">
+                <th mat-header-cell *matHeaderCellDef> Chica </th>
+                <td mat-cell *matCellDef="let element"> <span class="fuerte">{{ element.usuarioApodo }}</span> </td>
+            </ng-container>
+
+            <ng-container matColumnDef="c2">
+                <th mat-header-cell *matHeaderCellDef> Tipo </th>
+                <td mat-cell *matCellDef="let element"> <span class="chip">{{ element.tipo }}</span> </td>
+            </ng-container>
+
+            <ng-container matColumnDef="c3">
+                <th mat-header-cell *matHeaderCellDef> Zona </th>
+                <td mat-cell *matCellDef="let element"> {{ element.zonaNombre ?? '—' }} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="c4">
+                <th mat-header-cell *matHeaderCellDef> Inicio </th>
+                <td mat-cell *matCellDef="let element"> <span class="mono">{{ element.fechaInicio ? (element.fechaInicio | date: 'dd/MM/yyyy') : '—' }}</span> </td>
+            </ng-container>
+
+            <ng-container matColumnDef="c5">
+                <th mat-header-cell *matHeaderCellDef> Fin </th>
+                <td mat-cell *matCellDef="let element"> <span class="mono">{{ element.fechaFin ? (element.fechaFin | date: 'dd/MM/yyyy') : '—' }}</span> </td>
+            </ng-container>
+
+            <ng-container matColumnDef="c6">
+                <th mat-header-cell *matHeaderCellDef> Cumplido </th>
+                <td mat-cell *matCellDef="let element"> <span class="chip" [class.chip-si]="element.cumplido" [class.chip-no]="!element.cumplido">{{ element.cumplido ? 'Sí' : 'No' }}</span> </td>
+            </ng-container>
+
+
+            <ng-container matColumnDef="c7">
+                <th mat-header-cell *matHeaderCellDef class="text-center"> Eliminar </th>
+                <td mat-cell *matCellDef="let element" class="text-center">
+                    <button mat-icon-button class="btn-eliminar" aria-label="Eliminar" (click)="eliminar(element)"><mat-icon>delete</mat-icon></button>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="c8">
+                <th mat-header-cell *matHeaderCellDef class="text-center"> Editar </th>
+                <td mat-cell *matCellDef="let element" class="text-center">
+                    <button mat-icon-button class="btn-editar" aria-label="Editar" [routerLink]="['/limpieza/editar', element.idTurno]"><mat-icon>edit</mat-icon></button>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            <tr class="mat-row" *matNoDataRow>
+                <td class="no-data" [attr.colspan]="displayedColumns.length">Todavía no hay registros.</td>
+            </tr>
+        </table>
+        <mat-paginator [pageSizeOptions]="[10, 20]" showFirstLastButtons></mat-paginator>
+    </div>
+</main>
+
+<ng-template #dialogEliminar let-obj>
+    <div class="icono-eliminar"><mat-icon aria-hidden="true">delete</mat-icon></div>
+    <h2 mat-dialog-title>¿Eliminar el turno «{{ obj.usuarioApodo }}»?</h2>
+    <mat-dialog-content>
+        <p class="texto-dialogo">Se borrará de RedBeca. Esta acción no se puede deshacer.</p>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end" class="acciones-dialogo">
+        <button mat-stroked-button [mat-dialog-close]="false" cdkFocusInitial>Cancelar</button>
+        <button mat-flat-button class="btn-confirmar" [mat-dialog-close]="true">Eliminar</button>
+    </mat-dialog-actions>
+</ng-template>

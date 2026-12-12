@@ -1,0 +1,58 @@
+<main class="pagina">
+  <nav class="migas">
+    <a routerLink="/facturas/listar">Facturas</a>
+    <span>/</span>
+    <span>Vueltos pendientes</span>
+  </nav>
+
+  <h1>Vueltos pendientes</h1>
+  <p class="subtitulo">Compras donde todavía no se devolvió el vuelto. Cuando lo recibas, edítala y marca «Vuelto recibido».</p>
+
+  <div class="tarjeta card-table">
+    <table mat-table [dataSource]="dataSource">
+
+      <ng-container matColumnDef="c1">
+        <th mat-header-cell *matHeaderCellDef> Fecha </th>
+        <td mat-cell *matCellDef="let element"> <span class="mono">{{ element.fecha | date: 'dd/MM/yyyy' }}</span> </td>
+      </ng-container>
+
+      <ng-container matColumnDef="c2">
+        <th mat-header-cell *matHeaderCellDef> Compró </th>
+        <td mat-cell *matCellDef="let element"> <span class="fuerte">{{ element.usuarioApodo }}</span> </td>
+      </ng-container>
+
+      <ng-container matColumnDef="c3">
+        <th mat-header-cell *matHeaderCellDef> Lista </th>
+        <td mat-cell *matCellDef="let element"> <span class="chip">{{ element.listaTipo }}</span> </td>
+      </ng-container>
+
+      <ng-container matColumnDef="c4">
+        <th mat-header-cell *matHeaderCellDef> Entregado </th>
+        <td mat-cell *matCellDef="let element"> <span class="mono">{{ element.montoRecibido !== null ? (element.montoRecibido | currency: 'PEN' : 'S/ ') : '—' }}</span> </td>
+      </ng-container>
+
+      <ng-container matColumnDef="c5">
+        <th mat-header-cell *matHeaderCellDef> Total </th>
+        <td mat-cell *matCellDef="let element"> <span class="mono">{{ element.total | currency: 'PEN' : 'S/ ' }}</span> </td>
+      </ng-container>
+
+      <ng-container matColumnDef="c6">
+        <th mat-header-cell *matHeaderCellDef> Vuelto </th>
+        <td mat-cell *matCellDef="let element"> <span class="mono alerta">{{ element.montoRecibido !== null ? ((element.montoRecibido - element.total) | currency: 'PEN' : 'S/ ') : '—' }}</span> </td>
+      </ng-container>
+
+      <ng-container matColumnDef="c7">
+        <th mat-header-cell *matHeaderCellDef class="text-center"> Editar </th>
+        <td mat-cell *matCellDef="let element" class="text-center">
+          <button mat-icon-button class="btn-editar" aria-label="Editar" [routerLink]="['/facturas/editar', element.idComprobante]"><mat-icon>edit</mat-icon></button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="no-data" [attr.colspan]="displayedColumns.length"><mat-icon>savings</mat-icon><br />No hay vueltos pendientes.</td>
+      </tr>
+    </table>
+  </div>
+</main>

@@ -1,0 +1,74 @@
+<main class="pagina" [class.con-barra-abajo]="!esAdmin">
+  <nav class="migas">
+    <a routerLink="/menus/listar">Menús del mes</a>
+    <span>/</span>
+    <span>Editar</span>
+  </nav>
+
+  <h1>Editar menú</h1>
+  <p class="subtitulo">Corrige los datos y guarda los cambios.</p>
+
+  <div class="grid">
+    @if (noEncontrado) {
+      <div class="tarjeta vacio">
+        <mat-icon>error_outline</mat-icon>
+        <p>No se encontró el menú.</p>
+        <a mat-stroked-button routerLink="/menus/listar">Volver a la lista</a>
+      </div>
+    } @else {
+    <form class="tarjeta formulario" [formGroup]="form" (ngSubmit)="actualizar()">
+      <h2>Datos</h2>
+        <div class="campos">
+        <div class="campo">
+        <label class="etiqueta" for="mes">Mes (elige el día 1) *</label>
+        <mat-form-field appearance="outline">
+          <mat-icon matPrefix>event</mat-icon>
+          <input matInput id="mes" type="date" formControlName="mes" />
+          @if (form.get('mes')?.hasError('required')) {
+            <mat-error>Campo obligatorio</mat-error>
+          }
+        </mat-form-field>
+        </div>
+        <div class="campo">
+        <label class="etiqueta" for="delegadaId">Delegada *</label>
+        <mat-form-field appearance="outline">
+          <mat-icon matPrefix>workspace_premium</mat-icon>
+          <mat-select formControlName="delegadaId" placeholder="Elige una opción">
+            @for (x of listaUsuarias; track x.id) {
+              <mat-option [value]="x.id">{{ x.apodo }}</mat-option>
+            }
+          </mat-select>
+          @if (form.get('delegadaId')?.hasError('required')) {
+            <mat-error>Campo obligatorio</mat-error>
+          }
+        </mat-form-field>
+        </div>
+        <div class="campo">
+        <label class="etiqueta" for="fechaPublicacion">Fecha de publicación</label>
+        <mat-form-field appearance="outline">
+          <mat-icon matPrefix>event</mat-icon>
+          <input matInput id="fechaPublicacion" type="date" formControlName="fechaPublicacion" />
+        </mat-form-field>
+        </div>
+        </div>
+        <div class="interruptores">
+          <mat-slide-toggle formControlName="publicadoAutomatico">Se publica solo</mat-slide-toggle>
+        </div>
+
+      <div class="acciones">
+        <a mat-stroked-button routerLink="/menus/listar">Cancelar</a>
+        <button mat-flat-button type="submit" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Guardar cambios' }}</button>
+      </div>
+    </form>
+
+    <aside class="tarjeta panel">
+      <h2><mat-icon>restaurant_menu</mat-icon> Menús del mes</h2>
+      <div class="ayuda">
+        <mat-icon>info</mat-icon>
+        <div><p>El menú de cada mes y qué plato toca cada día.</p></div>
+      </div>
+      <p class="nota">Los campos con * son obligatorios.</p>
+    </aside>
+    }
+  </div>
+</main>

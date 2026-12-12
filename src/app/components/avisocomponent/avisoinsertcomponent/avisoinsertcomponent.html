@@ -1,0 +1,43 @@
+<main class="pagina" [class.con-barra-abajo]="!esAdmin">
+  <nav class="migas">
+    <a routerLink="/avisos/listar">Avisos</a>
+    <span>/</span>
+    <span>Registrar</span>
+  </nav>
+
+  <h1>Registrar aviso</h1>
+  <p class="subtitulo">Completa los datos y guarda.</p>
+
+  <div class="grid">
+    <form class="tarjeta formulario" [formGroup]="form" (ngSubmit)="registrar()">
+      <h2>Datos</h2>
+        <div class="campos">
+        <div class="campo ancho">
+        <label class="etiqueta" for="texto">Aviso *</label>
+        <mat-form-field appearance="outline">
+          <textarea matInput id="texto" rows="4" formControlName="texto" placeholder="Visita el sábado a las 10 a. m."></textarea>
+          @if (form.get('texto')?.hasError('required')) {
+            <mat-error>Campo obligatorio</mat-error>
+          } @else if (form.get('texto')?.hasError('maxlength')) {
+            <mat-error>Máximo 500 caracteres</mat-error>
+          }
+        </mat-form-field>
+        </div>
+        </div>
+
+      <div class="acciones">
+        <a mat-stroked-button routerLink="/avisos/listar">Cancelar</a>
+        <button mat-flat-button type="submit" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Registrar' }}</button>
+      </div>
+    </form>
+
+    <aside class="tarjeta panel">
+      <h2><mat-icon>campaign</mat-icon> Avisos</h2>
+      <div class="ayuda">
+        <mat-icon>info</mat-icon>
+        <div><p>Lo que todas tienen que saber: visitas, reuniones y recordatorios.</p></div>
+      </div>
+      <p class="nota">Los campos con * son obligatorios.</p>
+    </aside>
+  </div>
+</main>

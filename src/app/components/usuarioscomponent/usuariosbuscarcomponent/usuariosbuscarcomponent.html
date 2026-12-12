@@ -1,0 +1,74 @@
+<main class="pagina" [class.con-barra-abajo]="!esAdmin">
+  <nav class="migas">
+    <a routerLink="/chicas/listar">Chicas</a>
+    <span>/</span>
+    <span>Buscar</span>
+  </nav>
+
+  <h1>Buscar en chicas</h1>
+  <p class="subtitulo">Busca por apodo.</p>
+
+  <div class="tarjeta">
+    <label class="etiqueta" for="texto">Apodo</label>
+    <div class="buscador">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-icon matPrefix>person_search</mat-icon>
+        <input matInput id="texto" [(ngModel)]="texto" (keyup.enter)="buscar()" placeholder="Ana" />
+      </mat-form-field>
+      <button mat-flat-button class="btn-buscar" (click)="buscar()"><mat-icon>search</mat-icon> Buscar</button>
+    </div>
+
+    @if (dataSource.length > 0) {
+      <p class="resultados"><strong>{{ dataSource.length }}</strong> resultado(s)</p>
+      <div class="card-table">
+        <table mat-table [dataSource]="dataSource">
+
+            <ng-container matColumnDef="c1">
+                <th mat-header-cell *matHeaderCellDef> Apodo </th>
+                <td mat-cell *matCellDef="let element"> <span class="fuerte">{{ element.apodo }}</span> </td>
+            </ng-container>
+
+            <ng-container matColumnDef="c2">
+                <th mat-header-cell *matHeaderCellDef> Usuario </th>
+                <td mat-cell *matCellDef="let element"> <span class="mono">{{ element.username ?? '—' }}</span> </td>
+            </ng-container>
+
+            <ng-container matColumnDef="c3">
+                <th mat-header-cell *matHeaderCellDef> Email </th>
+                <td mat-cell *matCellDef="let element"> {{ element.email ?? '—' }} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="c4">
+                <th mat-header-cell *matHeaderCellDef> Roles </th>
+                <td mat-cell *matCellDef="let element"> @for (r of element.roles; track r) { <span class="chip">{{ r }}</span> } </td>
+            </ng-container>
+
+            <ng-container matColumnDef="c5">
+                <th mat-header-cell *matHeaderCellDef> Ingreso </th>
+                <td mat-cell *matCellDef="let element"> <span class="mono">{{ element.fechaIngreso ? (element.fechaIngreso | date: 'dd/MM/yyyy') : '—' }}</span> </td>
+            </ng-container>
+
+            <ng-container matColumnDef="c6">
+                <th mat-header-cell *matHeaderCellDef class="text-center"> Editar </th>
+                <td mat-cell *matCellDef="let element" class="text-center">
+                    <button mat-icon-button class="btn-editar" aria-label="Editar" [routerLink]="['/chicas/editar', element.id]"><mat-icon>edit</mat-icon></button>
+                </td>
+            </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      </div>
+    } @else if (buscado) {
+      <div class="vacio">
+        <mat-icon>search_off</mat-icon>
+        <p>No se encontró nada con ese dato.</p>
+      </div>
+    } @else {
+      <div class="vacio">
+        <mat-icon>person_search</mat-icon>
+        <p>Escribe y pulsa <strong>Buscar</strong>.</p>
+      </div>
+    }
+  </div>
+</main>

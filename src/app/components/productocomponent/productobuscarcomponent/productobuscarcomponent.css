@@ -1,0 +1,226 @@
+/* Ruta de navegación superior */
+.migas {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--rb-gris-lunar);
+}
+
+.migas a {
+  color: var(--rb-celeste);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.migas a:hover {
+  text-decoration: underline;
+}
+
+.subtitulo {
+  margin: 6px 0 24px;
+  color: var(--rb-gris-lunar);
+}
+
+/* Cabecera: título a la izquierda y botones a la derecha */
+.header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.titulo-principal {
+  margin: 0 0 4px;
+}
+
+.subtitulo-principal {
+  margin: 0;
+  color: var(--rb-gris-lunar);
+}
+
+.botones {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-registrar {
+  height: 44px;
+  padding: 0 22px;
+  --mat-button-filled-container-shape: 999px;
+}
+
+.btn-secundario {
+  height: 44px;
+  --mat-button-outlined-container-shape: 999px;
+  --mat-button-outlined-outline-color: color-mix(in srgb, var(--rb-celeste) 45%, transparent);
+  --mat-button-outlined-label-text-color: var(--rb-celeste);
+}
+
+/* Tarjeta de la tabla */
+.card-table {
+  overflow-x: auto;
+  padding: 8px 8px 0;
+}
+
+table {
+  width: 100%;
+  --mat-table-background-color: transparent;
+  --mat-table-header-headline-color: var(--rb-gris-lunar);
+  --mat-table-header-headline-size: 12px;
+  --mat-table-header-headline-weight: 700;
+  --mat-table-row-item-label-text-color: var(--rb-niebla);
+  --mat-table-row-item-label-text-size: 14px;
+  --mat-table-row-item-outline-color: color-mix(in srgb, var(--rb-gris-lunar) 18%, transparent);
+}
+
+th[mat-header-cell] {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+tr[mat-row]:hover {
+  background-color: color-mix(in srgb, var(--rb-celeste) 5%, transparent);
+}
+
+.fuerte {
+  font-weight: 700;
+  color: var(--rb-niebla);
+}
+
+.mes {
+  text-transform: capitalize;
+}
+
+/* Chips de estado y tipo */
+.chip {
+  display: inline-block;
+  margin: 2px 4px 2px 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--rb-lavanda) 18%, transparent);
+  color: var(--rb-lavanda);
+}
+
+.chip-si {
+  background: color-mix(in srgb, var(--rb-exito) 16%, transparent);
+  color: var(--rb-exito);
+}
+
+.chip-no {
+  background: color-mix(in srgb, var(--rb-gris-lunar) 16%, transparent);
+  color: var(--rb-gris-lunar);
+}
+
+/* Botones de acciones */
+.btn-eliminar {
+  --mat-icon-button-icon-color: var(--rb-error);
+}
+
+.btn-editar {
+  --mat-icon-button-icon-color: var(--rb-celeste);
+}
+
+.btn-detalle {
+  --mat-icon-button-icon-color: var(--rb-dorado);
+}
+
+.text-center {
+  text-align: center;
+}
+
+.no-data {
+  text-align: center;
+  padding: 40px;
+  color: var(--rb-gris-lunar);
+}
+
+mat-paginator {
+  --mat-paginator-container-background-color: transparent;
+}
+
+/* ---------- Diálogo de eliminar ---------- */
+.icono-eliminar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 24px 24px 0;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--rb-error) 15%, transparent);
+  color: var(--rb-error);
+}
+
+.texto-dialogo {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.acciones-dialogo {
+  gap: 8px;
+  padding: 8px 24px 24px;
+}
+
+.btn-confirmar {
+  --mat-button-filled-container-color: var(--rb-error);
+  --mat-button-filled-label-text-color: #fff;
+}
+
+@media (max-width: 700px) {
+  .header-section {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.etiqueta {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rb-gris-lunar);
+}
+
+.buscador {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.buscador mat-form-field {
+  flex: 1;
+  min-width: 240px;
+}
+
+.btn-buscar {
+  height: 52px;
+  --mat-button-filled-container-shape: 999px;
+}
+
+.resultados {
+  margin: 20px 0 8px;
+  color: var(--rb-gris-lunar);
+}
+
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px;
+  color: var(--rb-gris-lunar);
+}
+
+.vacio mat-icon {
+  font-size: 40px;
+  width: 40px;
+  height: 40px;
+  color: var(--rb-lavanda);
+}

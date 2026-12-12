@@ -167,3 +167,9 @@ h1 + .subtitulo {
   margin: 0 auto;
   padding: 20px 16px 110px;
 }
+
+/* La delegada también entra a algunos módulos: ella no tiene barra lateral, sino la de abajo */
+.pagina.con-barra-abajo {
+  margin: 0 auto;
+  padding-bottom: 110px;
+}

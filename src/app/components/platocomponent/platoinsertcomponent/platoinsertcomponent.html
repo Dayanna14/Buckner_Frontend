@@ -1,0 +1,62 @@
+<main class="pagina" [class.con-barra-abajo]="!esAdmin">
+  <nav class="migas">
+    <a routerLink="/platos/listar">Platos</a>
+    <span>/</span>
+    <span>Registrar</span>
+  </nav>
+
+  <h1>Registrar plato</h1>
+  <p class="subtitulo">Completa los datos y guarda.</p>
+
+  <div class="grid">
+    <form class="tarjeta formulario" [formGroup]="form" (ngSubmit)="registrar()">
+      <h2>Datos</h2>
+        <div class="campos">
+        <div class="campo">
+        <label class="etiqueta" for="nombre">Nombre *</label>
+        <mat-form-field appearance="outline">
+          <mat-icon matPrefix>restaurant</mat-icon>
+          <input matInput id="nombre" type="text" formControlName="nombre" placeholder="Arroz con pollo" />
+          @if (form.get('nombre')?.hasError('required')) {
+            <mat-error>Campo obligatorio</mat-error>
+          } @else if (form.get('nombre')?.hasError('maxlength')) {
+            <mat-error>Máximo 80 caracteres</mat-error>
+          }
+        </mat-form-field>
+        </div>
+        <div class="campo">
+        <label class="etiqueta" for="tipoProteina">Proteína *</label>
+        <mat-form-field appearance="outline">
+          <mat-icon matPrefix>list</mat-icon>
+          <mat-select formControlName="tipoProteina" placeholder="Elige una opción">
+            @for (o of opcionesTipoProteina; track o) {
+              <mat-option [value]="o">{{ o }}</mat-option>
+            }
+          </mat-select>
+          @if (form.get('tipoProteina')?.hasError('required')) {
+            <mat-error>Campo obligatorio</mat-error>
+          }
+        </mat-form-field>
+        </div>
+        </div>
+        <div class="interruptores">
+          <mat-slide-toggle formControlName="activo">Plato activo</mat-slide-toggle>
+          <mat-slide-toggle formControlName="sugeridoPorIa">Sugerido por Yady</mat-slide-toggle>
+        </div>
+
+      <div class="acciones">
+        <a mat-stroked-button routerLink="/platos/listar">Cancelar</a>
+        <button mat-flat-button type="submit" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Registrar' }}</button>
+      </div>
+    </form>
+
+    <aside class="tarjeta panel">
+      <h2><mat-icon>restaurant</mat-icon> Platos</h2>
+      <div class="ayuda">
+        <mat-icon>info</mat-icon>
+        <div><p>Los platos que se pueden poner en el menú, con su receta.</p></div>
+      </div>
+      <p class="nota">Los campos con * son obligatorios.</p>
+    </aside>
+  </div>
+</main>

@@ -1,0 +1,55 @@
+<main class="pagina">
+  <nav class="migas">
+    <a routerLink="/limpieza/listar">Limpieza y turnos</a>
+    <span>/</span>
+    <span>Entregas por resolver</span>
+  </nav>
+
+  <h1>Entregas por resolver</h1>
+  <p class="subtitulo">Zonas que se rechazaron 2 veces o más. Revisa la zona y cierra el caso.</p>
+
+  @if (cargando) {
+    <div class="tarjeta vacio"><mat-icon>hourglass_empty</mat-icon><p>Cargando…</p></div>
+  } @else if (lista.length === 0) {
+    <div class="tarjeta vacio">
+      <mat-icon>celebration</mat-icon>
+      <p>No hay desacuerdos. Todas las zonas se están entregando bien.</p>
+    </div>
+  } @else {
+    <div class="casos">
+      @for (d of lista; track d.idTurno) {
+        <article class="tarjeta caso">
+          <header>
+            <span class="chip chip-alerta">{{ d.rechazos }} rechazos</span>
+            <h2>{{ d.turno?.zonaNombre ?? 'Zona' }}</h2>
+          </header>
+          <p class="linea"><mat-icon>person</mat-icon> Entrega: <strong>{{ d.turno?.usuarioApodo ?? '—' }}</strong></p>
+          <p class="linea"><mat-icon>how_to_reg</mat-icon> Revisa: <strong>{{ d.ultima?.receptoraApodo ?? '—' }}</strong></p>
+          @if (d.turno) {
+            <p class="linea mono"><mat-icon>event</mat-icon> {{ d.turno.fechaInicio | date: 'dd/MM' }} al {{ d.turno.fechaFin | date: 'dd/MM' }}</p>
+          }
+          @if (d.ultima?.comentario) {
+            <blockquote>«{{ d.ultima?.comentario }}»</blockquote>
+          }
+          @if (d.ultima?.fotoUrl) {
+            <a class="foto" [href]="d.ultima?.fotoUrl" target="_blank" rel="noopener"><mat-icon>photo_camera</mat-icon> Ver foto</a>
+          }
+          <button mat-flat-button class="btn-resolver" (click)="resolver(d)" [disabled]="!d.ultima">
+            <mat-icon>gavel</mat-icon> Dar por resuelta
+          </button>
+        </article>
+      }
+    </div>
+  }
+</main>
+
+<ng-template #dialogResolver let-d>
+  <h2 mat-dialog-title>¿Cerrar el caso de {{ d.turno?.zonaNombre ?? 'la zona' }}?</h2>
+  <mat-dialog-content>
+    <p class="texto-dialogo">Confirma que revisaste la zona. La entrega quedará como <b>resuelta por la asistenta</b> y saldrá de esta lista.</p>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end" class="acciones-dialogo">
+    <button mat-stroked-button [mat-dialog-close]="false" cdkFocusInitial>Volver</button>
+    <button mat-flat-button [mat-dialog-close]="true">Sí, resolver</button>
+  </mat-dialog-actions>
+</ng-template>

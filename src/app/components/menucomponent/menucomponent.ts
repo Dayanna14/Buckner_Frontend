@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -29,6 +29,7 @@ export class Menucomponent implements OnInit {
   private readonly auth = inject(Loginservice);
   private readonly uS = inject(Usersservice);
   private readonly router = inject(Router);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   readonly esAdmin = this.auth.hasAnyRole(['ADMIN']);
   readonly esDelegada = this.auth.hasAnyRole(['DELEGADA']);
@@ -67,7 +68,10 @@ export class Menucomponent implements OnInit {
   ngOnInit(): void {
     // Trae el apodo de quien inició sesión ("Ana" en vez de su usuario)
     this.uS.yo().subscribe({
-      next: (yo) => (this.apodo = yo.apodo || this.apodo),
+      next: (yo) => {
+        this.apodo = yo.apodo || this.apodo;
+        this.cdr.detectChanges();
+      },
       error: () => {},
     });
   }
