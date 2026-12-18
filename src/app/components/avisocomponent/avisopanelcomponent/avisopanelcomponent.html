@@ -1,0 +1,75 @@
+<main class="pagina">
+  <header class="pa-cab">
+    <div>
+      <h1>Avisos</h1>
+      <p class="pa-sub">Lo que todas deben saber · ves quién ya lo leyó</p>
+    </div>
+    <div class="pa-acciones">
+      <a class="pa-btn" routerLink="/avisos/listar">Ver tabla</a>
+    </div>
+  </header>
+
+  <div class="pa-dos">
+    <section class="columna">
+      <div class="pa-tabs">
+        <button type="button" class="pa-tab" [class.activa]="filtro === 'todos'" (click)="filtro = 'todos'">Todos</button>
+        <button type="button" class="pa-tab" [class.activa]="filtro === 'importantes'" (click)="filtro = 'importantes'">Importantes</button>
+        <button type="button" class="pa-tab" [class.activa]="filtro === 'mios'" (click)="filtro = 'mios'">Míos</button>
+      </div>
+
+      @if (cargando) {
+        <div class="pa-caja pa-vacio">Cargando…</div>
+      }
+      @for (a of visibles; track a.idAviso; let primero = $first) {
+        <article class="pa-caja aviso" [class.destacado]="primero && filtro === 'todos'">
+          <div class="aviso-cab">
+            <span class="pa-ico">📣</span>
+            <div class="autor">
+              <b>{{ a.autorId === miId ? 'Asistenta' : a.autorApodo + (delegadas.has(a.autorId) ? ' (delegada)' : '') }}</b>
+              <small>{{ esHoy(a.fecha) ? 'hoy ' + (a.fecha | date: "H:mm") : (a.fecha | date: "d MMM") }}</small>
+            </div>
+            @if (esImportante(a)) { <span class="pa-chip lav">Importante</span> }
+            <button type="button" class="wsp" (click)="enviarGrupo(a)" title="Enviar al grupo de WhatsApp" aria-label="Enviar al grupo de WhatsApp">💬</button>
+            <a class="mas" [routerLink]="['/avisos/editar', a.idAviso]" aria-label="Editar aviso">•••</a>
+          </div>
+          <p class="texto">{{ limpio(a) }}</p>
+          <div class="leido">
+            <span class="caritas">
+              @for (c of leyeron(a).slice(0, 5); track c.id; let n = $index) {
+                <span class="pa-ava" [class]="'c' + ((n % 4) + 1)">{{ c.apodo.charAt(0) }}</span>
+              }
+            </span>
+            <span>Leído por {{ leyeron(a).length }} de {{ chicas.length }}</span>
+            @if (faltan(a).length) {
+              <span class="pa-chip aviso falta">Falta: {{ faltan(a).slice(0, 3).join(', ') }}{{ faltan(a).length > 3 ? '…' : '' }}</span>
+            } @else {
+              <span class="pa-chip ok falta">Todas lo leyeron</span>
+            }
+          </div>
+        </article>
+      } @empty {
+        @if (!cargando) { <div class="pa-caja pa-vacio">No hay avisos aquí.</div> }
+      }
+    </section>
+
+    <aside class="pa-caja nuevo">
+      <h2>Nuevo aviso</h2>
+      <textarea [(ngModel)]="texto" name="texto" rows="4" maxlength="500" placeholder="Escribe el aviso…"></textarea>
+      <div class="opciones">
+        <span class="campo">Para: Todas</span>
+        <select [(ngModel)]="importante" name="importante" aria-label="Tipo de aviso">
+          <option [ngValue]="false">Normal</option>
+          <option [ngValue]="true">Importante</option>
+        </select>
+      </div>
+      <small class="asi">Así lo verán en su celular</small>
+      <div class="vista">
+        <b>📣 Aviso nuevo</b>
+        <p>{{ texto.trim() || 'Tu aviso aparecerá aquí…' }}</p>
+      </div>
+      <button type="button" class="pa-btn-brillo ancho" [disabled]="!texto.trim() || publicando" (click)="publicar()">
+        {{ publicando ? 'Publicando…' : 'Publicar aviso' }}
+      </button>
+    </aside>
+  </div>
+</main>

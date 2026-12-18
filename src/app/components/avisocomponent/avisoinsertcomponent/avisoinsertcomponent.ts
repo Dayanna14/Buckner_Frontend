@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -31,6 +31,7 @@ export class Avisoinsertcomponent implements OnInit {
     private router: Router,
     private snackBar: MatSnackBar,
     private cdr: ChangeDetectorRef,
+    private route: ActivatedRoute,
   ) {}
 
   get esAdmin(): boolean {
@@ -39,7 +40,8 @@ export class Avisoinsertcomponent implements OnInit {
 
   ngOnInit(): void {
     this.form = this.fb.group({
-      texto: ['', [Validators.required, Validators.maxLength(500)]],
+      // Si viene de Yady («Usar este aviso»), el texto ya llega escrito
+      texto: [(this.route.snapshot.queryParamMap.get('texto') ?? '').slice(0, 500), [Validators.required, Validators.maxLength(500)]],
     });
     this.uS.yo().subscribe({
       next: u => { this.miId = u.id; },

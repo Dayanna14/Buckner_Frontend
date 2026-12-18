@@ -1,0 +1,38 @@
+/* ===== Zonas de la asistenta (Figma) ===== */
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.zona { display: flex; flex-direction: column; gap: 14px; }
+.zona-cab { display: flex; align-items: center; gap: 12px; }
+.zona-nombre { flex: 1; min-width: 0; }
+.zona-nombre h2 { font-size: 20px; }
+.puntos { color: var(--rb-gris-lunar); font-size: 12px; text-decoration: none; }
+.puntos:hover { color: var(--rb-celeste); }
+.lista {
+  flex: 1;
+  min-height: 110px;
+  margin: 0;
+  padding: 12px 14px;
+  list-style: none;
+  border-radius: 14px;
+  background: rgba(159, 179, 209, 0.07);
+}
+.lista li { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 14px; color: var(--rb-niebla); }
+.caja-check { width: 14px; height: 14px; border: 1.5px solid rgba(214, 226, 245, 0.55); border-radius: 4px; flex: none; }
+.sin-puntos { color: var(--rb-gris-lunar); }
+.sin-puntos a { color: var(--rb-celeste); }
+.quien { display: flex; align-items: center; gap: 10px; }
+.quien div { flex: 1; min-width: 0; }
+.quien b { display: block; font-size: 13px; color: var(--rb-blanco); }
+.quien small { color: var(--rb-gris-lunar); font-size: 11px; }
+.editar { color: var(--rb-celeste); font-weight: 700; font-size: 14px; text-decoration: none; }
+.pa-vacio a { color: var(--rb-celeste); }
+
+@media (max-width: 1279px) {
+  .rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 699px) {
+  .rejilla { grid-template-columns: minmax(0, 1fr); }
+}

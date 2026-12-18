@@ -1,0 +1,86 @@
+<main class="pagina">
+  <header class="pa-cab">
+    <div>
+      <h1>Compras</h1>
+      <p class="pa-sub">Semana del {{ lunes | date: "d" }} al {{ domingo | date: "d 'de' MMMM" }} · lista generada desde el menú</p>
+    </div>
+    <div class="pa-acciones">
+      <a class="pa-btn" routerLink="/compras/listar">Ver tabla</a>
+      <a class="pa-btn" routerLink="/compras/insertar">🔄 Nueva lista</a>
+      @if (listas.length) {
+        <a class="pa-btn-brillo" [routerLink]="['/compras/productos', listas[0].idLista]">+ Producto extra</a>
+      }
+    </div>
+  </header>
+
+  @if (cargando) {
+    <div class="pa-caja pa-vacio">Cargando…</div>
+  } @else {
+    <div class="pa-dos">
+      <section class="tarjeta-destacada hero">
+        <div class="anillo">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="42" class="fondo-anillo" />
+            <circle cx="50" cy="50" r="42" class="avance-anillo" [attr.stroke-dasharray]="(avance * 2.639) + ' 264'" />
+          </svg>
+          <span class="mono">{{ comprados }}/{{ items.length }}</span>
+        </div>
+        <div>
+          <p class="etiqueta">LISTA DE ESTA SEMANA</p>
+          <h2>{{ faltan ? 'Faltan ' + faltan + ' productos' : '¡Todo comprado! ✦' }}</h2>
+          <p class="quien-va">{{ listas.length ? quienVa : 'Todavía no hay lista esta semana' }}</p>
+        </div>
+      </section>
+
+      <aside class="pa-caja presupuesto">
+        <small>Presupuesto semanal</small>
+        <p><b class="mono">S/ {{ gastado | number: '1.0-0' }}</b> de S/ {{ presupuesto }}</p>
+        <div class="pa-barra"><i [class.mal]="gastado > presupuesto" [style.width.%]="(gastado * 100) / presupuesto"></i></div>
+        <small>{{ gastado <= presupuesto ? 'Quedan S/ ' + (presupuesto - gastado | number: '1.0-0') + ' para esta semana' : 'Te pasaste por S/ ' + (gastado - presupuesto | number: '1.0-0') }}</small>
+      </aside>
+
+      <section class="pa-caja lista">
+        <div class="lista-cab">
+          <h2>Lista</h2>
+          <div class="pa-tabs">
+            @for (t of tipos; track t) {
+              <button type="button" class="pa-tab" [class.activa]="t === tipo" (click)="tipo = t">{{ nombreTipo(t) }}</button>
+            }
+          </div>
+        </div>
+        @for (i of delTipo; track i.idItem) {
+          <div class="fila">
+            <button type="button" class="check" [class.hecho]="i.estado === 'COMPRADO'" [disabled]="i.estado === 'NO_HABIA'" (click)="cambiar(i)"
+              [attr.aria-label]="'Marcar ' + i.productoNombre">{{ i.estado === 'COMPRADO' ? '✓' : '' }}</button>
+            <span class="pa-ico">{{ emoji(i.productoNombre) }}</span>
+            <div class="nombre"><b>{{ i.productoNombre }}</b><small>Para: {{ para(i) }}</small></div>
+            <span class="mono cant">{{ i.cantidad | number: '1.0-1' }} {{ i.productoUnidad }}</span>
+            @switch (i.estado) {
+              @case ('COMPRADO') { <span class="pa-chip ok">Comprado</span> }
+              @case ('NO_HABIA') { <span class="pa-chip mal">No había</span> }
+              @default { <span class="pa-chip aviso">Pendiente</span> }
+            }
+          </div>
+        } @empty {
+          <p class="pa-vacio">No hay productos en esta lista.</p>
+        }
+      </section>
+
+      <aside class="pa-caja quien">
+        <h2>Quién compra</h2>
+        @for (l of listas; track l.idLista; let n = $index) {
+          <div class="persona">
+            <span class="pa-ava grande" [class]="'c' + ((n % 4) + 1)">{{ l.usuarioApodo.charAt(0) }}</span>
+            <div><b>{{ l.usuarioApodo }} · {{ nombreTipo(l.tipo) }}</b><small>{{ l.fecha | date: "EEEE d" | titlecase }}{{ l.cerrada ? ' · cerrada' : '' }}</small></div>
+          </div>
+        } @empty {
+          <p class="nada">Nadie asignada todavía.</p>
+        }
+        <div class="recuerda">
+          <b>💡 Recuerda</b>
+          <p>Cuando suban la factura, la app marca solos los productos comprados.</p>
+        </div>
+      </aside>
+    </div>
+  }
+</main>

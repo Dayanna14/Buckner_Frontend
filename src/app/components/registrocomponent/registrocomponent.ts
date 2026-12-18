@@ -1,0 +1,92 @@
+import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { Loginservice } from '../../services/loginservice';
+import { Bienvenidacomponent } from '../bienvenidacomponent/bienvenidacomponent';
+
+// Las dos contraseñas deben coincidir
+function coinciden(grupo: AbstractControl): ValidationErrors | null {
+  const a = grupo.get('password')?.value;
+  const b = grupo.get('confirmar')?.value;
+  return a && b && a !== b ? { noCoinciden: true } : null;
+}
+
+// Crear cuenta (como en Eco): la chica nueva se registra sola.
+// Su cuenta queda inactiva hasta que la asistenta la active en "Chicas".
+@Component({
+  selector: 'app-registrocomponent',
+  imports: [ReactiveFormsModule, RouterLink, Bienvenidacomponent, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule],
+  templateUrl: './registrocomponent.html',
+  // Mismo diseño que el login
+  styleUrl: './registrocomponent.css',
+})
+export class Registrocomponent {
+  private readonly fb = inject(FormBuilder);
+  private readonly auth = inject(Loginservice);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  readonly form = this.fb.nonNullable.group({
+    apodo: ['', [Validators.required, Validators.maxLength(30)]],
+    username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(50), Validators.pattern(/^[A-Za-z0-9._-]+$/)]],
+    email: ['', [Validators.required, Validators.email, Validators.maxLength(120)]],
+    password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(100)]],
+    confirmar: ['', Validators.required],
+  }, { validators: coinciden });
+
+  readonly ocultarClave = signal(true);
+  readonly esCompu = window.matchMedia('(min-width: 900px)').matches;
+  errorMessage = '';
+  submitting = false;
+  creada = false; // ya se creó: se muestra el mensaje de espera
+  despertando = false;
+  private aviso: ReturnType<typeof setTimeout> | null = null;
+
+  alternarClave(): void {
+    this.ocultarClave.update((valor) => !valor);
+  }
+
+  registrar(): void {
+    if (this.form.invalid || this.submitting) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    this.errorMessage = '';
+    this.submitting = true;
+    this.aviso = setTimeout(() => { this.despertando = true; this.cdr.detectChanges(); }, 5000);
+    const v = this.form.getRawValue();
+
+    this.auth.registrar({ apodo: v.apodo.trim(), username: v.username.trim(), email: v.email.trim(), password: v.password }).subscribe({
+      next: () => {
+        this.terminarEspera();
+        this.creada = true;
+        this.cdr.detectChanges();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.terminarEspera();
+        const msg: string = err.error?.message ?? '';
+        // El backend avisa si el usuario o el email ya existen: se muestra en su campo
+        if (msg.toLowerCase().includes('username')) {
+          this.form.controls.username.setErrors({ yaExiste: true });
+        } else if (msg.toLowerCase().includes('email')) {
+          this.form.controls.email.setErrors({ yaExiste: true });
+        } else {
+          this.errorMessage = err.status === 0
+            ? 'No hay conexión con el servidor. Inténtalo de nuevo en unos segundos.'
+            : (msg || 'No se pudo crear tu cuenta. Inténtalo nuevamente.');
+        }
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  private terminarEspera(): void {
+    this.submitting = false;
+    this.despertando = false;
+    if (this.aviso) clearTimeout(this.aviso);
+  }
+}

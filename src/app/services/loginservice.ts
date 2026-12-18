@@ -5,6 +5,7 @@ import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LoginRequestDTO } from '../models/LoginRequestDTO';
 import { LoginResponseDTO } from '../models/LoginResponseDTO';
+import { RegistroDTO } from '../models/RegistroDTO';
 
 @Injectable({
   providedIn: 'root',
@@ -19,6 +20,11 @@ export class Loginservice {
     return this.http.post<LoginResponseDTO>(this.apiURL, credentials).pipe(
       tap((response) => this.guardarSesion(response))
     );
+  }
+
+  // Crear cuenta (público): no inicia sesión, la asistenta primero la activa
+  registrar(obj: RegistroDTO): Observable<{ mensaje: string }> {
+    return this.http.post<{ mensaje: string }>(`${environment.base}/registro`, obj);
   }
 
   private guardarSesion(response: LoginResponseDTO): void {

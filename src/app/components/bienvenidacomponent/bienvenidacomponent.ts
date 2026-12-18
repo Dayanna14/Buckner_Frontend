@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Loginservice } from '../../services/loginservice';
 
@@ -126,38 +126,37 @@ export class Bienvenidacomponent implements OnInit, OnDestroy {
   readonly actual = signal(0);
   private timer: ReturnType<typeof setInterval> | null = null;
 
-  get esUltima(): boolean {
-    return this.actual() === this.escenas.length - 1;
-  }
+  // true: se muestra dentro del login en computadora (sin botón Empezar)
+  @Input() panel = false;
 
   ngOnInit(): void {
-    // Si ya inició sesión, va directo a su inicio
-    if (this.auth.isAuthenticated()) {
-      void this.router.navigateByUrl('/inicio');
-      return;
-    }
-    // Si ya vio la bienvenida en este celular, empieza en la última escena
-    if (localStorage.getItem('rb-bienvenida-vista') === 'si') {
-      this.actual.set(this.escenas.length - 1);
-      return;
-    }
-    // Cambia de escena cada 3.2 segundos
-    this.timer = setInterval(() => {
-      if (this.esUltima) {
-        this.detener();
-      } else {
-        this.actual.update((i) => i + 1);
+    if (!this.panel) {
+      // Si ya inició sesión, va directo a su inicio
+      if (this.auth.isAuthenticated()) {
+        void this.router.navigateByUrl('/inicio');
+        return;
       }
-    }, 3200);
+      // En computadora la bienvenida va junto al login, en la misma pantalla
+      if (window.matchMedia('(min-width: 900px)').matches) {
+        void this.router.navigateByUrl('/login', { replaceUrl: true });
+        return;
+      }
+    }
+    // Siempre empieza en la primera escena y pasan solas, una tras otra (al final vuelve a la primera)
+    this.iniciar();
   }
 
-  irA(i: number): void {
+  private iniciar(): void {
     this.detener();
-    this.actual.set(i);
+    this.timer = setInterval(() => {
+      this.actual.update((i) => (i + 1) % this.escenas.length);
+    }, 3600);
   }
 
-  saltar(): void {
-    this.irA(this.escenas.length - 1);
+  // Al tocar un puntito va a esa escena y sigue pasando sola desde ahí
+  irA(i: number): void {
+    this.actual.set(i);
+    this.iniciar();
   }
 
   empezar(): void {

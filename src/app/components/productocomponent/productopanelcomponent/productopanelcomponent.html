@@ -1,0 +1,93 @@
+<main class="pagina">
+  <header class="pa-cab">
+    <div>
+      <h1>Despensa</h1>
+      <p class="pa-sub">Stock de la casa · se actualiza cuando las chicas marcan "se acabó"</p>
+    </div>
+    <div class="pa-acciones">
+      <a class="pa-btn" routerLink="/despensa/listar">Ver tabla</a>
+      <button type="button" class="pa-btn" (click)="escanear()">📷 Escanear</button>
+      <a class="pa-btn-brillo" routerLink="/despensa/insertar">+ Producto</a>
+    </div>
+  </header>
+
+  <section class="pa-kpis">
+    <div class="pa-caja pa-kpi"><span class="pa-ico">📦</span><div><small>Productos</small><strong>{{ filas.length }}</strong></div></div>
+    <div class="pa-caja pa-kpi"><span class="pa-ico">⏳</span><div><small>Por acabarse</small><strong>{{ porAcabarse }} <span class="pa-chip aviso">esta semana</span></strong></div></div>
+    <div class="pa-caja pa-kpi"><span class="pa-ico">🚫</span><div><small>Se acabaron</small><strong>{{ seAcabaron }}</strong></div></div>
+    <div class="pa-caja pa-kpi"><span class="pa-ico">💰</span><div><small>Valor aprox.</small><strong>S/ {{ valor | number: '1.0-0' }}</strong></div></div>
+  </section>
+
+  @if (cargando) {
+    <div class="pa-caja pa-vacio">Cargando…</div>
+  } @else {
+    <div class="pa-dos">
+      <section class="pa-caja inventario">
+        <div class="inv-cab">
+          <h2>Inventario</h2>
+          <div class="pa-tabs">
+            <button type="button" class="pa-tab" [class.activa]="!categoria" (click)="categoria = ''">Todo</button>
+            @for (c of categorias; track c) {
+              <button type="button" class="pa-tab" [class.activa]="categoria === c" (click)="categoria = c">{{ c }}</button>
+            }
+          </div>
+        </div>
+        @for (f of visibles; track f.p.idProducto) {
+          <div class="fila">
+            <span class="pa-ico" [class]="f.estado">{{ emoji(f.p) }}</span>
+            <div class="nombre"><b>{{ f.p.nombre }}</b><small>{{ f.p.categoria }}</small></div>
+            <span class="cant mono">{{ f.p.stockEstimado | number: '1.0-1' }} {{ f.p.unidad }}</span>
+            <div class="dura">
+              <div class="pa-barra"><i [class.mal]="f.estado === 'acabo' || f.estado === 'acabarse'" [class.aviso]="f.estado === 'poco'" [style.width.%]="ancho(f)"></i></div>
+              <small>{{ dura(f) }}</small>
+            </div>
+            <span class="estado">
+              @switch (f.estado) {
+                @case ('acabo') { <span class="pa-chip mal">Se acabó</span> }
+                @case ('acabarse') { <span class="pa-chip mal">Por acabarse</span> }
+                @case ('poco') { <span class="pa-chip aviso">Poco</span> }
+                @default { <span class="pa-chip ok">Bien</span> }
+              }
+            </span>
+          </div>
+        } @empty {
+          <p class="pa-vacio">No hay productos aquí.</p>
+        }
+      </section>
+
+      <div class="pa-lado">
+        <aside class="pa-caja">
+          <div class="pa-caja-cab"><h2>Para reponer</h2><span class="pa-chip aviso">{{ reponer.length }}</span></div>
+          <ul class="reponer">
+            @for (f of reponer; track f.p.idProducto) {
+              <li>
+                <label>
+                  <input type="checkbox" [checked]="elegidos.has(f.p.idProducto)" (change)="marcar(f.p.idProducto)" />
+                  {{ f.p.nombre }}
+                </label>
+                <span class="mono">{{ paraUnaSemana(f.p) }} {{ f.p.unidad }}</span>
+              </li>
+            } @empty {
+              <li class="nada">Todo está bien ✦</li>
+            }
+          </ul>
+          <button type="button" class="pa-btn-brillo ancho" [disabled]="!elegidos.size" (click)="agregarACompras()">Agregar a compras</button>
+        </aside>
+
+        <aside class="pa-caja">
+          <h2>Últimos movimientos</h2>
+          <ul class="movs">
+            @for (r of movimientos; track r.idReporte) {
+              <li>
+                <span class="pa-ico">{{ r.tipo === 'SE_ACABO' ? '🚫' : '⏳' }}</span>
+                <div><b>{{ movimiento(r) }}</b><small>{{ r.productoNombre }} · {{ r.fecha | date: "d MMM" }}</small></div>
+              </li>
+            } @empty {
+              <li class="nada">Nadie marcó nada todavía.</li>
+            }
+          </ul>
+        </aside>
+      </div>
+    </div>
+  }
+</main>

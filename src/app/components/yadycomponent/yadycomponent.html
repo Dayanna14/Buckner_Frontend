@@ -1,0 +1,66 @@
+<section class="yady" [class.panel]="vista === 'panel'" [class.pagina]="vista === 'pagina'" aria-label="Yady, tu asistente con IA">
+  <header class="cab">
+    @if (vista === 'pagina') {
+      <a class="volver" routerLink="/inicio" aria-label="Volver"><mat-icon>chevron_left</mat-icon></a>
+    }
+    <span class="ava grande">✦</span>
+    <div class="nombre">
+      <h2>Yady</h2>
+      <p><span class="en-linea"></span>Tu asistente de la casa · IA</p>
+    </div>
+    @if (vista === 'panel') {
+      <button type="button" class="x" (click)="cerrar.emit()" aria-label="Cerrar"><mat-icon>close</mat-icon></button>
+    } @else {
+      <span class="beta">✦ Beta</span>
+    }
+  </header>
+
+  <p class="privacidad">🔒 Yady usa solo datos de la casa: zonas, compras, menú y montos. Nunca nombres reales ni fotos.</p>
+
+  <div class="mensajes" #lista>
+    @for (m of mensajes; track $index) {
+      @if (m.de === 'yo') {
+        <p class="burbuja yo">{{ m.texto }}</p>
+      } @else {
+        <div class="fila-yady">
+          <span class="ava">✦</span>
+          <div class="burbuja ella" [class.error]="m.error">
+            @if (m.modo === 'RESUMEN') {
+              <h3>Esta semana en la casa ✦</h3>
+              <ul>@for (l of lineas(m.texto); track $index) { <li>{{ l }}</li> }</ul>
+              @if (esAdmin) {
+                <div class="botones">
+                  <a class="btn-grad" routerLink="/limpieza" (click)="cerrar.emit()">Ver limpieza</a>
+                  <a class="btn-osc" routerLink="/compras" (click)="cerrar.emit()">Ver gastos</a>
+                </div>
+              }
+            } @else if (m.modo === 'AVISO') {
+              <div class="aviso"><b>📣 Aviso</b><p>{{ m.texto }}</p></div>
+              <div class="botones">
+                <button type="button" class="btn-grad" (click)="usarAviso(m)">Usar este aviso</button>
+                <button type="button" class="btn-osc" (click)="otraVersion(m)" [disabled]="escribiendo">Otra versión</button>
+              </div>
+            } @else {
+              @for (l of lineas(m.texto); track $index) { <p>{{ l }}</p> }
+            }
+          </div>
+        </div>
+      }
+    }
+    @if (escribiendo) {
+      <div class="fila-yady"><span class="ava">✦</span><p class="escribiendo"><i></i><i></i><i></i> Yady está escribiendo…</p></div>
+    }
+  </div>
+
+  <div class="atajos">
+    @for (a of atajos; track a.texto) {
+      <button type="button" (click)="usarAtajo(a)" [disabled]="escribiendo">{{ a.emoji }} {{ a.texto }}</button>
+    }
+  </div>
+
+  <form class="entrada" (ngSubmit)="enviarTexto()">
+    <input [(ngModel)]="texto" name="texto" maxlength="500" placeholder="Pregúntale a Yady…" autocomplete="off" />
+    <button type="submit" class="enviar" [disabled]="escribiendo || !texto.trim()" aria-label="Enviar">➤</button>
+  </form>
+  <p class="pie">Yady es una IA y puede equivocarse. Si dudas, pregúntale a la asistenta.</p>
+</section>

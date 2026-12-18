@@ -173,3 +173,259 @@ h1 + .subtitulo {
   margin: 0 auto;
   padding-bottom: 110px;
 }
+
+/* Tablet (vertical): las vistas de las chicas se ensanchan, siguen con la barra de abajo */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .pagina-movil {
+    max-width: 780px;
+    padding: 28px 28px 120px;
+  }
+}
+
+/* Asistenta en celular y tablet: sin barra lateral fija (se abre con ☰) */
+@media (max-width: 1023px) {
+  .pagina:not(.con-barra-abajo) {
+    margin-left: 0;
+    padding: 76px 16px 28px;
+  }
+}
+
+/* Las tablas largas se deslizan de lado en pantallas chicas */
+.card-table {
+  overflow-x: auto;
+}
+
+/* En computadora (desde 1024px) las vistas de las chicas usan todo el ancho, con barra lateral */
+@media (min-width: 1024px) {
+  /* Centrada en el espacio a la derecha de la barra (hasta 1240px de ancho) */
+  .pagina-movil {
+    width: auto;
+    max-width: none;
+    margin: 0 0 0 240px;
+    padding: 24px max(40px, calc((100vw - 240px - 1240px) / 2)) 40px;
+  }
+  .pagina.con-barra-abajo {
+    margin-left: calc(240px + max(0px, (100vw - 240px - 1180px) / 2));
+    padding-bottom: 28px;
+  }
+}
+
+
+/* Panel de la asistenta en pantallas anchas: centrado en el espacio a la derecha de la barra */
+@media (min-width: 1024px) {
+  .pagina:not(.con-barra-abajo) {
+    margin-left: calc(240px + max(0px, (100vw - 240px - 1180px) / 2));
+  }
+}
+
+/* ===== Panel de la asistenta (igual al Figma): piezas que usan todas sus pantallas ===== */
+.pa-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.pa-cab h1 { margin: 0; font-size: 32px; }
+.pa-sub { margin: 4px 0 0; color: var(--rb-gris-lunar); font-size: 14px; }
+.pa-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.pa-btn,
+.pa-btn-brillo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  font: 700 14px 'Nunito', sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+.pa-btn {
+  border: 1px solid rgba(159, 179, 209, 0.22);
+  background: rgba(16, 28, 41, 0.45);
+  color: var(--rb-niebla);
+}
+.pa-btn:hover { border-color: rgba(159, 179, 209, 0.45); }
+.pa-btn-brillo {
+  border: 0;
+  background: var(--rb-boton-brillo);
+  color: var(--rb-medianoche);
+  box-shadow: 0 0 20px rgba(145, 210, 244, 0.3);
+}
+.pa-btn-brillo.ancho, .pa-btn.ancho { width: 100%; }
+.pa-btn mat-icon, .pa-btn-brillo mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
+/* Caja de vidrio */
+.pa-caja {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(159, 179, 209, 0.13);
+  border-radius: 20px;
+  padding: 18px;
+  box-sizing: border-box;
+}
+.pa-caja h2 { margin: 0; font-size: 19px; }
+.pa-caja-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.pa-caja-sub { margin: 2px 0 0; color: var(--rb-gris-lunar); font-size: 12px; }
+
+/* Números de arriba */
+.pa-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.pa-kpi { display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
+.pa-kpi small { display: block; color: var(--rb-gris-lunar); font-size: 13px; }
+.pa-kpi strong { display: flex; align-items: center; gap: 8px; font: 700 22px 'JetBrains Mono', monospace; color: var(--rb-blanco); }
+.pa-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(159, 179, 209, 0.12);
+  font-size: 20px;
+}
+
+/* Chips de estado */
+.pa-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font: 800 11px 'Nunito', sans-serif;
+  white-space: nowrap;
+  background: rgba(159, 179, 209, 0.14);
+  color: var(--rb-niebla);
+}
+.pa-chip.ok { background: rgba(52, 211, 153, 0.16); color: var(--rb-exito); }
+.pa-chip.aviso { background: rgba(250, 204, 21, 0.15); color: var(--rb-atencion); }
+.pa-chip.mal { background: rgba(248, 113, 113, 0.16); color: var(--rb-error); }
+.pa-chip.info { background: rgba(145, 210, 244, 0.15); color: var(--rb-celeste); }
+.pa-chip.lav { background: rgba(203, 162, 234, 0.16); color: var(--rb-lavanda); }
+.pa-chip.dur { background: rgba(237, 158, 111, 0.16); color: var(--rb-durazno); }
+
+/* Letra de la chica en círculo (nunca fotos de ellas) */
+.pa-ava {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--rb-celeste), var(--rb-lavanda) 55%, var(--rb-durazno));
+  color: var(--rb-medianoche);
+  font: 800 13px 'Nunito', sans-serif;
+}
+.pa-ava.c1 { background: linear-gradient(135deg, #2dd4bf, #2868c6); color: #fff; }
+.pa-ava.c2 { background: linear-gradient(135deg, #cba2ea, #2868c6); color: #fff; }
+.pa-ava.c3 { background: linear-gradient(135deg, #34d399, #2868c6); color: #fff; }
+.pa-ava.c4 { background: linear-gradient(135deg, #ed9e6f, #3f3381); color: #fff; }
+.pa-ava.grande { width: 52px; height: 52px; font: 700 24px 'Fraunces', serif; }
+
+/* Barra de avance */
+.pa-barra { height: 6px; border-radius: 999px; background: rgba(159, 179, 209, 0.15); overflow: hidden; }
+.pa-barra > i { display: block; height: 100%; border-radius: inherit; background: var(--rb-exito); }
+.pa-barra > i.aviso { background: var(--rb-atencion); }
+.pa-barra > i.mal { background: var(--rb-error); }
+
+/* Pestañas */
+.pa-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(16, 28, 41, 0.45);
+  border: 1px solid rgba(159, 179, 209, 0.12);
+  max-width: 100%;
+  overflow-x: auto;
+  box-sizing: border-box;
+}
+.pa-tab {
+  flex: none;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--rb-gris-lunar);
+  font: 700 13px 'Nunito', sans-serif;
+  cursor: pointer;
+}
+.pa-tab.activa { background: var(--rb-boton-brillo); color: var(--rb-medianoche); }
+
+/* Diseño de dos columnas: contenido + columna derecha */
+.pa-dos { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+.pa-lado { display: flex; flex-direction: column; gap: 16px; }
+.pa-vacio { padding: 28px; text-align: center; color: var(--rb-gris-lunar); }
+
+@media (max-width: 1279px) {
+  .pa-dos { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 899px) {
+  .pa-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 599px) {
+  .pa-kpis { grid-template-columns: minmax(0, 1fr); }
+  .pa-cab h1 { font-size: 28px; }
+}
+
+/* Ventanitas (MatDialog) con el fondo Cosmos */
+.rb-dialogo .mat-mdc-dialog-surface {
+  background: var(--rb-fondo);
+  border: 1px solid rgba(159, 179, 209, 0.18);
+  border-radius: 20px;
+  color: var(--rb-blanco);
+}
+
+/* ===== Textos más fáciles de leer en las pantallas de las chicas ===== */
+main.pagina-movil .sobre {
+  font-size: 14px;
+  color: #b8c7de;
+}
+
+main.pagina-movil .nota,
+main.pagina-movil .fila small,
+main.pagina-movil .renglon small {
+  font-size: 14px;
+  color: #b8c7de;
+}
+
+main.pagina-movil .chip {
+  font-size: 13px;
+}
+
+main.pagina-movil .sub {
+  font-size: 13px;
+}
+
+/* Estrellitas al terminar algo (utils/celebrar.ts) */
+.rb-celebra {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.rb-celebra span {
+  position: absolute;
+  top: -30px;
+  color: var(--rb-dorado, #f5c97a);
+  text-shadow: 0 0 10px rgba(203, 162, 234, 0.7);
+  animation: rb-cae 1.6s ease-in forwards;
+}
+
+@keyframes rb-cae {
+  to {
+    transform: translateY(105vh) rotate(var(--giro, 90deg));
+    opacity: 0.2;
+  }
+}
+
+/* Un saltito cuando algo se marca como listo */
+@keyframes rb-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}

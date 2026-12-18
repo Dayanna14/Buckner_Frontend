@@ -1,0 +1,45 @@
+/* ===== Chicas de la asistenta (Figma) ===== */
+.rejilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-content: start; }
+.chica { display: flex; flex-direction: column; gap: 12px; }
+.chica.apagada { opacity: 0.6; }
+.chica-cab { display: flex; align-items: center; gap: 12px; }
+.chica-cab h2 { font-size: 20px; }
+.chica-cab small { color: var(--rb-gris-lunar); font-size: 12px; }
+.chica-cab small.delegada { color: var(--rb-atencion); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 22px; }
+.mas { list-style: none; margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(159, 179, 209, 0.07); display: flex; flex-direction: column; gap: 4px; }
+.mas li { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--rb-gris-lunar); }
+.mas b { color: var(--rb-niebla); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.al-dia { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: var(--rb-niebla); }
+.al-dia b { color: var(--rb-exito); }
+.al-dia b.aviso { color: var(--rb-atencion); }
+.botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.botones .pa-btn { padding: 8px; }
+
+.registrar h2 { margin-bottom: 12px; }
+form { display: flex; flex-direction: column; gap: 12px; }
+label { display: flex; flex-direction: column; gap: 6px; color: var(--rb-niebla); font-size: 13px; }
+input, select {
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(159, 179, 209, 0.15);
+  background: rgba(159, 179, 209, 0.08);
+  color: var(--rb-blanco);
+  font: 500 14px 'Nunito', sans-serif;
+  color-scheme: dark;
+}
+input::placeholder { color: rgba(159, 179, 209, 0.6); }
+input.ng-invalid.ng-touched { border-color: var(--rb-error); }
+select option { background: var(--rb-medianoche); }
+.nota { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(159, 179, 209, 0.08); color: var(--rb-gris-lunar); font-size: 12px; }
+button[disabled] { opacity: 0.6; }
+
+@media (max-width: 1279px) {
+  .rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 899px) {
+  .rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 599px) {
+  .rejilla { grid-template-columns: minmax(0, 1fr); }
+}

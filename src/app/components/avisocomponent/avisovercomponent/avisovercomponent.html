@@ -1,0 +1,38 @@
+<main class="pagina-movil avisos-ver">
+  <header class="cabecera">
+    <div>
+      <p class="sobre">Lo que todas deben saber</p>
+      <h1>Avisos</h1>
+    </div>
+    @if (nuevos.size) { <span class="chip etiqueta-chica">{{ nuevos.size }} nuevo{{ nuevos.size > 1 ? 's' : '' }}</span> }
+  </header>
+
+  @if (puedePublicar) {
+    <a class="btn-brillo publicar" routerLink="/avisos/insertar"><mat-icon>add</mat-icon> Nuevo aviso</a>
+  }
+
+  @if (cargando) {
+    <app-cargando [grilla]="true" [cantidad]="3" />
+  }
+
+  <div class="lista">
+    @for (a of avisos; track a.idAviso) {
+      <article class="tarjeta aviso" [class.nuevo]="nuevos.has(a.idAviso)">
+        <header>
+          <span class="mini">{{ a.autorApodo.charAt(0) }}</span>
+          <div class="texto"><strong>{{ a.autorApodo }}</strong><small>{{ a.fecha | date: "d MMM · HH:mm" }}</small></div>
+          @if (nuevos.has(a.idAviso)) { <span class="chip">Nuevo</span> }
+        </header>
+        <p>{{ a.texto }}</p>
+        @if (totalChicas) {
+          <div class="barra"><span [style.width.%]="(lecturas.get(a.idAviso) ?? 0) / totalChicas * 100"></span></div>
+          <small class="leido"><mat-icon>visibility</mat-icon> Leído por {{ lecturas.get(a.idAviso) ?? 0 }} de {{ totalChicas }}</small>
+        }
+      </article>
+    } @empty {
+      @if (!cargando) {
+        <div class="tarjeta vacio"><mat-icon>campaign</mat-icon><p>No hay avisos por ahora.</p></div>
+      }
+    }
+  </div>
+</main>

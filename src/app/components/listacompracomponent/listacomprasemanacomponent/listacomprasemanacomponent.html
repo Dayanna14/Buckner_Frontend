@@ -1,0 +1,52 @@
+<main class="pagina-movil compras">
+  <header class="cabecera">
+    <div>
+      <p class="sobre">{{ lista ? 'Lista del ' + (lista.fecha | date: "d 'de' MMMM") : 'Compras' }}</p>
+      <h1>Compras</h1>
+    </div>
+    @if (esEquipo) {
+      <a class="armar" routerLink="/compras/listar"><mat-icon>edit_note</mat-icon> Armar</a>
+    }
+    @if (lista && (lista.usuarioId === miId || esEquipo)) {
+      <a class="btn-brillo accion-arriba" routerLink="/facturas/subir" [queryParams]="{ lista: lista.idLista }">
+        <mat-icon>photo_camera</mat-icon> Subir la factura
+      </a>
+    }
+  </header>
+
+  @if (cargando) {
+    <app-cargando [grilla]="true" [cantidad]="6" />
+  } @else if (!lista) {
+    <div class="tarjeta vacio"><mat-icon>shopping_cart</mat-icon><p>Todavía no hay lista de compras.</p></div>
+  } @else {
+    <section class="tarjeta-destacada hero">
+      <p class="sub">ESTA SEMANA · {{ lista.tipo }}</p>
+      <h2>{{ lista.usuarioId === miId ? 'Te toca a ti' : 'Le toca a ' + lista.usuarioApodo }}</h2>
+      <p class="nota">Lista calculada con los ingredientes del menú.</p>
+      <div class="barra"><span [style.width.%]="items.length ? comprados / items.length * 100 : 0"></span></div>
+      <p class="nota derecha">{{ comprados }} de {{ items.length }} comprados</p>
+    </section>
+
+    <div class="seccion"><h2>Lista de compras</h2>@if (esEquipo) { <span>Toca el estado para cambiarlo</span> }</div>
+    <div class="lista">
+      @for (i of items; track i.idItem) {
+        <div class="fila">
+          <span class="item-emoji" aria-hidden="true">{{ emoji(i.productoNombre) }}</span>
+          <div class="texto">
+            <strong>{{ i.productoNombre }}</strong>
+            <small>{{ i.cantidad }} {{ i.productoUnidad }}</small>
+          </div>
+          <button type="button" [class]="clase(i.estado)" [disabled]="!esEquipo" (click)="cambiar(i)">{{ texto(i.estado) }}</button>
+        </div>
+      } @empty {
+        <p class="nota">La lista está vacía.</p>
+      }
+    </div>
+
+    @if (lista.usuarioId === miId || esEquipo) {
+      <a class="btn-brillo boton-grande subir" routerLink="/facturas/subir" [queryParams]="{ lista: lista.idLista }">
+        <mat-icon>photo_camera</mat-icon> Subir la factura
+      </a>
+    }
+  }
+</main>

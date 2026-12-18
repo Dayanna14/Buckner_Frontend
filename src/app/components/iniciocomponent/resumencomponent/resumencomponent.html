@@ -1,0 +1,180 @@
+<main class="pagina">
+  <!-- Así va la casa hoy -->
+  <section class="tarjeta-destacada hero">
+    <div class="hero-texto">
+      <p class="saludo-chico">{{ saludo }} 👋</p>
+      <h1>Así va la casa hoy</h1>
+      <div class="chips">
+        <span class="chip-hero">🧽 {{ entregadas }} de {{ zonas.length }} zonas entregadas</span>
+        <span class="chip-hero">⚖️ {{ casos.length }} desacuerdos</span>
+        <span class="chip-hero">📦 {{ porAcabarse }} productos por acabarse</span>
+      </div>
+      <div class="hero-botones">
+        <a class="btn-blanco" routerLink="/limpieza">Resolver desacuerdos</a>
+        <a class="btn-suave" routerLink="/avisos">+ Nuevo aviso</a>
+      </div>
+    </div>
+    <div class="anillo">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <linearGradient id="brilloAnillo" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#cba2ea" /><stop offset="100%" stop-color="#ed9e6f" />
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r="52" class="anillo-fondo" />
+        <circle cx="60" cy="60" r="52" class="anillo-avance" [attr.stroke-dasharray]="(limpiezaHoy * 3.267) + ' 327'" />
+      </svg>
+      <div><b class="mono">{{ limpiezaHoy }}%</b><small>limpieza hoy</small></div>
+    </div>
+  </section>
+
+  <!-- Cuatro números con su línea -->
+  <section class="pa-kpis">
+    <a class="pa-caja kpi" routerLink="/facturas">
+      <div class="kpi-arriba"><span class="pa-ico">💸</span>
+        <svg viewBox="0 0 100 36" preserveAspectRatio="none"><polyline [attr.points]="linea(gastosSerie)" class="lav" /></svg></div>
+      <small>Gasto del mes</small>
+      <div class="kpi-abajo"><strong class="mono">S/ {{ gastoMes | number: '1.0-0' }}</strong>
+        @if (cambioGasto) { <span class="pa-chip" [class]="cambioGasto > 0 ? 'mal' : 'ok'">{{ cambioGasto > 0 ? '+' : '' }}{{ cambioGasto }}% vs {{ meses[4]?.nombre }}</span> }</div>
+    </a>
+    <a class="pa-caja kpi" routerLink="/facturas">
+      <div class="kpi-arriba"><span class="pa-ico">🧾</span>
+        <svg viewBox="0 0 100 36" preserveAspectRatio="none"><polyline [attr.points]="linea(facturasSerie)" class="azul" /></svg></div>
+      <small>Facturas</small>
+      <div class="kpi-abajo"><strong class="mono">{{ facturasMes }}</strong><span class="pa-chip ok">+{{ facturasSemana }} esta semana</span></div>
+    </a>
+    <a class="pa-caja kpi" routerLink="/menus">
+      <div class="kpi-arriba"><span class="pa-ico">🍲</span>
+        <svg viewBox="0 0 100 36" preserveAspectRatio="none"><polyline [attr.points]="linea(platosPorMes)" class="durazno" /></svg></div>
+      <small>Platos del mes</small>
+      <div class="kpi-abajo"><strong class="mono">{{ platosMes }}</strong>
+        <span class="pa-chip" [class]="menuPublicado ? 'ok' : 'aviso'">{{ menuPublicado ? 'menú publicado' : 'sin publicar' }}</span></div>
+    </a>
+    <a class="pa-caja kpi" routerLink="/chicas">
+      <div class="kpi-arriba"><span class="pa-ico">👧</span>
+        <svg viewBox="0 0 100 36" preserveAspectRatio="none"><polyline [attr.points]="linea(chicasPorMes)" class="verde" /></svg></div>
+      <small>Chicas</small>
+      <div class="kpi-abajo"><strong class="mono">{{ chicas.length }}</strong>
+        @if (enInduccion) { <span class="pa-chip aviso">{{ enInduccion }} en inducción</span> }</div>
+    </a>
+  </section>
+
+  @if (cargando) {
+    <div class="pa-caja pa-vacio">Cargando…</div>
+  } @else {
+    <div class="medio">
+      <!-- Gastos por mes -->
+      <section class="pa-caja gastos">
+        <div class="pa-caja-cab">
+          <div><h2>Gastos por mes</h2><p class="pa-caja-sub">Últimos 6 meses</p></div>
+          <p class="leyenda"><span class="punto lav"></span>Mercado <span class="punto azul"></span>Makro</p>
+        </div>
+        <!-- Gráfico con ngx-charts (líneas: Mercado y Makro) -->
+        <div class="grafico">
+          <ngx-charts-line-chart
+            [results]="serieGastos"
+            [scheme]="esquemaGastos"
+            [xAxis]="true" [yAxis]="true" [showGridLines]="true"
+           
+            [yAxisTickFormatting]="soles" [tooltipDisabled]="false"
+            aria-label="Gastos de los últimos 6 meses">
+          </ngx-charts-line-chart>
+        </div>
+        <div class="mini">
+          <div class="mini-caja lav"><small>Mercado</small><b class="mono">S/ {{ totalMercado | number: '1.0-0' }}</b>
+            <small>{{ totalMercado + totalMakro ? ((totalMercado * 100) / (totalMercado + totalMakro) | number: '1.0-0') : 0 }}% del gasto</small></div>
+          <div class="mini-caja azul"><small>Makro</small><b class="mono">S/ {{ totalMakro | number: '1.0-0' }}</b>
+            <small>{{ totalMercado + totalMakro ? ((totalMakro * 100) / (totalMercado + totalMakro) | number: '1.0-0') : 0 }}% del gasto</small></div>
+          <div class="mini-caja dur"><small>Promedio</small><b class="mono">S/ {{ promedio | number: '1.0-0' }}</b><small>por mes</small></div>
+        </div>
+      </section>
+
+      <!-- En qué se gasta -->
+      <section class="pa-caja dona-caja">
+        <h2>¿En qué se gasta?</h2>
+        <div class="dona">
+          <ngx-charts-pie-chart
+            [results]="seriePartes" [scheme]="esquemaPartes"
+            [doughnut]="true" [arcWidth]="0.18" [animations]="true"
+            [tooltipDisabled]="false">
+          </ngx-charts-pie-chart>
+          <div><b class="mono">S/ {{ totalPartes | number: '1.0-0' }}</b><small>{{ hoy | date: "MMMM" }}</small></div>
+        </div>
+        <ul class="partes">
+          @for (p of partes; track p.nombre) {
+            <li><span class="punto" [style.background]="p.color"></span>{{ p.nombre }}<b class="mono">{{ (p.monto * 100) / totalPartes | number: '1.0-0' }}%</b></li>
+          } @empty {
+            <li class="nada">Aún no hay compras con precio este mes.</li>
+          }
+        </ul>
+        @if (partes.length) {
+          <p class="consejo">💡 {{ partes[0].nombre }} es lo que más se lleva este mes. Revisa el menú.</p>
+        }
+      </section>
+
+      <div class="pa-lado">
+        <!-- Para decidir -->
+        <section class="pa-caja">
+          <div class="pa-caja-cab"><h2>Para decidir</h2><span class="pa-chip mal">{{ casos.length }}</span></div>
+          @for (c of casos.slice(0, 2); track $index) {
+            <div class="caso">
+              <div class="caso-cab"><span class="pa-ava">{{ c.turno?.usuarioApodo?.charAt(0) }}</span>
+                <div><b>{{ c.turno?.zonaNombre }} · {{ c.turno?.usuarioApodo }}</b><small>Falta: {{ c.ultima?.comentario || 'no dijo qué' }}</small></div></div>
+              <div class="caso-botones">
+                <button type="button" class="pa-btn" (click)="aceptar(c)">Aceptar</button>
+                <a class="pa-btn-brillo" routerLink="/limpieza/entregas">Pedir corrección</a>
+              </div>
+            </div>
+          } @empty {
+            <p class="nada">Nada por decidir ✦</p>
+          }
+        </section>
+
+        <!-- Actividad reciente -->
+        <section class="pa-caja">
+          <h2>Actividad reciente</h2>
+          <ul class="actividad">
+            @for (a of actividad; track $index) {
+              <li><span class="pa-ico">{{ a.emoji }}</span><div><b>{{ a.titulo }}</b><small>{{ a.detalle }} · {{ a.fecha | date: "d MMM" }}</small></div></li>
+            } @empty {
+              <li class="nada">Todavía no pasa nada.</li>
+            }
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <div class="abajo">
+      <!-- Zonas hoy -->
+      <section class="pa-caja">
+        <div class="pa-caja-cab"><h2>Zonas hoy</h2><a class="ver" routerLink="/limpieza">Ver todas ›</a></div>
+        <div class="zonas">
+          @for (z of zonas; track z.turno.idTurno) {
+            <div class="zona" [class]="z.color">
+              <span class="esquina"></span>
+              <span>{{ emoji(z.turno.zonaNombre) }}</span>
+              <b>{{ z.turno.zonaNombre }}</b>
+              <small>{{ z.turno.usuarioApodo }} · {{ z.estado }}</small>
+            </div>
+          } @empty {
+            <p class="nada">No hay zonas asignadas esta semana.</p>
+          }
+        </div>
+      </section>
+
+      <!-- Chicas -->
+      <section class="pa-caja">
+        <div class="pa-caja-cab"><h2>Chicas</h2><a class="pa-btn-brillo" routerLink="/chicas">+ Registrar</a></div>
+        <ul class="lista-chicas">
+          @for (c of chicas.slice(0, 5); track c.u.id; let n = $index) {
+            <li>
+              <span class="pa-ava grande" [class]="'c' + ((n % 4) + 1)">{{ c.u.apodo.charAt(0) }}</span>
+              <div class="quien"><b>{{ c.u.apodo }}</b><small>{{ !c.u.induccionCompleta ? 'En inducción' : c.u.roles.includes('DELEGADA') ? 'Delegada 👑' : 'Usuaria' }}</small></div>
+              <div class="avance"><small>{{ c.alDia }}% tareas al día</small><div class="pa-barra"><i [class.aviso]="c.alDia < 80" [style.width.%]="c.alDia"></i></div></div>
+            </li>
+          }
+        </ul>
+      </section>
+    </div>
+  }
+</main>

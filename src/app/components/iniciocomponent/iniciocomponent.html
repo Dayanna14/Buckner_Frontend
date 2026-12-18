@@ -1,14 +1,8 @@
 <app-menucomponent></app-menucomponent>
 
 @if (esAdmin) {
-  <!-- ===== Resumen de la asistenta ===== -->
-  <main class="pagina">
-    <section class="tarjeta-destacada hero">
-      <p class="sub">{{ saludoHora }}, {{ apodo }} 👋</p>
-      <h1>Así va la casa hoy</h1>
-      <p class="nota">Aquí irán los números del día, los gráficos de gastos y las zonas.</p>
-    </section>
-  </main>
+  <!-- ===== Resumen de la asistenta (igual al Figma) ===== -->
+  <app-resumencomponent></app-resumencomponent>
 } @else {
   <!-- ===== Hoy de las chicas ===== -->
   <main class="pagina-movil">
@@ -18,10 +12,115 @@
         <p class="fecha">{{ hoy | date: "EEEE d 'de' MMMM" }}</p>
         <p class="saludo">Hola, {{ apodo }}</p>
       </div>
+      <p class="frase solo-compu"><mat-icon>auto_awesome</mat-icon>{{ fraseDelDia }}</p>
     </header>
-    <section class="tarjeta-destacada">
+    <div class="hoy-grid">
+    <div class="col-principal">
+    <!-- Mi zona -->
+    <a class="tarjeta-destacada zona" routerLink="/limpieza/mi-zona">
+      <img class="zona-ilustracion" src="img/bienvenida/1-limpiamos.webp" alt="" aria-hidden="true" />
       <p class="sub">MI ZONA ESTA SEMANA</p>
-      <p class="nota">Aquí irá tu zona, la entrega y tus pendientes.</p>
-    </section>
+      @if (miZona) {
+        <h2>{{ miZona.zonaNombre }}</h2>
+        <p class="nota">Entrega hasta el {{ miZona.fechaFin | date: "EEEE d" }} · {{ estadoZona }}</p>
+        <span class="continuar">{{ zonaEntregada ? 'Ver' : 'Continuar' }} →</span>
+      } @else {
+        <h2>Libre 🌙</h2>
+        <p class="nota">Esta semana no tienes zona.</p>
+      }
+    </a>
+
+    <!-- Atajos -->
+    <nav class="atajos">
+      <a routerLink="/limpieza/mi-zona"><span><mat-icon>photo_camera</mat-icon></span>Mi zona</a>
+      <a routerLink="/limpieza/por-recibir">
+        <span><mat-icon>fact_check</mat-icon>@if (porRevisar.length) { <b>{{ porRevisar.length }}</b> }</span>Revisar
+      </a>
+      <a routerLink="/despensa/estado"><span><mat-icon>inventory_2</mat-icon></span>Se acabó</a>
+      <a routerLink="/facturas/subir"><span><mat-icon>receipt_long</mat-icon></span>Factura</a>
+    </nav>
+
+    <!-- Hoy en la casa -->
+    <div class="seccion"><h2>Hoy en la casa</h2><a routerLink="/limpieza/roles">Roles del mes</a></div>
+    <div class="cuadros">
+      <a class="tarjeta cuadro" routerLink="/menus/mes">
+        <mat-icon>restaurant</mat-icon>
+        <small>Almuerzo de hoy</small>
+        <strong>{{ almuerzo?.platoNombre ?? 'Sin menú' }}</strong>
+        @if (cocina) { <small>Cocina {{ cocina }}</small> }
+      </a>
+      <a class="tarjeta cuadro" routerLink="/compras/semana">
+        <mat-icon>shopping_cart</mat-icon>
+        <small>Compras</small>
+        <strong>{{ compras ? compras.usuarioApodo + ' va a comprar' : 'Nadie hoy' }}</strong>
+      </a>
+      <div class="tarjeta cuadro">
+        <mat-icon>workspace_premium</mat-icon>
+        <small>Delegada</small>
+        <strong>{{ delegada?.usuarioApodo ?? '—' }}</strong>
+        @if (delegada) { <small>Hasta el {{ delegada.fechaFin | date: "d 'de' MMM" }}</small> }
+      </div>
+      <a class="tarjeta cuadro solo-celular" routerLink="/avisos/ver">
+        <mat-icon>campaign</mat-icon>
+        <small>Aviso{{ avisosNuevos ? ' · ' + avisosNuevos + ' nuevo' + (avisosNuevos > 1 ? 's' : '') : '' }}</small>
+        <strong class="corto">{{ aviso?.texto ?? 'Sin avisos' }}</strong>
+      </a>
+    </div>
+
+
+    <!-- En computadora: mi semana con el menú -->
+    <div class="seccion solo-compu"><h2>Esta semana</h2><a routerLink="/menus/mes">Menú del mes</a></div>
+    <div class="semana solo-compu">
+      @for (d of semana; track d.fecha) {
+        <div class="dia" [class.hoy]="d.esHoy">
+          <span class="dia-nombre">{{ d.esHoy ? 'Hoy' : (d.dia | date: 'EEE') }}</span>
+          <strong class="dia-num">{{ d.dia | date: 'd' }}</strong>
+          <span class="dia-plato">{{ d.plato || '—' }}</span>
+          <span class="dia-tareas">
+            @for (t of d.tareas; track t.texto) { <mat-icon [title]="t.texto">{{ t.icono }}</mat-icon> }
+          </span>
+        </div>
+      }
+    </div>
+    </div>
+
+    <aside class="col-lado">
+    <!-- Pendientes -->
+    @if ((miZona && !zonaEntregada) || porRevisar.length) {
+      <div class="seccion"><h2>Pendientes</h2></div>
+      <div class="pendientes">
+        @if (miZona && !zonaEntregada) {
+          <a class="tarjeta pendiente" routerLink="/limpieza/mi-zona">
+            <mat-icon>cleaning_services</mat-icon>
+            <div><strong>Entregar mi zona</strong><small>{{ miZona.zonaNombre }} · hasta el {{ miZona.fechaFin | date: "EEEE" }}</small></div>
+            <mat-icon class="flecha">chevron_right</mat-icon>
+          </a>
+        }
+        @for (e of porRevisar; track e.idEntrega) {
+          <a class="tarjeta pendiente" routerLink="/limpieza/por-recibir">
+            <mat-icon>fact_check</mat-icon>
+            <div><strong>Revisar una zona</strong><small>Te la entregaron el {{ e.fecha | date: "EEEE HH:mm" }}</small></div>
+            <mat-icon class="flecha">chevron_right</mat-icon>
+          </a>
+        }
+      </div>
+    } @else {
+      <div class="seccion solo-compu"><h2>Pendientes</h2></div>
+      <div class="tarjeta al-dia solo-compu"><mat-icon>task_alt</mat-icon><div><strong>Todo al día ✦</strong><small>No tienes nada pendiente.</small></div></div>
+    }
+
+    <!-- En computadora: el aviso va grande a la derecha -->
+    <div class="seccion solo-compu"><h2>Último aviso</h2><a routerLink="/avisos/ver">Ver todos</a></div>
+    <a class="tarjeta aviso-grande solo-compu" routerLink="/avisos/ver">
+      <span class="aviso-cabeza"><mat-icon>campaign</mat-icon>{{ avisosNuevos ? avisosNuevos + ' nuevo' + (avisosNuevos > 1 ? 's' : '') : 'Avisos' }}</span>
+      <p>{{ aviso?.texto ?? 'Sin avisos por ahora.' }}</p>
+    </a>
+
+    <div class="tarjeta animo solo-compu">
+      <img src="img/bienvenida/5-bienvenida.webp" alt="" aria-hidden="true" />
+      <p>¡Ánimo, {{ apodo }}! Hoy también cuentas ✦</p>
+    </div>
+    </aside>
+    </div>
   </main>
 }

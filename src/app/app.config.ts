@@ -4,6 +4,7 @@ import localeEsPe from '@angular/common/locales/es-PE';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth-interceptor';
 
@@ -14,6 +15,8 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
+    // Animaciones que usa ngx-charts (gráficos del Resumen)
+    provideAnimationsAsync(),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
     // Fechas en formato DD/MM/AAAA (Perú) en todos los datepicker
     provideNativeDateAdapter(),

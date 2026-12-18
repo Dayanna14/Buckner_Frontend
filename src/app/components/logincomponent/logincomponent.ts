@@ -1,16 +1,17 @@
 import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Loginservice } from '../../services/loginservice';
+import { Bienvenidacomponent } from '../bienvenidacomponent/bienvenidacomponent';
 
 @Component({
   selector: 'app-logincomponent',
-  imports: [ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule],
+  imports: [ReactiveFormsModule, RouterLink, Bienvenidacomponent, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule],
   templateUrl: './logincomponent.html',
   styleUrl: './logincomponent.css',
 })
@@ -27,6 +28,8 @@ export class Logincomponent {
   });
 
   readonly ocultarClave = signal(true);
+  // En computadora, a la izquierda va la bienvenida animada
+  readonly esCompu = window.matchMedia('(min-width: 900px)').matches;
   // Llegó aquí porque su sesión venció (lo manda el interceptor)
   readonly sesionExpirada = this.route.snapshot.queryParamMap.has('expirada');
   errorMessage = '';
@@ -66,7 +69,7 @@ export class Logincomponent {
         this.errorMessage =
           err.status === 0
             ? 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.'
-            : 'Usuario o contraseña incorrectos.';
+            : (err.error?.message?.includes('activa') ? err.error.message : 'Usuario o contraseña incorrectos.');
         this.cdr.detectChanges();
       },
     });

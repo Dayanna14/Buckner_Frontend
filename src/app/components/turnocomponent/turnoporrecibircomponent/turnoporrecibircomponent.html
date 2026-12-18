@@ -1,0 +1,82 @@
+<main class="pagina-movil">
+  <header class="cabecera">
+    <a class="volver" routerLink="/inicio" aria-label="Volver"><mat-icon>arrow_back</mat-icon></a>
+    <div>
+      @if (actual) {
+        <p class="sobre">Entregó {{ actual.turnoTipo === 'ZONA' ? turno?.usuarioApodo : '' }} · {{ actual.fecha | date: "EEEE HH:mm" }}</p>
+      } @else {
+        <p class="sobre">Limpieza</p>
+      }
+      <h1>Revisar{{ turno?.zonaNombre ? ': ' + turno?.zonaNombre : '' }}</h1>
+    </div>
+    @if (actual) { <span class="chip etiqueta-chica">Intento {{ actual.intento }}</span> }
+  </header>
+
+  @if (cargando) {
+    <app-cargando [cantidad]="4" />
+  } @else if (!actual) {
+    <div class="tarjeta vacio vacio-grande">
+      <img class="ilustra" src="img/bienvenida/5-bienvenida.webp" alt="" aria-hidden="true" />
+      <div class="vacio-texto">
+        <mat-icon>task_alt</mat-icon>
+        <p>No tienes zonas por revisar. ✦</p>
+        <p class="pista">Cuando una compañera entregue su zona y te toque recibirla, aparecerá aquí.</p>
+      </div>
+    </div>
+  } @else {
+    <div class="dos-col">
+    <div class="col-izq">
+    <div class="seccion"><h2>Revisa los mismos puntos</h2></div>
+    <div class="lista">
+      @for (item of items; track item.idItem) {
+        <div class="fila">
+          <span class="texto">{{ item.descripcion }}</span>
+          <button type="button" class="si-no si" [class.elegido]="respuestas.get(item.idItem) === true"
+            (click)="responder(item, true)" aria-label="Está bien"><mat-icon>check</mat-icon></button>
+          <button type="button" class="si-no no" [class.elegido]="respuestas.get(item.idItem) === false"
+            (click)="responder(item, false)" aria-label="Falta"><mat-icon>close</mat-icon></button>
+        </div>
+      }
+    </div>
+    <div class="tarjeta consejos solo-compu">
+      <img src="img/bienvenida/5-bienvenida.webp" alt="" aria-hidden="true" />
+      <div>
+        <h3>Cómo revisar bien</h3>
+        <ul>
+          <li>Usa la misma lista que tuvo tu compañera.</li>
+          <li>Si algo falta, di qué falta, sin culpar.</li>
+          <li>Si está bien, acéptala pronto ✦</li>
+        </ul>
+      </div>
+    </div>
+    </div>
+
+    <aside class="col-der">
+    <div class="tarjeta-destacada resumen-revision">
+      <p class="sub">TU REVISIÓN</p>
+      <p class="avance"><strong>{{ respuestas.size }}</strong> de {{ items.length }} <span>puntos revisados</span></p>
+      <p class="nota">{{ fallas.length ? 'Marcaste ' + fallas.length + ' punto' + (fallas.length > 1 ? 's' : '') + ' por corregir.' : 'Mira cada punto con calma.' }}</p>
+    </div>
+    @if (actual.fotoUrl) {
+      <a class="foto" [href]="actual.fotoUrl" target="_blank" rel="noopener">
+        <mat-icon>photo_camera</mat-icon> Ver la foto de la zona
+      </a>
+    }
+
+    @if (fallas.length) {
+      <mat-form-field appearance="outline" class="comentario">
+        <mat-label>¿Qué falta? (opcional)</mat-label>
+        <textarea matInput rows="2" [(ngModel)]="comentario" placeholder="Quedó grasa en la cocina"></textarea>
+      </mat-form-field>
+    }
+
+    <p class="nota aviso"><mat-icon>info</mat-icon> Si la rechazas 2 veces, decide la asistenta.</p>
+
+    <div class="botones">
+      <button type="button" class="falta" [disabled]="!todasRespondidas || !fallas.length || enviando" (click)="terminar(false)">Falta algo</button>
+      <button type="button" class="btn-brillo" [disabled]="!todasRespondidas || fallas.length > 0 || enviando" (click)="terminar(true)">Acepto ✓</button>
+    </div>
+    </aside>
+    </div>
+  }
+</main>

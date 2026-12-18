@@ -111,3 +111,30 @@ h1 {
 .apoyo img {
   height: 30px;
 }
+
+.nueva {
+  margin: 0;
+  text-align: center;
+  color: var(--rb-gris-lunar);
+  font-size: 14px;
+}
+.nueva a {
+  color: var(--rb-celeste);
+  font-weight: 700;
+}
+
+/* ===== Computadora: bienvenida a la izquierda, login a la derecha (como Eco) ===== */
+@media (min-width: 900px) {
+  .pantalla-doble {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+  }
+  .lado-bienvenida {
+    background: radial-gradient(ellipse at 50% 38%, #1a1648 0%, var(--rb-noche-morada) 55%, var(--rb-medianoche) 100%);
+  }
+  /* El nombre ya está a la izquierda */
+  .marca {
+    display: none;
+  }
+}

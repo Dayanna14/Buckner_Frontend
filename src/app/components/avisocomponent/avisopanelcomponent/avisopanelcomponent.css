@@ -1,0 +1,51 @@
+/* ===== Avisos de la asistenta (Figma) ===== */
+.pa-dos { grid-template-columns: minmax(0, 1fr) 340px; }
+.columna { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.columna > .pa-caja { width: 100%; }
+.aviso { display: flex; flex-direction: column; gap: 12px; }
+.aviso.destacado { border-color: rgba(203, 162, 234, 0.55); box-shadow: 0 0 16px rgba(203, 162, 234, 0.15); }
+.aviso-cab { display: flex; align-items: center; gap: 12px; }
+.aviso-cab .pa-ico { width: 34px; height: 34px; border-radius: 10px; font-size: 15px; }
+.autor { flex: 1; }
+.autor b { display: block; color: var(--rb-blanco); font-size: 14px; }
+.autor small { color: var(--rb-gris-lunar); font-size: 11px; }
+.mas { color: var(--rb-gris-lunar); text-decoration: none; letter-spacing: 1px; }
+.texto { margin: 0; font-size: 16px; font-weight: 700; color: var(--rb-blanco); }
+.leido { display: flex; align-items: center; gap: 10px; color: var(--rb-niebla); font-size: 13px; }
+.caritas { display: flex; }
+.caritas .pa-ava { width: 24px; height: 24px; font-size: 11px; margin-left: -6px; border: 2px solid var(--rb-medianoche); }
+.caritas .pa-ava:first-child { margin-left: 0; }
+.falta { margin-left: auto; }
+
+.nuevo { display: flex; flex-direction: column; gap: 12px; }
+textarea, select, .campo {
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(159, 179, 209, 0.15);
+  background: rgba(159, 179, 209, 0.08);
+  color: var(--rb-blanco);
+  font: 500 14px 'Nunito', sans-serif;
+  color-scheme: dark;
+}
+textarea { resize: vertical; min-height: 96px; }
+textarea::placeholder { color: rgba(159, 179, 209, 0.6); }
+select option { background: var(--rb-medianoche); }
+.opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.campo { color: var(--rb-niebla); }
+.asi { color: var(--rb-gris-lunar); font-size: 12px; }
+.vista { padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--rb-azul-estrella); background: rgba(10, 28, 61, 0.8); }
+.vista b { color: var(--rb-celeste); font-size: 12px; }
+.vista p { margin: 6px 0 0; color: var(--rb-niebla); font-size: 13px; white-space: pre-line; }
+button[disabled] { opacity: 0.55; cursor: default; }
+
+@media (max-width: 1279px) {
+  .pa-dos { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 599px) {
+  .leido { flex-wrap: wrap; }
+  .falta { margin-left: 0; }
+}
+
+/* Enviar al grupo (WhatsApp) */
+.wsp { border: none; background: rgba(52, 211, 153, 0.14); border-radius: 999px; width: 30px; height: 30px; cursor: pointer; font-size: 14px; }
+.wsp:hover { background: rgba(52, 211, 153, 0.28); }

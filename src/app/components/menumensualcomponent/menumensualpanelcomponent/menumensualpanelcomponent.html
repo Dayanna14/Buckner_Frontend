@@ -1,0 +1,95 @@
+<main class="pagina">
+  <header class="pa-cab">
+    <div>
+      <h1>Menú del mes</h1>
+      <p class="pa-sub">{{ mes | date: "MMMM y" | titlecase }} · la delegada también puede editar</p>
+    </div>
+    <div class="pa-acciones">
+      <a class="pa-btn" routerLink="/menus/listar">Ver tabla</a>
+      <a class="pa-btn" routerLink="/platos/insertar">+ Plato</a>
+      <button type="button" class="pa-btn" (click)="enviarGrupo()">💬 Enviar al grupo</button>
+      @if (menu && !menu.fechaPublicacion) {
+        <button type="button" class="pa-btn-brillo" (click)="publicar()">Publicar menú</button>
+      } @else if (!menu) {
+        <a class="pa-btn-brillo" routerLink="/menus/insertar">Crear menú</a>
+      } @else {
+        <a class="pa-btn-brillo" [routerLink]="['/menus/dias', menu.idMenu]">Editar días</a>
+      }
+    </div>
+  </header>
+
+  <div class="semanas">
+    <div class="pa-tabs">
+      @for (l of semanas; track $index; let i = $index) {
+        <button type="button" class="pa-tab" [class.activa]="i === semana" (click)="semana = i">Sem {{ i + 1 }}</button>
+      }
+    </div>
+    @if (menu?.fechaPublicacion) {
+      <span class="pa-chip ok">✓ Publicado el {{ menu?.fechaPublicacion | date: "d MMM" }}</span>
+    } @else if (menu) {
+      <span class="pa-chip aviso">Sin publicar</span>
+    } @else {
+      <span class="pa-chip mal">Aún no hay menú este mes</span>
+    }
+  </div>
+
+  @if (cargando) {
+    <div class="pa-caja pa-vacio">Cargando…</div>
+  } @else {
+    <section class="dias">
+      @for (d of dias; track d.iso) {
+        <article class="pa-caja dia" [class.hoy]="d.iso === hoy" [class.fuera]="d.fecha.getMonth() !== mes.getMonth()">
+          <span class="raya" [class]="d.proteina ? color(d.proteina) : ''"></span>
+          <p class="fecha"><b class="mono">{{ d.fecha | date: "d" }}</b> {{ d.fecha | date: "EEE" | uppercase }}</p>
+          @if (feriados.get(d.iso); as f) { <span class="pa-chip feriado" [title]="f">🎉 {{ f }}</span> }
+          <strong>{{ d.plato?.platoNombre ?? '—' }}</strong>
+          @if (d.proteina) { <span class="pa-chip" [class]="color(d.proteina)">{{ d.proteina }}</span> }
+          @if (d.cocina) { <span class="cocina"><span class="pa-ava">{{ d.cocina.charAt(0) }}</span>{{ d.cocina }}</span> }
+        </article>
+      }
+    </section>
+
+    <div class="pa-dos abajo">
+      <section class="pa-caja">
+        <div class="pa-caja-cab">
+          <h2>Platos guardados</h2>
+          <a class="cuenta" routerLink="/platos/listar">{{ platos.length }} platos</a>
+        </div>
+        <div class="platos">
+          @for (p of guardados; track p.idPlato) {
+            <a class="plato" [routerLink]="['/platos/receta', p.idPlato]">
+              <div class="plato-cab">
+                <span class="pa-ico">{{ emoji(p.tipoProteina) }}</span>
+                <div><b>{{ p.nombre }}</b><small>{{ ingredientesDe(p.idPlato).length }} ingredientes · {{ personas }} porciones</small></div>
+              </div>
+              <div class="tags">
+                @for (n of ingredientesDe(p.idPlato).slice(0, 4); track $index) { <span>{{ n }}</span> }
+              </div>
+            </a>
+          } @empty {
+            <p class="pa-vacio">Todavía no hay platos. <a routerLink="/platos/insertar">Agrega uno</a></p>
+          }
+        </div>
+      </section>
+
+      <aside class="pa-caja necesita">
+        <h2>Se necesita esta semana</h2>
+        <p class="pa-caja-sub">Calculado con el menú y la despensa</p>
+        <ul>
+          @for (n of necesita; track n.nombre) {
+            <li>
+              <b>{{ n.nombre }}</b>
+              <span class="mono">{{ n.cantidad }} {{ n.unidad }}</span>
+              @if (n.hay >= 100) { <span class="pa-chip ok">Hay</span> }
+              @else if (n.hay >= 40) { <span class="pa-chip ok">Hay {{ n.hay }}%</span> }
+              @else { <span class="pa-chip aviso">Comprar</span> }
+            </li>
+          } @empty {
+            <li class="nada">Sin platos esta semana</li>
+          }
+        </ul>
+        <a class="pa-btn-brillo ancho" routerLink="/compras/insertar">🛒 Generar lista de compras</a>
+      </aside>
+    </div>
+  }
+</main>

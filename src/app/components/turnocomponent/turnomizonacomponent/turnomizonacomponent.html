@@ -1,0 +1,100 @@
+<main class="pagina-movil">
+  <header class="cabecera">
+    <a class="volver" routerLink="/inicio" aria-label="Volver"><mat-icon>arrow_back</mat-icon></a>
+    <div>
+      <p class="sobre">Limpieza{{ turno ? ' · entrega hasta el ' + (turno.fechaFin | date: "EEEE d") : '' }}</p>
+      <h1>Mi zona{{ turno?.zonaNombre ? ': ' + turno?.zonaNombre : '' }}</h1>
+    </div>
+  </header>
+
+  @if (cargando) {
+    <app-cargando [cantidad]="4" />
+  } @else if (!turno) {
+    <div class="tarjeta vacio vacio-grande">
+      <img class="ilustra" src="img/bienvenida/1-limpiamos.webp" alt="" aria-hidden="true" />
+      <div class="vacio-texto">
+        <mat-icon>bedtime</mat-icon>
+        <p>Esta semana no tienes zona. ¡Descansa! 🌙</p>
+        <a class="enlace" routerLink="/limpieza/roles">Ver los roles del mes</a>
+      </div>
+    </div>
+  } @else {
+    <div class="dos-col">
+    <aside class="col-der">
+    <section class="tarjeta-destacada">
+      <p class="sub">TU AVANCE</p>
+      <p class="avance"><strong>{{ marcados.size }}</strong> de {{ items.length }} <span>puntos listos</span></p>
+      <div class="barra"><span [style.width.%]="porcentaje"></span></div>
+      <p class="nota">Marca cada punto cuando esté limpio.</p>
+    </section>
+
+    @if (ultima; as u) {
+      @if (u.estado === 'RECHAZADA') {
+        <p class="aviso error"><mat-icon>error_outline</mat-icon> {{ u.receptoraApodo }} te pidió corregir: «{{ u.comentario || 'revisa otra vez' }}». Corrige y vuelve a entregar.</p>
+      } @else if (u.estado === 'PENDIENTE') {
+        <p class="aviso"><mat-icon>schedule</mat-icon> Entregada. {{ u.receptoraApodo }} la está revisando.</p>
+      } @else {
+        <p class="aviso exito"><mat-icon>check_circle</mat-icon> ¡Tu zona fue aceptada! Gracias ✦</p>
+      }
+    }
+
+    </aside>
+
+    <div class="col-izq">
+    <div class="seccion">
+      <h2>Checklist</h2>
+      <span class="chip atencion">{{ items.length - marcados.size }} pendientes</span>
+    </div>
+    <div class="lista">
+      @for (item of items; track item.idItem) {
+        <label class="fila punto" [class.listo]="marcados.has(item.idItem)">
+          <mat-checkbox [checked]="marcados.has(item.idItem)" (change)="marcar(item)" [disabled]="yaEntregada"></mat-checkbox>
+          <span class="texto">{{ item.descripcion }}</span>
+          @if (marcados.has(item.idItem)) { <span class="chip exito">Listo</span> }
+        </label>
+      } @empty {
+        <p class="nota">La asistenta todavía no armó el checklist de esta zona.</p>
+      }
+    </div>
+
+    <!-- En computadora: consejos para que la zona quede bien -->
+    <div class="tarjeta consejos solo-compu">
+      <img src="img/bienvenida/1-limpiamos.webp" alt="" aria-hidden="true" />
+      <div>
+        <h3>Consejos de limpieza</h3>
+        <ul>
+          <li>Empieza de arriba hacia abajo.</li>
+          <li>Ventila mientras limpias.</li>
+          <li>Deja cada producto en su sitio.</li>
+          <li>Revisa los rincones antes de entregar.</li>
+        </ul>
+      </div>
+    </div>
+    </div>
+
+    <aside class="col-der col-der-2">
+    <div class="foto">
+      <mat-icon>photo_camera</mat-icon>
+      <p><strong>Foto de la zona limpia</strong><br /><small>Solo el lugar, nunca personas.</small></p>
+      @if (cloud.configurado) {
+        <app-subirfotocomponent carpeta="zonas" [(url)]="fotoUrl" [deshabilitado]="yaEntregada" />
+      } @else {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Link de la foto (opcional)</mat-label>
+        <input matInput [(ngModel)]="fotoUrl" [disabled]="yaEntregada" />
+      </mat-form-field>
+      }
+    </div>
+
+    @if (receptora) {
+      <p class="nota centro">La recibe <strong>{{ receptora.apodo }}</strong>, que tiene la siguiente zona.</p>
+    } @else {
+      <p class="nota centro">No hay nadie con la siguiente zona esta semana. Avísale a la asistenta.</p>
+    }
+    <button type="button" class="btn-brillo boton-grande" [disabled]="!puedeEntregar" (click)="entregar()">
+      {{ enviando ? 'Entregando…' : 'Entregar mi zona' }}
+    </button>
+    </aside>
+    </div>
+  }
+</main>

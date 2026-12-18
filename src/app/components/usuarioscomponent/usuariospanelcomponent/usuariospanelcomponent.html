@@ -1,0 +1,73 @@
+<main class="pagina">
+  <header class="pa-cab">
+    <div>
+      <h1>Chicas</h1>
+      <p class="pa-sub">{{ chicas.length }} chicas en la casa · solo nombre o apodo, nunca fotos de ellas</p>
+    </div>
+    <div class="pa-acciones">
+      <a class="pa-btn" routerLink="/chicas/listar">Ver tabla</a>
+      <a class="pa-btn-brillo" href="#registrar">+ Registrar chica</a>
+    </div>
+  </header>
+
+  @if (cargando) {
+    <div class="pa-caja pa-vacio">Cargando…</div>
+  } @else {
+    <div class="pa-dos">
+      <section class="rejilla">
+        @for (c of chicas; track c.u.id; let n = $index) {
+          <article class="pa-caja chica" [class.apagada]="!c.u.enabled">
+            <div class="chica-cab">
+              <span class="pa-ava grande" [class]="'c' + ((n % 4) + 1)">{{ c.u.apodo.charAt(0) }}</span>
+              <div>
+                <h2>{{ c.u.apodo }}</h2>
+                <small [class.delegada]="c.u.roles.includes('DELEGADA')">{{ rol(c.u) }}{{ c.u.enabled ? '' : ' · sin activar' }}</small>
+              </div>
+            </div>
+            <div class="chips">
+              @if (c.zona) { <span class="pa-chip info">🧽 {{ c.zona }}</span> }
+              <span class="pa-chip" [class]="c.u.induccionCompleta ? 'ok' : 'aviso'">Inducción: {{ c.u.induccionCompleta ? 'Lista' : 'En inducción' }}</span>
+            </div>
+            @if (abierta === c.u.id) {
+              <ul class="mas">
+                <li><span>Usuario</span><b>{{ c.u.username }}</b></li>
+                <li><span>Correo</span><b>{{ c.u.email }}</b></li>
+                <li><span>Ingresó</span><b>{{ c.u.fechaIngreso | date: "d MMM y" }}</b></li>
+              </ul>
+            }
+            <div class="al-dia">
+              <span>Tareas al día</span>
+              <b class="mono" [class.aviso]="c.alDia < 80">{{ c.alDia }}%</b>
+            </div>
+            <div class="pa-barra"><i [class.aviso]="c.alDia < 80" [style.width.%]="c.alDia"></i></div>
+            <div class="botones">
+              <button type="button" class="pa-btn" (click)="abierta = abierta === c.u.id ? null : c.u.id">{{ abierta === c.u.id ? 'Ocultar' : 'Ver' }}</button>
+              <a class="pa-btn" [routerLink]="['/chicas/editar', c.u.id]">Editar</a>
+            </div>
+          </article>
+        } @empty {
+          <div class="pa-caja pa-vacio">Todavía no hay chicas registradas.</div>
+        }
+      </section>
+
+      <aside class="pa-caja registrar" id="registrar">
+        <h2>Registrar chica nueva</h2>
+        <form [formGroup]="form" (ngSubmit)="registrar()">
+          <label>Nombre o apodo<input formControlName="apodo" placeholder="ej. Mía" /></label>
+          <label>Usuario<input formControlName="username" placeholder="ej. mia.r" autocomplete="off" /></label>
+          <label>Correo<input formControlName="email" type="email" placeholder="ej. mia@correo.pe" autocomplete="off" /></label>
+          <label>Contraseña temporal<input formControlName="password" type="password" placeholder="Se cambia al primer ingreso" autocomplete="new-password" /></label>
+          <label>Rol
+            <select formControlName="rol">
+              <option value="USUARIA">Usuaria</option>
+              <option value="DELEGADA">Delegada</option>
+            </select>
+          </label>
+          <label>Fecha de ingreso<input formControlName="fechaIngreso" type="date" /></label>
+          <p class="nota">🔒 Sin apellidos, sin fotos de ella. Solo datos para la app.</p>
+          <button type="submit" class="pa-btn-brillo ancho" [disabled]="guardando">{{ guardando ? 'Registrando…' : 'Registrar' }}</button>
+        </form>
+      </aside>
+    </div>
+  }
+</main>

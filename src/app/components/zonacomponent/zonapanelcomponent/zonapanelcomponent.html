@@ -1,0 +1,53 @@
+<main class="pagina">
+  <header class="pa-cab">
+    <div>
+      <h1>Zonas</h1>
+      <p class="pa-sub">Lugares de la casa y lo que se revisa en cada uno</p>
+    </div>
+    <div class="pa-acciones">
+      <a class="pa-btn" routerLink="/zonas/listar">Ver tabla</a>
+      <a class="pa-btn-brillo" routerLink="/zonas/insertar">+ Nueva zona</a>
+    </div>
+  </header>
+
+  @if (cargando) {
+    <div class="pa-caja pa-vacio">Cargando…</div>
+  } @else {
+    <section class="rejilla">
+      @for (t of tarjetas; track t.zona.idZona) {
+        <article class="pa-caja zona">
+          <div class="zona-cab">
+            <span class="pa-ico">{{ emoji(t.zona.nombre) }}</span>
+            <div class="zona-nombre">
+              <h2>{{ t.zona.nombre }}</h2>
+              <a class="puntos" [routerLink]="['/zonas/checklist', t.zona.idZona]">{{ t.puntos.length }} puntos a revisar</a>
+            </div>
+            <span class="pa-chip" [class]="t.chip">{{ t.estado }}</span>
+          </div>
+
+          <ul class="lista">
+            @for (p of t.puntos; track p.idItem) {
+              <li><span class="caja-check"></span>{{ p.descripcion }}</li>
+            } @empty {
+              <li class="sin-puntos">Todavía no tiene puntos. <a [routerLink]="['/zonas/checklist', t.zona.idZona]">Agregar</a></li>
+            }
+          </ul>
+
+          <div class="quien">
+            @if (t.turno) {
+              <span class="pa-ava">{{ t.turno.usuarioApodo.charAt(0) }}</span>
+              <div><b>Esta semana: {{ t.turno.usuarioApodo }}</b><small>Aceptada a la primera: {{ t.alaPrimera }}%</small></div>
+            } @else {
+              <span class="pa-ava">?</span>
+              <div><b>Esta semana: nadie</b><small>Asígnala en Limpieza</small></div>
+            }
+            <a class="editar" [routerLink]="['/zonas/editar', t.zona.idZona]">Editar</a>
+          </div>
+          <div class="pa-barra"><i [class.aviso]="t.alaPrimera < 70" [style.width.%]="t.alaPrimera"></i></div>
+        </article>
+      } @empty {
+        <div class="pa-caja pa-vacio">Todavía no hay zonas. <a routerLink="/zonas/insertar">Crea la primera</a></div>
+      }
+    </section>
+  }
+</main>

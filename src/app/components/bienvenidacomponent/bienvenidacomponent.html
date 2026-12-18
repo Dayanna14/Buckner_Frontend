@@ -1,4 +1,4 @@
-<div class="pantalla">
+<div class="pantalla" [class.en-panel]="panel">
   <!-- Filtro de "viento" para el pelo (ondas que se mueven) -->
   <svg class="filtros" aria-hidden="true">
     <filter id="viento">
@@ -9,6 +9,8 @@
     </filter>
   </svg>
 
+  <!-- En computadora: mitad izquierda con la ilustración -->
+  <div class="lado-imagen">
   <!-- Las 5 escenas una encima de otra: solo la actual se ve -->
   <div class="escenario">
     @for (escena of escenas; track escena.imagen; let i = $index) {
@@ -56,11 +58,8 @@
       <span class="brillo" [style.top.%]="b.top" [style.left.%]="b.left" [style.animation-delay.s]="b.retraso">✦</span>
     }
   </div>
+  </div>
   <div class="degradado"></div>
-
-  @if (!esUltima) {
-    <button type="button" class="saltar" (click)="saltar()">Saltar</button>
-  }
 
   <div class="contenido">
     <p class="nombre">Red <span class="destello">✦</span> Beca</p>
@@ -86,13 +85,13 @@
       }
     </div>
 
-    @if (esUltima) {
+    @if (!panel) {
       <button type="button" class="btn-brillo empezar" (click)="empezar()">Empezar →</button>
-    }
 
-    <footer class="apoyo">
-      <span>con el apoyo de</span>
-      <img src="img/logo/buckner-peru-blanco.png" alt="Buckner Perú" />
-    </footer>
+      <footer class="apoyo">
+        <span>con el apoyo de</span>
+        <img src="img/logo/buckner-peru-blanco.png" alt="Buckner Perú" />
+      </footer>
+    }
   </div>
 </div>

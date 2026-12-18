@@ -1,8 +1,43 @@
 @if (esAdmin) {
-  <!-- ===== Panel de la asistenta: barra lateral ===== -->
-  <nav class="lateral" aria-label="Menú principal">
+  <!-- ===== Panel de la asistenta (igual al Figma): barra lateral + barra de arriba ===== -->
+  <!-- Celular y tablet: la barra lateral se abre con ☰ -->
+  <header class="barra-arriba">
+    <button mat-icon-button aria-label="Abrir menú" (click)="menuAbierto = !menuAbierto"><mat-icon>{{ menuAbierto ? 'close' : 'menu' }}</mat-icon></button>
+    <span class="marca-nombre">Red✦Beca</span>
+    <button type="button" class="yady-movil" (click)="yadyAbierta = !yadyAbierta" aria-label="Abrir Yady">✦</button>
+  </header>
+  @if (menuAbierto) {
+    <div class="velo" (click)="menuAbierto = false"></div>
+  }
+
+  <!-- Barra de arriba (computadora): buscador, fecha, Yady y campanita -->
+  <div class="arriba-compu">
+    <div class="buscador">
+      <span class="emoji">🔍</span>
+      <input type="search" [(ngModel)]="buscar" placeholder="Buscar chica, plato, producto…" aria-label="Buscar"
+        (keydown)="teclaBuscador($event)" />
+      @if (!buscar) { <kbd class="atajo">Ctrl K</kbd> }
+      @if (resultados.length) {
+        <div class="resultados">
+          @for (o of resultados; track o.ruta; let i = $index) {
+            <button type="button" [class.elegido]="i === seleccion" (mouseenter)="seleccion = i" (click)="ir(o)"><mat-icon>{{ o.icono }}</mat-icon>{{ o.texto }}</button>
+          }
+        </div>
+      }
+    </div>
+    <span class="chip-arriba"><span class="emoji">📅</span>{{ hoy | date: "EEE d MMM y" }}</span>
+    <button type="button" class="chip-arriba yady" matTooltip="Yady, tu asistente con IA" (click)="yadyAbierta = !yadyAbierta">
+      <span class="yady-avatar">✦</span>Yady
+    </button>
+    <a class="chip-arriba campana" routerLink="/limpieza/entregas" matTooltip="Pendientes de la casa" aria-label="Pendientes">
+      <span class="emoji">🔔</span>
+      @if (totalAvisos) { <span class="punto"></span> }
+    </a>
+  </div>
+
+  <nav class="lateral" [class.abierta]="menuAbierto" aria-label="Menú principal">
     <a class="marca" routerLink="/inicio">
-      <span class="logo-casa">✦</span>
+      <span class="logo-casa">🏠</span>
       <span>
         <span class="marca-nombre">Red✦Beca</span>
         <span class="marca-sub">Panel de la asistenta</span>
@@ -12,8 +47,66 @@
     @for (grupo of gruposAdmin; track grupo.titulo) {
       <p class="grupo">{{ grupo.titulo }}</p>
       @for (op of grupo.opciones; track op.ruta) {
+        <a class="opcion" [routerLink]="op.ruta" routerLinkActive="activa" (click)="menuAbierto = false">
+          <span class="emoji" aria-hidden="true">{{ op.emoji }}</span>
+          {{ op.texto }}
+          @if (avisos[op.ruta]) { <span class="numerito" [class.amarillo]="op.ruta === '/despensa'">{{ avisos[op.ruta] }}</span> }
+        </a>
+      }
+    }
+
+    <div class="pie">
+      <div class="usuaria">
+        <span class="avatar">{{ inicial }}</span>
+        <span>
+          <span class="usuaria-nombre">{{ apodo }}</span>
+          <span class="usuaria-rol">Admin</span>
+        </span>
+      </div>
+      <button mat-icon-button matTooltip="Cerrar sesión" aria-label="Cerrar sesión" (click)="cerrarSesion()">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </div>
+  </nav>
+} @else {
+  <!-- ===== Chica y delegada en computadora: mismo armazón que la asistenta, solo con sus opciones ===== -->
+  <div class="arriba-compu arriba-chicas">
+    <div class="buscador">
+      <span class="emoji">🔍</span>
+      <input type="search" [(ngModel)]="buscar" placeholder="Buscar mi zona, menú, compras…" aria-label="Buscar"
+        (keydown)="teclaBuscador($event)" />
+      @if (!buscar) { <kbd class="atajo">Ctrl K</kbd> }
+      @if (resultados.length) {
+        <div class="resultados">
+          @for (o of resultados; track o.ruta; let i = $index) {
+            <button type="button" [class.elegido]="i === seleccion" (mouseenter)="seleccion = i" (click)="ir(o)"><mat-icon>{{ o.icono }}</mat-icon>{{ o.texto }}</button>
+          }
+        </div>
+      }
+    </div>
+    <span class="chip-arriba"><span class="emoji">📅</span>{{ hoy | date: "EEE d MMM y" }}</span>
+    <button type="button" class="chip-arriba yady" matTooltip="Yady, tu asistente con IA" (click)="yadyAbierta = !yadyAbierta">
+      <span class="yady-avatar">✦</span>Yady
+    </button>
+    <a class="chip-arriba campana" routerLink="/avisos/ver" matTooltip="Avisos de la casa" aria-label="Avisos">
+      <span class="emoji">🔔</span>
+    </a>
+  </div>
+
+  <nav class="lateral lateral-chicas" aria-label="Menú principal">
+    <a class="marca" routerLink="/inicio">
+      <span class="logo-casa">✦</span>
+      <span>
+        <span class="marca-nombre">Red✦Beca</span>
+        <span class="marca-sub">{{ esDelegada ? 'Delegada de la casa' : 'Residencia juvenil' }}</span>
+      </span>
+    </a>
+
+    @for (grupo of grupos; track grupo.titulo) {
+      <p class="grupo" [class.grupo-delegada]="grupo.titulo === 'Delegada'">{{ grupo.titulo }}</p>
+      @for (op of grupo.opciones; track op.ruta) {
         <a class="opcion" [routerLink]="op.ruta" routerLinkActive="activa">
-          <mat-icon aria-hidden="true">{{ op.icono }}</mat-icon>
+          <span class="emoji" aria-hidden="true">{{ op.emoji }}</span>
           {{ op.texto }}
         </a>
       }
@@ -32,8 +125,11 @@
       </button>
     </div>
   </nav>
-} @else {
-  <!-- ===== App de las chicas: barra de abajo ===== -->
+
+  <!-- Yady: botón flotante para abrir el chat -->
+  <a class="yady-flotante" routerLink="/yady" aria-label="Pregúntale a Yady" matTooltip="Pregúntale a Yady">✦</a>
+
+  <!-- ===== App de las chicas en celular: barra de abajo ===== -->
   <nav class="abajo" aria-label="Menú principal">
     @for (op of opcionesChicas; track op.ruta) {
       <a class="tab" [routerLink]="op.ruta" routerLinkActive="activa">
@@ -42,4 +138,9 @@
       </a>
     }
   </nav>
+}
+
+<!-- Yady: panel al costado (asistenta, delegada y chicas en computadora) -->
+@if (yadyAbierta) {
+  <app-yadycomponent vista="panel" (cerrar)="yadyAbierta = false" />
 }

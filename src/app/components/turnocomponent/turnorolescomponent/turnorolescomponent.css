@@ -1,0 +1,348 @@
+/* Cabecera: botón volver, texto chico arriba y título */
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.volver {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--rb-niebla) 10%, transparent);
+  color: var(--rb-niebla);
+  text-decoration: none;
+}
+
+.sobre {
+  margin: 0;
+  font-size: 12px;
+  color: var(--rb-gris-lunar);
+}
+
+.cabecera h1 {
+  margin: 2px 0 0;
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.etiqueta-chica {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.seccion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 24px 0 10px;
+}
+
+.seccion h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.seccion a,
+.seccion span {
+  font-size: 13px;
+  color: var(--rb-celeste);
+  text-decoration: none;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--rb-indigo-profundo);
+}
+
+.fila .texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.fila strong {
+  display: block;
+  color: var(--rb-niebla);
+}
+
+.fila small,
+.nota {
+  color: var(--rb-gris-lunar);
+  font-size: 13px;
+}
+
+.nota {
+  margin: 8px 0 0;
+  line-height: 1.5;
+}
+
+.sub {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--rb-niebla);
+}
+
+/* Chips de estado */
+.chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--rb-lavanda) 18%, transparent);
+  color: var(--rb-lavanda);
+}
+
+.chip.exito {
+  background: color-mix(in srgb, var(--rb-exito) 16%, transparent);
+  color: var(--rb-exito);
+}
+
+.chip.atencion {
+  background: color-mix(in srgb, var(--rb-atencion) 16%, transparent);
+  color: var(--rb-atencion);
+}
+
+.chip.error {
+  background: color-mix(in srgb, var(--rb-error) 16%, transparent);
+  color: var(--rb-error);
+}
+
+/* Barra de avance */
+.barra {
+  height: 6px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rb-niebla) 18%, transparent);
+  overflow: hidden;
+}
+
+.barra span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--rb-boton-brillo);
+  transition: width 0.4s ease;
+}
+
+.boton-grande {
+  width: 100%;
+  height: 52px;
+  margin-top: 20px;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.boton-grande:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--rb-gris-lunar);
+}
+
+.vacio mat-icon {
+  font-size: 40px;
+  width: 40px;
+  height: 40px;
+  color: var(--rb-dorado);
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.mes::first-letter {
+  text-transform: uppercase;
+}
+
+.mias {
+  margin: 8px 0 0;
+  font-weight: 700;
+  color: var(--rb-niebla);
+}
+
+.grupo {
+  margin-top: 14px;
+  padding: 16px;
+}
+
+.grupo h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.grupo h2 mat-icon {
+  color: var(--rb-dorado);
+}
+
+.renglon {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  color: var(--rb-niebla);
+}
+
+.renglon small {
+  margin-left: 4px;
+  color: var(--rb-gris-lunar);
+}
+
+.renglon.mio {
+  background: color-mix(in srgb, var(--rb-celeste) 12%, transparent);
+}
+
+.grupo:not(.feriados) .renglon:not(.ahora) {
+  opacity: 0.6;
+}
+
+.ya {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rb-dorado) 20%, transparent);
+  color: var(--rb-dorado);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.quien {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.mini {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--rb-boton-brillo);
+  color: var(--rb-medianoche);
+  font-size: 12px;
+}
+
+.imprimir {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 48px;
+  margin-top: 18px;
+  border: 1px solid color-mix(in srgb, var(--rb-niebla) 25%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rb-niebla);
+  font: 700 15px 'Nunito', sans-serif;
+  cursor: pointer;
+}
+
+@media print {
+  .no-imprimir {
+    display: none !important;
+  }
+}
+
+/* En computadora los grupos van en dos columnas, del mismo alto */
+@media (min-width: 900px) {
+  .pagina-movil {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+    align-items: stretch;
+  }
+  .cabecera,
+  .tarjeta-destacada,
+  .vacio,
+  .imprimir,
+  .grupo.ancha {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Feriados de Perú (Nager.Date) */
+.feriados h2 mat-icon { color: var(--rb-dorado); }
+.feriados { grid-column: 1 / -1; }
+
+/* La caja de grupos no cambia nada en celular */
+.grupos {
+  display: contents;
+}
+
+/* Computadora grande: grupos a la izquierda, tus tareas y feriados a la derecha */
+@media (min-width: 1024px) {
+  .roles {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: 28px;
+    align-items: start;
+  }
+
+  .roles > .cabecera {
+    grid-column: 1 / -1;
+  }
+
+  .roles > .grupos {
+    grid-column: 1;
+    grid-row: 2 / span 4;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+    align-items: stretch;
+  }
+
+  .roles > .mis-tareas {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .roles > .feriados {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .roles > .imprimir {
+    grid-column: 2;
+    grid-row: 4;
+    margin-top: 0;
+  }
+
+  .mis-tareas .mias {
+    font: 700 22px 'Fraunces', serif;
+    line-height: 1.3;
+  }
+}

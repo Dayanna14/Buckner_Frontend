@@ -1,3 +1,7 @@
+<div class="pantalla-doble">
+  @if (esCompu) {
+    <aside class="lado-bienvenida"><app-bienvenidacomponent [panel]="true"></app-bienvenidacomponent></aside>
+  }
 <div class="pantalla">
   <header class="marca">
     <p class="nombre">Red <span class="destello">✦</span> Beca</p>
@@ -66,6 +70,8 @@
         {{ submitting ? 'Ingresando…' : 'Ingresar' }}
       </button>
 
+      <p class="nueva">¿Eres nueva en la casa? <a routerLink="/registro">Crea tu cuenta</a></p>
+
       @if (despertando) {
         <p class="ayuda" role="status">
           <mat-icon aria-hidden="true">hourglass_top</mat-icon>
@@ -79,4 +85,5 @@
     <span>con el apoyo de</span>
     <img src="img/logo/buckner-peru-blanco.png" alt="Buckner Perú" />
   </footer>
+</div>
 </div>

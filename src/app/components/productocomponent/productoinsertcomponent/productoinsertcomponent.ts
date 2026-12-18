@@ -1,6 +1,9 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { Escanercomponent } from '../../escanercomponent/escanercomponent';
+import { Openfoodfactsservice, ProductoOFF } from '../../../services/openfoodfactsservice';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -20,6 +23,9 @@ import { Loginservice } from '../../../services/loginservice';
 export class Productoinsertcomponent implements OnInit {
   form!: FormGroup;
   guardando: boolean = false;
+  buscandoOFF: boolean = false;
+  encontrado: ProductoOFF | null = null;
+  sinResultado: boolean = false;
   opcionesCategoria: string[] = ['Carnes', 'Abarrotes', 'Verduras', 'Limpieza', 'Otros'];
   opcionesUnidad: string[] = ['kg', 'unidad', 'litro', 'paquete', 'bolsa'];
 
@@ -30,6 +36,9 @@ export class Productoinsertcomponent implements OnInit {
     private router: Router,
     private snackBar: MatSnackBar,
     private cdr: ChangeDetectorRef,
+    private offS: Openfoodfactsservice,
+    private dialog: MatDialog,
+    private route: ActivatedRoute,
   ) {}
 
   get esAdmin(): boolean {
@@ -46,6 +55,40 @@ export class Productoinsertcomponent implements OnInit {
       consumoDiario: [null, [Validators.min(0)]],
     });
 
+    // Si llega desde «📷 Escanear» con un código, se busca solo
+    const codigo = this.route.snapshot.queryParamMap.get('codigo');
+    if (codigo) {
+      this.form.patchValue({ codigoBarras: codigo });
+      this.buscarOFF();
+    }
+  }
+
+  // Abre la cámara y, al leer el código, lo busca en Open Food Facts
+  escanear(): void {
+    this.dialog.open(Escanercomponent, { panelClass: 'rb-dialogo' }).afterClosed().subscribe((codigo?: string) => {
+      if (!codigo) return;
+      this.form.patchValue({ codigoBarras: codigo });
+      this.buscarOFF();
+    });
+  }
+
+  // Open Food Facts: con el código trae el nombre, la marca y la foto
+  buscarOFF(): void {
+    const codigo = (this.form.value.codigoBarras ?? '').trim();
+    if (!codigo || this.buscandoOFF) return;
+    this.buscandoOFF = true;
+    this.sinResultado = false;
+    this.offS.buscar(codigo).subscribe((p) => {
+      this.buscandoOFF = false;
+      this.encontrado = p;
+      this.sinResultado = !p;
+      if (p) {
+        const nombre = p.marca && !p.nombre.toLowerCase().includes(p.marca.toLowerCase()) ? `${p.nombre} ${p.marca}` : p.nombre;
+        this.form.patchValue({ nombre: nombre.slice(0, 60), categoria: this.form.value.categoria || p.categoria });
+        this.notificar('Encontramos el producto en Open Food Facts ✦', 'exito');
+      }
+      this.cdr.detectChanges();
+    });
   }
 
   notificar(texto: string, tipo: 'exito' | 'advertencia' | 'error'): void {

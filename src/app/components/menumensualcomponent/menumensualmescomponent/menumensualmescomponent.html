@@ -1,0 +1,76 @@
+<main class="pagina-movil menu-mes">
+  <header class="cabecera">
+    <div>
+      <p class="sobre">Lo que se cocina cada día</p>
+      <h1 class="mes">Menú de {{ mes | date: 'MMMM' }}</h1>
+    </div>
+    @if (esEquipo) {
+      <a class="armar" routerLink="/menus/listar"><mat-icon>edit_calendar</mat-icon> Armar</a>
+    }
+  </header>
+
+  @if (cargando) {
+    <app-cargando [grilla]="true" [cantidad]="7" />
+  } @else if (!menu) {
+    <div class="tarjeta vacio"><mat-icon>restaurant</mat-icon><p>Todavía no se publicó el menú de este mes.</p></div>
+  } @else {
+    <div class="pestanas" role="tablist">
+      @for (s of semanas; track s) {
+        <button type="button" [class.activa]="s === semana" (click)="semana = s">Sem {{ s }}</button>
+      }
+    </div>
+
+    @if (deHoy; as h) {
+      <section class="tarjeta-destacada hoy">
+        <p class="sub">HOY · {{ h.fecha | date: 'EEEE d' }}</p>
+        <h2>{{ h.platoNombre }}</h2>
+        <p class="nota">Cocina {{ cocina(h.fecha) }}</p>
+      </section>
+    }
+
+    <div class="lista">
+      @for (d of delaSemana; track d.idPlatoMenu) {
+        <article class="fila dia" [class.es-hoy]="d.fecha === hoy()">
+          <div class="fecha"><small>{{ d.fecha | date: 'EEE' }}</small><strong>{{ d.fecha | date: 'd' }}</strong></div>
+          <span class="plato-emoji" aria-hidden="true">{{ emoji(d.platoNombre) }}</span>
+          <div class="texto">
+            <strong>{{ d.platoNombre }}</strong>
+            <small>Cocina {{ cocina(d.fecha) }}{{ d.cambiadoPorDelegada ? ' · cambiado por la delegada' : '' }}</small>
+            @if (abierto === d.idPlatoMenu) {
+              <ul class="receta">
+                @for (i of receta; track i.idIngrediente) {
+                  <li>{{ i.productoNombre }} <span>{{ i.cantidadPorPersona }} {{ i.productoUnidad }} por persona</span></li>
+                } @empty {
+                  <li>Este plato aún no tiene receta.</li>
+                }
+              </ul>
+            }
+          </div>
+          <button type="button" class="ver" (click)="verReceta(d)">{{ abierto === d.idPlatoMenu ? 'Cerrar' : 'Receta' }}</button>
+        </article>
+      } @empty {
+        <p class="nota">No hay platos en esta semana.</p>
+      }
+    </div>
+
+    <!-- Computadora: la receta se ve al costado -->
+    <aside class="tarjeta receta-lado">
+      @if (abierto) {
+        <p class="sub">RECETA</p>
+        <h2>{{ emoji(abiertoNombre) }} {{ abiertoNombre }}</h2>
+        <ul>
+          @for (i of receta; track i.idIngrediente) {
+            <li><span>{{ i.productoNombre }}</span><b class="mono">{{ i.cantidadPorPersona }} {{ i.productoUnidad }}</b></li>
+          } @empty {
+            <li class="nada">Este plato aún no tiene receta.</li>
+          }
+        </ul>
+        <p class="nota">Cantidades por persona.</p>
+      } @else {
+        <p class="sub">RECETA</p>
+        <h2>🍳 Toca «Receta»</h2>
+        <p class="nota">Elige un día y aquí te salen los ingredientes del plato.</p>
+      }
+    </aside>
+  }
+</main>

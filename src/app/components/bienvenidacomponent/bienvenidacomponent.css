@@ -170,20 +170,6 @@
   background: linear-gradient(180deg, transparent 40%, var(--rb-noche-morada) 72%, var(--rb-noche-morada) 100%);
 }
 
-.saltar {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  z-index: 2;
-  padding: 6px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 999px;
-  background: rgba(16, 28, 41, 0.45);
-  color: var(--rb-niebla);
-  font: 600 13px 'Nunito', sans-serif;
-  cursor: pointer;
-}
-
 .contenido {
   position: absolute;
   left: 0;
@@ -277,4 +263,63 @@
 }
 .apoyo img {
   height: 28px;
+}
+
+/* En el celular la ilustración va de fondo */
+.lado-imagen {
+  display: contents;
+}
+
+/* ===== Panel: lado izquierdo del login en computadora =====
+   La ilustración se funde con el fondo (sin tarjeta) y las frases van debajo */
+.pantalla.en-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: none;
+  height: 100vh;
+  min-height: 0;
+  padding: 24px 40px 32px;
+  box-sizing: border-box;
+  background: transparent;
+}
+.en-panel .lado-imagen {
+  display: block;
+}
+.en-panel .escenario {
+  position: relative;
+  inset: auto;
+  height: min(66vh, 680px);
+  aspect-ratio: 432 / 768;
+  /* Bordes que se desvanecen en el fondo */
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 48%, #000 45%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 48%, #000 45%, transparent 100%);
+}
+.en-panel .degradado {
+  display: none;
+}
+.en-panel .contenido {
+  position: static;
+  max-width: 460px;
+  padding: 0;
+}
+.en-panel .nombre {
+  font-size: 52px;
+}
+.en-panel .residencia {
+  margin-bottom: 14px;
+}
+.en-panel .textos {
+  min-height: 84px;
+}
+.en-panel .textos h1 {
+  font-size: 30px;
+}
+.en-panel .textos p {
+  font-size: 16px;
+}
+.en-panel .puntos {
+  justify-content: center;
+  margin: 12px 0 0;
 }

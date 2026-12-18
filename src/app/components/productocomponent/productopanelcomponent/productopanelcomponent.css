@@ -1,0 +1,41 @@
+/* ===== Despensa de la asistenta (Figma) ===== */
+.inventario { padding: 0; overflow: hidden; }
+.inv-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding: 14px 18px; border-bottom: 1px solid rgba(159, 179, 209, 0.12); }
+.fila {
+  display: grid;
+  grid-template-columns: 40px minmax(120px, 1.3fr) 90px minmax(140px, 1.6fr) 110px;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  border-bottom: 1px solid rgba(159, 179, 209, 0.08);
+}
+.fila:last-child { border-bottom: 0; }
+.fila .pa-ico { width: 34px; height: 34px; border-radius: 10px; font-size: 16px; }
+.fila .pa-ico.acabo, .fila .pa-ico.acabarse { background: rgba(248, 113, 113, 0.14); }
+.fila .pa-ico.poco { background: rgba(250, 204, 21, 0.12); }
+.fila .pa-ico.bien { background: rgba(52, 211, 153, 0.12); }
+.nombre b { display: block; color: var(--rb-blanco); font-size: 14px; }
+.nombre small, .dura small { color: var(--rb-gris-lunar); font-size: 11px; }
+.cant { color: var(--rb-niebla); font-size: 13px; }
+.dura .pa-barra { max-width: 180px; margin-bottom: 4px; }
+.estado { text-align: right; }
+
+.reponer, .movs { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.reponer li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
+.reponer label { display: flex; align-items: center; gap: 8px; color: var(--rb-blanco); cursor: pointer; }
+.reponer input { width: 16px; height: 16px; accent-color: var(--rb-lavanda); }
+.reponer .mono { color: var(--rb-niebla); font-size: 12px; }
+.movs { margin: 12px 0 0; }
+.movs li { display: flex; align-items: center; gap: 10px; }
+.movs .pa-ico { width: 32px; height: 32px; border-radius: 10px; font-size: 14px; }
+.movs b { display: block; font-size: 13px; color: var(--rb-blanco); }
+.movs small { color: var(--rb-gris-lunar); font-size: 11px; }
+.nada { color: var(--rb-gris-lunar); font-size: 13px; }
+button[disabled] { opacity: 0.5; cursor: default; }
+
+@media (max-width: 899px) {
+  .fila { grid-template-columns: 34px minmax(0, 1fr) auto; }
+  .dura { grid-column: 2 / 4; }
+  .estado { grid-column: 3; grid-row: 1; }
+  .cant { display: none; }
+}

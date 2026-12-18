@@ -56,7 +56,8 @@
         <label class="etiqueta" for="codigoBarras">Código de barras</label>
         <mat-form-field appearance="outline">
           <mat-icon matPrefix>qr_code</mat-icon>
-          <input matInput id="codigoBarras" type="text" formControlName="codigoBarras" />
+          <input matInput id="codigoBarras" type="text" inputmode="numeric" formControlName="codigoBarras" (keydown.enter)="$event.preventDefault(); buscarOFF()" (blur)="buscarOFF()" />
+          <button mat-icon-button matSuffix type="button" (click)="escanear()" aria-label="Escanear con la cámara"><mat-icon>photo_camera</mat-icon></button>
           @if (form.get('codigoBarras')?.hasError('maxlength')) {
             <mat-error>Máximo 20 caracteres</mat-error>
           }
@@ -97,6 +98,29 @@
         <div><p>Los productos de la casa, cuánto queda y cuánto se usa por día.</p></div>
       </div>
       <p class="nota">Los campos con * son obligatorios.</p>
+
+      <!-- Open Food Facts -->
+      <div class="off">
+        <p class="off-tit"><mat-icon>qr_code_scanner</mat-icon> Código de barras</p>
+        @if (buscandoOFF) {
+          <p class="nota">Buscando en Open Food Facts…</p>
+        } @else if (encontrado) {
+          <div class="off-prod">
+            @if (encontrado.foto) { <img [src]="encontrado.foto" [alt]="encontrado.nombre" /> }
+            <div>
+              <b>{{ encontrado.nombre }}</b>
+              <small>{{ encontrado.marca }}{{ encontrado.cantidad ? ' · ' + encontrado.cantidad : '' }}</small>
+              <small class="mono">{{ encontrado.codigo }}</small>
+            </div>
+          </div>
+          <p class="nota">Datos de Open Food Facts. Revisa el nombre antes de guardar.</p>
+        } @else if (sinResultado) {
+          <p class="nota">Ese código no está en Open Food Facts. Escribe el nombre a mano.</p>
+        } @else {
+          <p class="nota">Escanea o escribe el código y se llena solo el nombre del producto.</p>
+          <button mat-stroked-button type="button" (click)="escanear()"><mat-icon>photo_camera</mat-icon> Escanear</button>
+        }
+      </div>
     </aside>
   </div>
 </main>

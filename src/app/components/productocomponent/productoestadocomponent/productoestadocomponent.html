@@ -1,0 +1,63 @@
+<main class="pagina-movil despensa">
+  <header class="cabecera">
+    <a class="volver" routerLink="/inicio" aria-label="Volver"><mat-icon>arrow_back</mat-icon></a>
+    <div>
+      <p class="sobre">Lo que hay en la casa</p>
+      <h1>Despensa</h1>
+    </div>
+  </header>
+
+  <div class="contadores">
+    <button type="button" class="tarjeta" [class.activo]="filtro === 'todos'" (click)="filtrar('todos')"><strong>{{ productos.length }}</strong><small>productos</small></button>
+    <button type="button" class="tarjeta" [class.activo]="filtro === 'bajos'" (click)="filtrar('bajos')"><strong class="atencion">{{ porAcabar.length }}</strong><small>por acabarse</small></button>
+  </div>
+
+  <div class="seccion"><h2>Por acabarse</h2></div>
+  <div class="lista">
+    @for (p of porAcabar; track p.idProducto) {
+      <div class="fila">
+        <span class="prod-emoji" aria-hidden="true">{{ emoji(p) }}</span>
+        <div class="texto">
+          <strong>{{ p.nombre }}</strong>
+          <div class="barra" [class.urgente]="dias(p) < 3"><span [style.width.%]="ancho(p)"></span></div>
+        </div>
+        <span class="chip" [class.error]="dias(p) < 3" [class.atencion]="dias(p) >= 3">Quedan {{ dias(p) | number: '1.0-0' }} días</span>
+      </div>
+    } @empty {
+      <p class="nota">Nada por acabarse. ✦</p>
+    }
+  </div>
+
+  <section class="inventario">
+    <div class="seccion"><h2>{{ filtro === 'bajos' ? 'Solo lo que se acaba' : 'Todo lo que hay' }}</h2><span>{{ visibles.length }} productos</span></div>
+    <div class="chips-inv">
+      @for (p of visibles; track p.idProducto) {
+        <span class="inv" [class.bajo]="dias(p) < 3">{{ emoji(p) }} {{ p.nombre }}</span>
+      }
+    </div>
+  </section>
+
+  <section class="tarjeta-destacada acabo">
+    <h2>¿Se acabó algo?</h2>
+    <p class="nota">Escanea o escribe el código de barras, o elige el producto.</p>
+    <div class="codigo">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-icon matPrefix>qr_code_scanner</mat-icon>
+        <input matInput [(ngModel)]="codigo" (keyup.enter)="buscarCodigo()" placeholder="Código de barras" />
+      </mat-form-field>
+      <button type="button" class="buscar" (click)="buscarCodigo()" aria-label="Buscar"><mat-icon>search</mat-icon></button>
+      <button type="button" class="buscar camara" (click)="escanear()" aria-label="Escanear con la cámara"><mat-icon>photo_camera</mat-icon></button>
+    </div>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-select [(ngModel)]="elegido" placeholder="Elige el producto">
+        @for (p of productos; track p.idProducto) {
+          <mat-option [value]="p.idProducto">{{ p.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <div class="botones">
+      <button type="button" class="poco" [disabled]="enviando" (click)="reportar('QUEDA_POCO')">Queda poco</button>
+      <button type="button" class="btn-brillo" [disabled]="enviando" (click)="reportar('SE_ACABO')">Se acabó</button>
+    </div>
+  </section>
+</main>

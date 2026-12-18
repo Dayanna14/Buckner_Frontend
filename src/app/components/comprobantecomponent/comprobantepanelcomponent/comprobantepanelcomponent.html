@@ -1,0 +1,76 @@
+<main class="pagina">
+  <header class="pa-cab">
+    <div>
+      <h1>Facturas</h1>
+      <p class="pa-sub">Comprobantes que suben las chicas · la app los lee sola</p>
+    </div>
+    <div class="pa-acciones">
+      <a class="pa-btn" routerLink="/facturas/listar">Ver tabla</a>
+      <button type="button" class="pa-btn" (click)="exportar()">⬇️ Exportar Excel</button>
+    </div>
+  </header>
+
+  <section class="pa-kpis">
+    <div class="pa-caja pa-kpi"><span class="pa-ico">💸</span><div><small>Gastado en {{ meses[0] | date: "MMMM" }}</small>
+      <strong>S/ {{ gastado | number: '1.0-0' }} @if (cambio) { <span class="pa-chip" [class]="cambio > 0 ? 'mal' : 'ok'">{{ cambio > 0 ? '+' : '' }}{{ cambio }}%</span> }</strong></div></div>
+    <div class="pa-caja pa-kpi"><span class="pa-ico">🧾</span><div><small>Facturas</small><strong>{{ facturasMes }}</strong></div></div>
+    <div class="pa-caja pa-kpi"><span class="pa-ico">🪙</span><div><small>Vueltos por recibir</small><strong>S/ {{ vueltos | number: '1.2-2' }}</strong></div></div>
+    <div class="pa-caja pa-kpi"><span class="pa-ico">❓</span><div><small>Por revisar</small><strong>{{ porRevisar }}</strong></div></div>
+  </section>
+
+  @if (cargando) {
+    <div class="pa-caja pa-vacio">Cargando…</div>
+  } @else {
+    <div class="pa-dos">
+      <section class="pa-caja tabla">
+        <div class="tabla-cab">
+          <h2>Todas las facturas</h2>
+          <div class="pa-tabs">
+            @for (m of meses; track $index; let i = $index) {
+              <button type="button" class="pa-tab" [class.activa]="i === mes" (click)="elegir(i)">{{ m | date: "MMMM" | titlecase }}</button>
+            }
+          </div>
+        </div>
+        @for (c of delMes; track c.idComprobante) {
+          <button type="button" class="fila" [class.activa]="c.idComprobante === elegido?.idComprobante" (click)="elegido = c">
+            <span class="pa-ico">🧾</span>
+            <span class="nombre"><b>{{ lugar(c) }}</b><small>{{ c.fecha | date: "d MMM" }} · {{ c.serie ? c.serie + '-' + c.numero : 'sin serie' }}</small></span>
+            <span class="quien"><span class="pa-ava">{{ c.usuarioApodo.charAt(0) }}</span>{{ c.usuarioApodo }}</span>
+            <span class="mono monto">S/ {{ c.total | number: '1.2-2' }}</span>
+            <span class="pa-chip" [class]="c.leidoPorIa ? 'ok' : 'aviso'">{{ c.leidoPorIa ? 'Leída' : 'Revisar' }}</span>
+          </button>
+        } @empty {
+          <p class="pa-vacio">No hay facturas este mes.</p>
+        }
+      </section>
+
+      <aside class="pa-caja detalle">
+        @if (elegido; as c) {
+          <div class="pa-caja-cab"><h2>Detalle</h2><span class="pa-chip" [class]="c.leidoPorIa ? 'ok' : 'aviso'">{{ c.leidoPorIa ? 'Leída ✓' : 'Revisar' }}</span></div>
+          @if (c.fotoUrl) {
+            <a class="foto" [href]="c.fotoUrl" target="_blank" rel="noopener"><img [src]="c.fotoUrl" alt="Foto de la factura" /></a>
+          } @else {
+            <div class="foto">🧾 Sin foto de la factura</div>
+          }
+          <p class="de">{{ lugar(c) }} · {{ c.fecha | date: "d MMM" }} · {{ c.usuarioApodo }}</p>
+          @if (detalle.length) {
+            <ul class="lineas">
+              @for (l of detalle; track l.nombre) { <li><span>{{ l.nombre }}</span><b class="mono">S/ {{ l.monto | number: '1.2-2' }}</b></li> }
+            </ul>
+          }
+          <p class="total"><span>Total</span><b class="mono">S/ {{ c.total | number: '1.2-2' }}</b></p>
+          <p class="total"><span>Pagado</span><b class="mono">S/ {{ (c.montoRecibido ?? c.total) | number: '1.2-2' }}</b></p>
+          <p class="total"><span>Vuelto</span><b class="mono celeste">S/ {{ vuelto(c) | number: '1.2-2' }}</b></p>
+          @if (vuelto(c) > 0 && !c.vueltoRecibido) {
+            <button type="button" class="pa-btn-brillo ancho" (click)="recibiVuelto()">Recibí el vuelto</button>
+          } @else if (c.vueltoRecibido) {
+            <span class="pa-chip ok listo">Vuelto recibido ✓</span>
+          }
+        } @else {
+          <h2>Detalle</h2>
+          <p class="pa-vacio">Elige una factura.</p>
+        }
+      </aside>
+    </div>
+  }
+</main>
