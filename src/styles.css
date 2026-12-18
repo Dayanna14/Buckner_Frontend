@@ -157,7 +157,7 @@ h1 + .subtitulo {
 .pagina {
   box-sizing: border-box;
   max-width: 1180px;
-  margin-left: 232px;
+  margin-left: 250px;
   padding: 28px 24px;
 }
 .pagina-movil {
@@ -201,11 +201,11 @@ h1 + .subtitulo {
   .pagina-movil {
     width: auto;
     max-width: none;
-    margin: 0 0 0 240px;
-    padding: 24px max(40px, calc((100vw - 240px - 1240px) / 2)) 40px;
+    margin: 0 0 0 250px;
+    padding: 24px max(40px, calc((100vw - 250px - 1240px) / 2)) 40px;
   }
   .pagina.con-barra-abajo {
-    margin-left: calc(240px + max(0px, (100vw - 240px - 1180px) / 2));
+    margin-left: calc(250px + max(0px, (100vw - 250px - 1180px) / 2));
     padding-bottom: 28px;
   }
 }
@@ -214,7 +214,7 @@ h1 + .subtitulo {
 /* Panel de la asistenta en pantallas anchas: centrado en el espacio a la derecha de la barra */
 @media (min-width: 1024px) {
   .pagina:not(.con-barra-abajo) {
-    margin-left: calc(240px + max(0px, (100vw - 240px - 1180px) / 2));
+    margin-left: calc(250px + max(0px, (100vw - 250px - 1180px) / 2));
   }
 }
 
@@ -429,3 +429,7 @@ main.pagina-movil .sub {
   40% { transform: scale(1.03); }
   100% { transform: scale(1); }
 }
+
+/* Diálogos con el diseño del mockup (tarjeta blanca de esquinas redondeadas) */
+.dlg-rb .mat-mdc-dialog-surface { border-radius: 28px !important; background: #fff !important; box-shadow: 0 30px 70px rgba(18, 15, 46, .35) !important; }
+.cdk-overlay-dark-backdrop { background: rgba(18, 15, 46, .45); }

@@ -6,6 +6,7 @@ import { environment } from '../../environments/environment';
 import { LoginRequestDTO } from '../models/LoginRequestDTO';
 import { LoginResponseDTO } from '../models/LoginResponseDTO';
 import { RegistroDTO } from '../models/RegistroDTO';
+import { CambioPasswordDTO } from '../models/CambioPasswordDTO';
 
 @Injectable({
   providedIn: 'root',
@@ -22,9 +23,23 @@ export class Loginservice {
     );
   }
 
-  // Crear cuenta (público): no inicia sesión, la asistenta primero la activa
-  registrar(obj: RegistroDTO): Observable<{ mensaje: string }> {
-    return this.http.post<{ mensaje: string }>(`${environment.base}/registro`, obj);
+  // Crear cuenta (público): POST /api/users. La cuenta nace inactiva hasta que la asistenta la active
+  registrar(obj: RegistroDTO): Observable<unknown> {
+    const hoy = new Date();
+    const fechaIngreso = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+    return this.http.post(`${environment.base}/api/users`, { ...obj, fechaIngreso, enabled: false });
+  }
+
+  // La chica cambia su contraseña (también la temporal). El backend devuelve un token nuevo
+  cambiarMiPassword(obj: CambioPasswordDTO): Observable<LoginResponseDTO> {
+    return this.http.put<LoginResponseDTO>(`${environment.base}/api/users/mi-contrasena`, obj).pipe(
+      tap((response) => this.guardarSesion(response))
+    );
+  }
+
+  // Tiene una contraseña temporal que todavía no cambió
+  debeCambiarPassword(): boolean {
+    return this.isBrowser && this.isAuthenticated() && sessionStorage.getItem('debeCambiar') === 'true';
   }
 
   private guardarSesion(response: LoginResponseDTO): void {
@@ -35,6 +50,7 @@ export class Loginservice {
       sessionStorage.setItem('token', response.token);
       sessionStorage.setItem('username', response.username ?? '');
       sessionStorage.setItem('roles', JSON.stringify(response.roles ?? []));
+      sessionStorage.setItem('debeCambiar', String(response.debeCambiarPassword === true));
     }
   }
 
@@ -96,6 +112,7 @@ export class Loginservice {
       sessionStorage.removeItem('token');
       sessionStorage.removeItem('username');
       sessionStorage.removeItem('roles');
+      sessionStorage.removeItem('debeCambiar');
     }
   }
 

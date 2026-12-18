@@ -37,18 +37,15 @@
 
   <nav class="lateral" [class.abierta]="menuAbierto" aria-label="Menú principal">
     <a class="marca" routerLink="/inicio">
-      <span class="logo-casa">🏠</span>
-      <span>
-        <span class="marca-nombre">Red✦Beca</span>
-        <span class="marca-sub">Panel de la asistenta</span>
-      </span>
+      <span class="logo-rb">Red <span>✦</span> Beca</span>
+      <span class="rol-rb">ADMINISTRATIVO</span>
     </a>
 
     @for (grupo of gruposAdmin; track grupo.titulo) {
       <p class="grupo">{{ grupo.titulo }}</p>
       @for (op of grupo.opciones; track op.ruta) {
         <a class="opcion" [routerLink]="op.ruta" routerLinkActive="activa" (click)="menuAbierto = false">
-          <span class="emoji" aria-hidden="true">{{ op.emoji }}</span>
+          <mat-icon aria-hidden="true">{{ op.icono }}</mat-icon>
           {{ op.texto }}
           @if (avisos[op.ruta]) { <span class="numerito" [class.amarillo]="op.ruta === '/despensa'">{{ avisos[op.ruta] }}</span> }
         </a>
@@ -56,13 +53,16 @@
     }
 
     <div class="pie">
-      <div class="usuaria">
+      <a class="usuaria" routerLink="/mi-perfil" matTooltip="Mi perfil">
         <span class="avatar">{{ inicial }}</span>
         <span>
           <span class="usuaria-nombre">{{ apodo }}</span>
           <span class="usuaria-rol">Admin</span>
         </span>
-      </div>
+      </a>
+      <a mat-icon-button routerLink="/mi-contrasena" matTooltip="Cambiar mi contraseña" aria-label="Cambiar mi contraseña">
+        <mat-icon>key</mat-icon>
+      </a>
       <button mat-icon-button matTooltip="Cerrar sesión" aria-label="Cerrar sesión" (click)="cerrarSesion()">
         <mat-icon>logout</mat-icon>
       </button>
@@ -95,31 +95,31 @@
 
   <nav class="lateral lateral-chicas" aria-label="Menú principal">
     <a class="marca" routerLink="/inicio">
-      <span class="logo-casa">✦</span>
-      <span>
-        <span class="marca-nombre">Red✦Beca</span>
-        <span class="marca-sub">{{ esDelegada ? 'Delegada de la casa' : 'Residencia juvenil' }}</span>
-      </span>
+      <span class="logo-rb">Red <span>✦</span> Beca</span>
+      <span class="rol-rb">{{ esDelegada ? 'DELEGADA' : 'RESIDENCIA JUVENIL' }}</span>
     </a>
 
     @for (grupo of grupos; track grupo.titulo) {
       <p class="grupo" [class.grupo-delegada]="grupo.titulo === 'Delegada'">{{ grupo.titulo }}</p>
       @for (op of grupo.opciones; track op.ruta) {
         <a class="opcion" [routerLink]="op.ruta" routerLinkActive="activa">
-          <span class="emoji" aria-hidden="true">{{ op.emoji }}</span>
+          <mat-icon aria-hidden="true">{{ op.icono }}</mat-icon>
           {{ op.texto }}
         </a>
       }
     }
 
     <div class="pie">
-      <div class="usuaria">
+      <a class="usuaria" routerLink="/mi-perfil" matTooltip="Mi perfil">
         <span class="avatar">{{ inicial }}</span>
         <span>
           <span class="usuaria-nombre">{{ apodo }}</span>
           <span class="usuaria-rol">{{ rolTexto }}</span>
         </span>
-      </div>
+      </a>
+      <a mat-icon-button routerLink="/mi-contrasena" matTooltip="Cambiar mi contraseña" aria-label="Cambiar mi contraseña">
+        <mat-icon>key</mat-icon>
+      </a>
       <button mat-icon-button matTooltip="Cerrar sesión" aria-label="Cerrar sesión" (click)="cerrarSesion()">
         <mat-icon>logout</mat-icon>
       </button>

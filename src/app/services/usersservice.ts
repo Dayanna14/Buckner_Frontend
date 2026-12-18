@@ -1,15 +1,17 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { map, Observable, switchMap } from 'rxjs';
+import { CambioPasswordDTO } from '../models/CambioPasswordDTO';
 import { environment } from '../../environments/environment';
 import { UsersInsertDTO } from '../models/UsersInsertDTO';
 import { UsersListDTO } from '../models/UsersListDTO';
+import { PreferenciasDTO } from '../models/PreferenciasDTO';
 
 @Injectable({
   providedIn: 'root',
 })
 export class Usersservice {
-  private apiURL = `${environment.base}/api/usuarios`;
+  private apiURL = `${environment.base}/api/users`;
 
   constructor(private http: HttpClient) {}
 
@@ -35,9 +37,21 @@ export class Usersservice {
 
   // ===== Consultas propias =====
 
-  // Datos de quien inició sesión
+  // La usuaria cambia sus propias preferencias (Mi perfil)
+  cambiarMisPreferencias(obj: PreferenciasDTO): Observable<UsersListDTO> {
+    return this.http.put<UsersListDTO>(`${this.apiURL}/mis-preferencias`, obj);
+  }
+
+  // Datos de quien inició sesión. El backend no tiene /yo: se busca por su usuario en la lista
   yo(): Observable<UsersListDTO> {
-    return this.http.get<UsersListDTO>(`${this.apiURL}/yo`);
+    const username = (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('username') : '') ?? '';
+    return this.list().pipe(
+      map((lista) => {
+        const yo = lista.find((u) => u.username?.toLowerCase() === username.toLowerCase());
+        if (!yo) throw new Error('No se encontró la usuaria de la sesión.');
+        return yo;
+      })
+    );
   }
 
   // Chicas con cuenta activa
@@ -45,15 +59,23 @@ export class Usersservice {
     return this.http.get<UsersListDTO[]>(`${this.apiURL}/activas`);
   }
 
-  // Buscar por apodo
+  // Buscar por apodo (el backend no tiene /buscar: se filtra aquí)
   buscarPorApodo(apodo: string): Observable<UsersListDTO[]> {
-    const params = new HttpParams().set('apodo', apodo);
-    return this.http.get<UsersListDTO[]>(`${this.apiURL}/buscar`, { params });
+    const texto = apodo.trim().toLowerCase();
+    return this.list().pipe(map((lista) => lista.filter((u) => u.apodo?.toLowerCase().includes(texto))));
   }
 
-  // Activar o desactivar una cuenta
-  cambiarEstado(id: number, enabled: boolean): Observable<UsersListDTO> {
-    const params = new HttpParams().set('enabled', String(enabled));
-    return this.http.patch<UsersListDTO>(`${this.apiURL}/${id}/estado`, null, { params });
+  // Activar o desactivar una cuenta. El PUT del backend pide contraseña:
+  // al activar, la asistenta pone una temporal (la chica la cambia al entrar);
+  // al desactivar se pone una al azar, así nadie puede entrar con la anterior.
+  cambiarEstado(id: number, enabled: boolean, passwordTemporal: string): Observable<UsersListDTO> {
+    return this.listId(id).pipe(
+      switchMap((u) => this.http.put<UsersListDTO>(this.apiURL, { ...u, enabled, password: passwordTemporal }))
+    );
+  }
+
+  // La asistenta pone una contraseña temporal (si la chica la olvidó)
+  restablecerPassword(id: number, obj: CambioPasswordDTO): Observable<void> {
+    return this.http.put<void>(`${this.apiURL}/${id}/restablecer-contrasena`, obj);
   }
 }

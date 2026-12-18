@@ -2,18 +2,14 @@ import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { Loginservice } from '../../services/loginservice';
-import { Bienvenidacomponent } from '../bienvenidacomponent/bienvenidacomponent';
 
 @Component({
   selector: 'app-logincomponent',
-  imports: [ReactiveFormsModule, RouterLink, Bienvenidacomponent, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule],
+  imports: [ReactiveFormsModule, MatIconModule, RouterLink],
   templateUrl: './logincomponent.html',
-  styleUrl: './logincomponent.css',
+  styleUrl: '../../shared/acceso.css',
 })
 export class Logincomponent {
   private readonly fb = inject(FormBuilder);
@@ -28,15 +24,13 @@ export class Logincomponent {
   });
 
   readonly ocultarClave = signal(true);
-  // En computadora, a la izquierda va la bienvenida animada
-  readonly esCompu = window.matchMedia('(min-width: 900px)').matches;
   // Llegó aquí porque su sesión venció (lo manda el interceptor)
   readonly sesionExpirada = this.route.snapshot.queryParamMap.has('expirada');
   errorMessage = '';
+  credencialesMal = false;
   submitting = false;
   // Render duerme el backend gratis: si tarda, avisamos que está despertando
   despertando = false;
-  verOlvide = false;
   private aviso: ReturnType<typeof setTimeout> | null = null;
 
   alternarClave(): void {
@@ -50,6 +44,7 @@ export class Logincomponent {
     }
 
     this.errorMessage = '';
+    this.credencialesMal = false;
     this.submitting = true;
     this.despertando = false;
     this.aviso = setTimeout(() => { this.despertando = true; this.cdr.detectChanges(); }, 5000);
@@ -57,6 +52,10 @@ export class Logincomponent {
     this.auth.login(this.form.getRawValue()).subscribe({
       next: () => {
         this.terminarEspera();
+        if (this.auth.debeCambiarPassword()) {
+          void this.router.navigate(['/mi-contrasena']);
+          return;
+        }
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
         const destination =
           returnUrl?.startsWith('/') && !returnUrl.startsWith('//') && returnUrl !== '/'
@@ -66,10 +65,15 @@ export class Logincomponent {
       },
       error: (err: HttpErrorResponse) => {
         this.terminarEspera();
-        this.errorMessage =
-          err.status === 0
-            ? 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.'
-            : (err.error?.message?.includes('activa') ? err.error.message : 'Usuario o contraseña incorrectos.');
+        const msg: string = err.error?.message ?? '';
+        if (err.status === 0) {
+          this.errorMessage = 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.';
+        } else if (msg.includes('activa')) {
+          this.errorMessage = msg;
+        } else {
+          this.errorMessage = 'Usuario o contraseña incorrectos.';
+          this.credencialesMal = true;
+        }
         this.cdr.detectChanges();
       },
     });

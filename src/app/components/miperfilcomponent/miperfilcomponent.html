@@ -1,0 +1,72 @@
+<app-menucomponent></app-menucomponent>
+
+<main [class.pagina]="esAdmin" [class.pagina-movil]="!esAdmin">
+  <div class="top">
+    <h1>Mi perfil</h1>
+    <p>Tus datos, tus actividades y tus preferencias.</p>
+  </div>
+
+  @if (cargando) {
+    <div class="c vacio">Cargando tu perfil…</div>
+  } @else if (error) {
+    <div class="c vacio mal"><mat-icon>error</mat-icon>{{ error }}</div>
+  } @else if (yo) {
+    <div class="rejilla">
+      <section class="c hero">
+        <div class="av">{{ iniciales(yo.apodo) }}</div>
+        <h2>{{ yo.apodo }}</h2>
+        <p class="user">{{ yo.username }}</p>
+        <div class="tags">
+          @for (r of roles; track r) {
+            <span class="tag" [class.lav]="r === 'DELEGADA'">{{ rolTexto(r) }}</span>
+          }
+        </div>
+        <div class="datos">
+          <div><small>Ingreso</small><b>{{ yo.fechaIngreso ? (yo.fechaIngreso | date: 'd MMM y') : '—' }}</b></div>
+          <div><small>Inducción</small><b>{{ yo.induccionCompleta ? 'Completa' : 'Pendiente' }}</b></div>
+          <div><small>Apodo</small><b>{{ yo.apodo }}</b></div>
+          <div><small>Correo</small><b>{{ correo(yo.email) }}</b></div>
+        </div>
+        <a class="btn" routerLink="/mi-contrasena"><mat-icon>lock</mat-icon>Cambiar contraseña</a>
+      </section>
+
+      <section class="c">
+        <div class="ch"><span class="ico dur"><mat-icon>no_food</mat-icon></span><div><h3>Mis restricciones</h3><p class="sub">Las registra el administrativo</p></div></div>
+        @for (r of restricciones; track r.idRestriccion) {
+          <div class="fila">
+            <span class="ico dur"><mat-icon>water_drop</mat-icon></span>
+            <div><b>{{ r.descripcion }}</b>@if (r.observaciones) {<small>{{ r.observaciones }}</small>}</div>
+            <span class="tag ok">ACTIVA</span>
+          </div>
+        } @empty {
+          <p class="nada">No tienes restricciones registradas.</p>
+        }
+      </section>
+
+      <section class="c">
+        <div class="ch"><span class="ico lav"><mat-icon>volunteer_activism</mat-icon></span><div><h3>Mis actividades</h3><p class="sub">En qué turnos participas</p></div></div>
+        @for (a of actividades; track a.idParticipacion) {
+          <div class="fila simple">
+            <b>{{ actividadTexto(a.tipoActividad) }}</b>
+            <span class="tag" [class.ok]="a.activa" [class.off]="!a.activa">{{ a.activa ? 'ACTIVA' : 'PAUSADA' }}</span>
+          </div>
+        } @empty {
+          <p class="nada">Aún no tienes actividades asignadas.</p>
+        }
+      </section>
+
+      <section class="c pref">
+        <div class="ch"><span class="ico cel"><mat-icon>tune</mat-icon></span><h3>Preferencias</h3></div>
+        <div class="fila simple">
+          <div><b>Notificaciones en la app</b><small>Turnos, revisiones, menú y avisos</small></div>
+          <button type="button" class="sw" [class.on]="yo.aceptaNotificaciones" role="switch" [attr.aria-checked]="yo.aceptaNotificaciones" aria-label="Notificaciones en la app" [disabled]="guardando !== null" (click)="cambiar('aceptaNotificaciones')"><i></i></button>
+        </div>
+        <div class="fila simple">
+          <div><b>Recibir correos</b><small>Solo recordatorios importantes</small></div>
+          <button type="button" class="sw" [class.on]="yo.aceptaCorreo" role="switch" [attr.aria-checked]="yo.aceptaCorreo" aria-label="Recibir correos" [disabled]="guardando !== null" (click)="cambiar('aceptaCorreo')"><i></i></button>
+        </div>
+        <p class="nota"><mat-icon>info</mat-icon>Se guardan solas al cambiarlas.</p>
+      </section>
+    </div>
+  }
+</main>

@@ -7,6 +7,8 @@ import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/cor
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth-interceptor';
+import { MatPaginatorIntl } from '@angular/material/paginator';
+import { PaginadorEs } from './core/paginador-es';
 
 // Fechas y números en español de Perú ("viernes 11 de diciembre", S/)
 registerLocaleData(localeEsPe);
@@ -22,5 +24,6 @@ export const appConfig: ApplicationConfig = {
     provideNativeDateAdapter(),
     { provide: MAT_DATE_LOCALE, useValue: 'es-PE' },
     { provide: LOCALE_ID, useValue: 'es-PE' },
+    { provide: MatPaginatorIntl, useClass: PaginadorEs },
   ],
 };

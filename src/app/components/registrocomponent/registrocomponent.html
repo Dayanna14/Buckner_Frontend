@@ -1,112 +1,107 @@
-<div class="pantalla-doble">
-  @if (esCompu) {
-    <aside class="lado-bienvenida"><app-bienvenidacomponent [panel]="true"></app-bienvenidacomponent></aside>
-  }
-<div class="pantalla">
-  <header class="marca">
-    <p class="nombre">Red <span class="destello">✦</span> Beca</p>
-    <p class="residencia">RESIDENCIA JUVENIL</p>
-  </header>
+<div class="pant">
+  <section class="cielo">
+    <div class="logo">Red <span>✦</span> Beca</div>
+    <div class="sub">RESIDENCIA JUVENIL</div>
+    <div class="msg">
+      @if (creada) {
+        <h2>¡Ya casi! Solo falta <em>que te activen</em></h2>
+        <p>El administrativo revisará tu cuenta y la activará.</p>
+      } @else {
+        <h2>¡Bienvenida! Crea tu cuenta <em>en un minuto</em></h2>
+        <p>Usa tu apodo de la casa. El administrativo activará tu cuenta.</p>
+      }
+    </div>
+    <img class="masc" [src]="creada ? '/img/acceso/saludo3.webp' : '/img/acceso/saludo1.webp'" alt="Mascota de RedBeca saludando" />
+  </section>
 
-  <div class="tarjeta">
+  <section class="lado">
     @if (creada) {
-      <div class="lista">
-        <mat-icon class="icono-ok" aria-hidden="true">mark_email_read</mat-icon>
-        <p class="saludo">¡Ya casi!</p>
+      <div class="card listo">
+        <div class="circulo"><mat-icon>mark_email_read</mat-icon></div>
         <h1>Tu cuenta fue creada</h1>
-        <p class="intro">La asistenta tiene que activarla. Cuando lo haga, podrás ingresar con tu usuario y contraseña.</p>
-        <a matButton="filled" class="btn-brillo ingresar" routerLink="/login">Ir a iniciar sesión</a>
+        <p class="s">El administrativo tiene que activarla. Cuando lo haga, podrás ingresar con tu usuario y contraseña.</p>
+        <a class="btn" routerLink="/login"><mat-icon>login</mat-icon>Ir a iniciar sesión</a>
+        <div class="pie">Red de Residentado Juvenil · con el apoyo de Buckner Perú</div>
       </div>
     } @else {
-      <form [formGroup]="form" (ngSubmit)="registrar()" novalidate>
-        <p class="saludo">¡Bienvenida!</p>
-        <h1>Crea tu cuenta</h1>
-        <p class="intro">Usa tu apodo de la casa. La asistenta activará tu cuenta.</p>
-
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Apodo</mat-label>
-          <mat-icon matPrefix aria-hidden="true">badge</mat-icon>
-          <input matInput formControlName="apodo" autocomplete="nickname" />
-          @if (form.controls.apodo.hasError('required')) {
-            <mat-error>Escribe cómo te llaman en la casa.</mat-error>
-          }
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Usuario</mat-label>
-          <mat-icon matPrefix aria-hidden="true">person</mat-icon>
-          <input matInput formControlName="username" autocomplete="username" />
-          @if (form.controls.username.hasError('required')) {
-            <mat-error>Elige un usuario.</mat-error>
-          } @else if (form.controls.username.hasError('pattern')) {
-            <mat-error>Sin espacios: solo letras, números, punto o guion.</mat-error>
-          } @else if (form.controls.username.hasError('minlength')) {
-            <mat-error>Mínimo 3 caracteres.</mat-error>
-          } @else if (form.controls.username.hasError('yaExiste')) {
-            <mat-error>Ese usuario ya existe, elige otro.</mat-error>
-          }
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Email</mat-label>
-          <mat-icon matPrefix aria-hidden="true">mail</mat-icon>
-          <input matInput type="email" formControlName="email" autocomplete="email" />
-          @if (form.controls.email.hasError('required')) {
-            <mat-error>Escribe tu email.</mat-error>
-          } @else if (form.controls.email.hasError('email')) {
-            <mat-error>Ese email no es válido.</mat-error>
-          } @else if (form.controls.email.hasError('yaExiste')) {
-            <mat-error>Ese email ya está registrado.</mat-error>
-          }
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Contraseña</mat-label>
-          <mat-icon matPrefix aria-hidden="true">lock</mat-icon>
-          <input matInput [type]="ocultarClave() ? 'password' : 'text'" formControlName="password" autocomplete="new-password" />
-          <button type="button" matIconButton matSuffix (click)="alternarClave()"
-            [attr.aria-label]="ocultarClave() ? 'Mostrar contraseña' : 'Ocultar contraseña'">
-            <mat-icon aria-hidden="true">{{ ocultarClave() ? 'visibility' : 'visibility_off' }}</mat-icon>
-          </button>
-          @if (form.controls.password.hasError('required')) {
-            <mat-error>Escribe una contraseña.</mat-error>
-          } @else if (form.controls.password.hasError('minlength')) {
-            <mat-error>Mínimo 6 caracteres.</mat-error>
-          }
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Repite la contraseña</mat-label>
-          <mat-icon matPrefix aria-hidden="true">lock_reset</mat-icon>
-          <input matInput [type]="ocultarClave() ? 'password' : 'text'" formControlName="confirmar" autocomplete="new-password" />
-        </mat-form-field>
-        @if (form.hasError('noCoinciden') && form.controls.confirmar.touched) {
-          <p class="error" role="alert">Las contraseñas no coinciden.</p>
-        }
+      <form class="card ancha" [formGroup]="form" (ngSubmit)="registrar()" novalidate>
+        <h1>Crear cuenta</h1>
+        <p class="s">Completa tus datos. Tu cuenta quedará pendiente hasta que el administrativo la active.</p>
 
         @if (errorMessage) {
-          <p class="error" role="alert">{{ errorMessage }}</p>
+          <div class="alerta" role="alert"><mat-icon>error</mat-icon><span><b>{{ errorMessage }}</b></span></div>
         }
 
-        <button type="submit" matButton="filled" class="btn-brillo ingresar" [disabled]="submitting">
-          {{ submitting ? 'Creando…' : 'Crear mi cuenta' }}
+        <label for="apodo">Apodo</label>
+        <div class="campo" [class.mal]="mal('apodo')">
+          <mat-icon>badge</mat-icon>
+          <input id="apodo" type="text" formControlName="apodo" autocomplete="nickname" placeholder="Cómo te llaman en la casa" />
+        </div>
+        @if (mal('apodo')) {
+          <div class="err"><mat-icon>error</mat-icon>{{ form.controls.apodo.hasError('required') ? 'Escribe cómo te llaman en la casa.' : 'Máximo 30 caracteres.' }}</div>
+        }
+
+        <label for="usuario">Usuario</label>
+        <div class="campo" [class.mal]="mal('username')">
+          <mat-icon>person</mat-icon>
+          <input id="usuario" type="text" formControlName="username" autocomplete="username" placeholder="ej.: dayana.ambicho" />
+        </div>
+        @if (mal('username')) {
+          <div class="err"><mat-icon>error</mat-icon>
+            @if (form.controls.username.hasError('required')) { Elige un usuario. }
+            @else if (form.controls.username.hasError('pattern')) { Sin espacios: solo letras, números, punto o guion. }
+            @else if (form.controls.username.hasError('minlength')) { Mínimo 3 caracteres. }
+            @else if (form.controls.username.hasError('yaExiste')) { Ese usuario ya existe, elige otro. }
+            @else { Máximo 50 caracteres. }
+          </div>
+        }
+
+        <label for="email">Email</label>
+        <div class="campo" [class.mal]="mal('email')">
+          <mat-icon>mail</mat-icon>
+          <input id="email" type="email" formControlName="email" autocomplete="email" />
+        </div>
+        @if (mal('email')) {
+          <div class="err"><mat-icon>error</mat-icon>
+            @if (form.controls.email.hasError('required')) { Escribe tu email. }
+            @else if (form.controls.email.hasError('yaExiste')) { Ese email ya está registrado. }
+            @else { Ese email no es válido. }
+          </div>
+        }
+
+        <label for="clave">Contraseña</label>
+        <div class="campo" [class.mal]="mal('password')">
+          <mat-icon>lock</mat-icon>
+          <input id="clave" [type]="ocultarClave() ? 'password' : 'text'" formControlName="password" autocomplete="new-password" />
+          <button type="button" class="ojo" (click)="alternarClave()" [attr.aria-label]="ocultarClave() ? 'Mostrar contraseña' : 'Ocultar contraseña'">
+            <mat-icon>{{ ocultarClave() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+        </div>
+        @if (mal('password')) {
+          <div class="err"><mat-icon>error</mat-icon>{{ form.controls.password.hasError('required') ? 'Escribe una contraseña.' : 'Debe tener entre 8 y 72 caracteres.' }}</div>
+        }
+
+        <label for="confirmar">Repite la contraseña</label>
+        <div class="campo" [class.mal]="form.controls.confirmar.touched && (form.controls.confirmar.invalid || form.hasError('noCoinciden'))">
+          <mat-icon>lock_reset</mat-icon>
+          <input id="confirmar" [type]="ocultarClave() ? 'password' : 'text'" formControlName="confirmar" autocomplete="new-password" placeholder="Escríbela otra vez" />
+        </div>
+        @if (form.controls.confirmar.touched && form.controls.confirmar.hasError('required')) {
+          <div class="err"><mat-icon>error</mat-icon>Repite tu contraseña.</div>
+        } @else if (form.controls.confirmar.touched && form.hasError('noCoinciden')) {
+          <div class="err"><mat-icon>error</mat-icon>Las contraseñas no coinciden.</div>
+        }
+
+        <button type="submit" class="btn" [disabled]="submitting">
+          <mat-icon>person_add</mat-icon>{{ submitting ? 'Creando…' : 'Crear mi cuenta' }}
         </button>
 
         @if (despertando) {
-          <p class="ayuda" role="status">
-            <mat-icon aria-hidden="true">hourglass_top</mat-icon>
-            Despertando el servidor, la primera vez del día puede tardar hasta un minuto…
-          </p>
+          <div class="ayuda" role="status"><mat-icon>hourglass_top</mat-icon><span>Despertando el servidor. La primera vez del día puede tardar hasta un minuto…</span></div>
         }
-
-        <p class="nueva">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
+        <p class="nueva">¿Ya tienes cuenta? <a class="enlace" routerLink="/login">Inicia sesión</a></p>
+        <div class="pie">Red de Residentado Juvenil · con el apoyo de Buckner Perú</div>
       </form>
     }
-  </div>
-
-  <footer class="apoyo">
-    <span>con el apoyo de</span>
-    <img src="img/logo/buckner-peru-blanco.png" alt="Buckner Perú" />
-  </footer>
-</div>
+  </section>
 </div>

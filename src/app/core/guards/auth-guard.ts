@@ -11,5 +11,9 @@ export const authGuard: CanActivateFn = (_route, state) => {
       queryParams: { returnUrl: state.url },
     });
   }
+  // Con contraseña temporal solo puede entrar a cambiarla
+  if (auth.debeCambiarPassword() && !state.url.startsWith('/mi-contrasena')) {
+    return router.createUrlTree(['/mi-contrasena']);
+  }
   return true;
 };

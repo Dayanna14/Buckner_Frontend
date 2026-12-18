@@ -2,12 +2,8 @@ import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { Loginservice } from '../../services/loginservice';
-import { Bienvenidacomponent } from '../bienvenidacomponent/bienvenidacomponent';
 
 // Las dos contraseñas deben coincidir
 function coinciden(grupo: AbstractControl): ValidationErrors | null {
@@ -17,13 +13,13 @@ function coinciden(grupo: AbstractControl): ValidationErrors | null {
 }
 
 // Crear cuenta (como en Eco): la chica nueva se registra sola.
-// Su cuenta queda inactiva hasta que la asistenta la active en "Chicas".
+// Su cuenta queda inactiva hasta que el administrativo la active en "Chicas".
 @Component({
   selector: 'app-registrocomponent',
-  imports: [ReactiveFormsModule, RouterLink, Bienvenidacomponent, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule],
+  imports: [ReactiveFormsModule, RouterLink, MatIconModule],
   templateUrl: './registrocomponent.html',
-  // Mismo diseño que el login
-  styleUrl: './registrocomponent.css',
+  // Mismo diseño que el login (mockup de acceso)
+  styleUrl: '../../shared/acceso.css',
 })
 export class Registrocomponent {
   private readonly fb = inject(FormBuilder);
@@ -34,17 +30,21 @@ export class Registrocomponent {
     apodo: ['', [Validators.required, Validators.maxLength(30)]],
     username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(50), Validators.pattern(/^[A-Za-z0-9._-]+$/)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(120)]],
-    password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(100)]],
+    password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
     confirmar: ['', Validators.required],
   }, { validators: coinciden });
 
   readonly ocultarClave = signal(true);
-  readonly esCompu = window.matchMedia('(min-width: 900px)').matches;
   errorMessage = '';
   submitting = false;
   creada = false; // ya se creó: se muestra el mensaje de espera
   despertando = false;
   private aviso: ReturnType<typeof setTimeout> | null = null;
+
+  mal(campo: 'apodo' | 'username' | 'email' | 'password'): boolean {
+    const c = this.form.controls[campo];
+    return c.touched && c.invalid;
+  }
 
   alternarClave(): void {
     this.ocultarClave.update((valor) => !valor);

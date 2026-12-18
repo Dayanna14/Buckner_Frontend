@@ -72,6 +72,7 @@ export class Menucomponent implements OnInit {
     { titulo: 'Personas', opciones: [
       { texto: 'Chicas', icono: 'group', ruta: '/chicas', emoji: '👧' },
       { texto: 'Avisos', icono: 'campaign', ruta: '/avisos', emoji: '📣' },
+      { texto: 'Mi perfil', icono: 'person', ruta: '/mi-perfil', emoji: '👤' },
     ] },
   ];
 
@@ -80,6 +81,7 @@ export class Menucomponent implements OnInit {
     { titulo: 'Mi día', opciones: [
       { texto: 'Hoy', icono: 'home', ruta: '/inicio', emoji: '🏠' },
       { texto: 'Avisos', icono: 'campaign', ruta: '/avisos/ver', emoji: '📣' },
+      { texto: 'Mi perfil', icono: 'person', ruta: '/mi-perfil', emoji: '👤' },
     ] },
     { titulo: 'Limpieza', opciones: [
       { texto: 'Mi zona', icono: 'cleaning_services', ruta: '/limpieza/mi-zona', emoji: '🧽' },

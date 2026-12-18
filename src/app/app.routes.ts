@@ -1,9 +1,11 @@
+import { Micontrasenacomponent } from './components/micontrasenacomponent/micontrasenacomponent';
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { Loginservice } from './services/loginservice';
 import { Bienvenidacomponent } from './components/bienvenidacomponent/bienvenidacomponent';
 import { Logincomponent } from './components/logincomponent/logincomponent';
 import { Iniciocomponent } from './components/iniciocomponent/iniciocomponent';
+import { Miperfilcomponent } from './components/miperfilcomponent/miperfilcomponent';
 import { Registrocomponent } from './components/registrocomponent/registrocomponent';
 import { authGuard } from './core/guards/auth-guard';
 import { roleGuard } from './core/guards/role-guard';
@@ -81,6 +83,8 @@ export const routes: Routes = [
   // Registro público: la chica nueva crea su cuenta (la asistenta la activa)
   { path: 'registro', component: Registrocomponent, title: 'RedBeca | Crear cuenta' },
   // Inicio según el rol: "Hoy" para las chicas y "Resumen" para la asistenta
+  { path: 'mi-contrasena', component: Micontrasenacomponent, canActivate: [authGuard], title: 'RedBeca | Cambiar contraseña' },
+  { path: 'mi-perfil', component: Miperfilcomponent, canActivate: [authGuard], title: 'RedBeca | Mi perfil' },
   { path: 'inicio', component: Iniciocomponent, canActivate: [authGuard], title: 'RedBeca | Inicio' },
   // Yady, la asistente con IA (chat de las chicas a pantalla completa)
   { path: 'yady', component: Yadycomponent, canActivate: [authGuard], title: 'RedBeca | Yady' },

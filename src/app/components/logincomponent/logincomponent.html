@@ -1,89 +1,59 @@
-<div class="pantalla-doble">
-  @if (esCompu) {
-    <aside class="lado-bienvenida"><app-bienvenidacomponent [panel]="true"></app-bienvenidacomponent></aside>
-  }
-<div class="pantalla">
-  <header class="marca">
-    <p class="nombre">Red <span class="destello">✦</span> Beca</p>
-    <p class="residencia">RESIDENCIA JUVENIL</p>
-  </header>
+<div class="pant">
+  <section class="cielo">
+    <div class="logo">Red <span>✦</span> Beca</div>
+    <div class="sub">RESIDENCIA JUVENIL</div>
+    <div class="msg">
+      <h2>¡Hola de nuevo! Tu casa <em>ya está organizada</em></h2>
+      <p>Revisa tus tareas, entrega tu limpieza y mira el menú de la semana.</p>
+    </div>
+    <img class="masc" src="/img/acceso/saludo1.webp" alt="Mascota de RedBeca saludando" />
+  </section>
 
-  <div class="tarjeta">
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <p class="saludo">¡Hola de nuevo!</p>
+  <section class="lado">
+    <form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <h1>Iniciar sesión</h1>
-      <p class="intro">Ingresa con tu usuario y contraseña de la casa.</p>
+      <p class="s">Ingresa con el usuario que te entregó el administrativo.</p>
 
       @if (sesionExpirada) {
-        <p class="ayuda" role="status">
-          <mat-icon aria-hidden="true">schedule</mat-icon>
-          Tu sesión expiró. Vuelve a ingresar para seguir donde estabas.
-        </p>
+        <div class="ayuda" role="status"><mat-icon>schedule</mat-icon><span>Tu sesión expiró. Vuelve a ingresar para seguir donde estabas.</span></div>
       }
-
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Usuario</mat-label>
-        <mat-icon matPrefix aria-hidden="true">person</mat-icon>
-        <input matInput type="text" formControlName="username" autocomplete="username" />
-        @if (form.controls.username.hasError('required')) {
-          <mat-error>Ingresa tu usuario.</mat-error>
-        }
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Contraseña</mat-label>
-        <mat-icon matPrefix aria-hidden="true">lock</mat-icon>
-        <input
-          matInput
-          [type]="ocultarClave() ? 'password' : 'text'"
-          formControlName="password"
-          autocomplete="current-password"
-        />
-        <button
-          type="button"
-          matIconButton
-          matSuffix
-          (click)="alternarClave()"
-          [attr.aria-label]="ocultarClave() ? 'Mostrar contraseña' : 'Ocultar contraseña'"
-          [attr.aria-pressed]="!ocultarClave()"
-        >
-          <mat-icon aria-hidden="true">{{ ocultarClave() ? 'visibility' : 'visibility_off' }}</mat-icon>
-        </button>
-        @if (form.controls.password.hasError('required')) {
-          <mat-error>Ingresa tu contraseña.</mat-error>
-        }
-      </mat-form-field>
-
-      <button type="button" class="enlace" (click)="verOlvide = !verOlvide">¿Olvidaste tu contraseña?</button>
-      @if (verOlvide) {
-        <p class="ayuda" role="note">
-          <mat-icon aria-hidden="true">support_agent</mat-icon>
-          Pídele a la asistenta de la casa que te dé una contraseña nueva.
-        </p>
-      }
-
       @if (errorMessage) {
-        <p class="error" role="alert">{{ errorMessage }}</p>
+        <div class="alerta" role="alert"><mat-icon>error</mat-icon>
+          <span><b>{{ errorMessage }}</b>@if (credencialesMal) {<br />Revisa que esté bien escrito e inténtalo otra vez.}</span>
+        </div>
       }
 
-      <button type="submit" matButton="filled" class="btn-brillo ingresar" [disabled]="submitting">
-        {{ submitting ? 'Ingresando…' : 'Ingresar' }}
+      <label for="usuario">Usuario</label>
+      <div class="campo" [class.mal]="credencialesMal || (form.controls.username.touched && form.controls.username.invalid)">
+        <mat-icon>person</mat-icon>
+        <input id="usuario" type="text" formControlName="username" autocomplete="username" />
+      </div>
+      @if (form.controls.username.touched && form.controls.username.hasError('required')) {
+        <div class="err"><mat-icon>error</mat-icon>Ingresa tu usuario.</div>
+      }
+
+      <label for="clave">Contraseña</label>
+      <div class="campo" [class.mal]="credencialesMal || (form.controls.password.touched && form.controls.password.invalid)">
+        <mat-icon>lock</mat-icon>
+        <input id="clave" [type]="ocultarClave() ? 'password' : 'text'" formControlName="password" autocomplete="current-password" />
+        <button type="button" class="ojo" (click)="alternarClave()" [attr.aria-label]="ocultarClave() ? 'Mostrar contraseña' : 'Ocultar contraseña'">
+          <mat-icon>{{ ocultarClave() ? 'visibility' : 'visibility_off' }}</mat-icon>
+        </button>
+      </div>
+      @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+        <div class="err"><mat-icon>error</mat-icon>Ingresa tu contraseña.</div>
+      }
+
+      <button type="submit" class="btn" [disabled]="submitting">
+        <mat-icon>login</mat-icon>{{ submitting ? 'Ingresando…' : 'Ingresar' }}
       </button>
 
-      <p class="nueva">¿Eres nueva en la casa? <a routerLink="/registro">Crea tu cuenta</a></p>
-
       @if (despertando) {
-        <p class="ayuda" role="status">
-          <mat-icon aria-hidden="true">hourglass_top</mat-icon>
-          Despertando el servidor, la primera vez del día puede tardar hasta un minuto…
-        </p>
+        <div class="ayuda" role="status"><mat-icon>hourglass_top</mat-icon><span>Despertando el servidor. La primera vez del día puede tardar hasta un minuto…</span></div>
       }
+      <p class="nueva">¿No tienes cuenta? <a class="enlace" routerLink="/registro">Regístrate</a></p>
+      <div class="ayuda"><mat-icon>help</mat-icon><span>¿Olvidaste tu contraseña? Pídele al administrativo que la restablezca. Te dará una contraseña temporal.</span></div>
+      <div class="pie">Red de Residentado Juvenil · con el apoyo de Buckner Perú</div>
     </form>
-  </div>
-
-  <footer class="apoyo">
-    <span>con el apoyo de</span>
-    <img src="img/logo/buckner-peru-blanco.png" alt="Buckner Perú" />
-  </footer>
-</div>
+  </section>
 </div>

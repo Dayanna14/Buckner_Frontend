@@ -1,0 +1,46 @@
+/* Mi perfil, igual al mockup 02_usuaria_12_perfil.png */
+:host { display:block; min-height:100vh; background:#f6f2fb; font-family:Nunito,sans-serif; color:#1d1f3a;
+  --ind:#1d1f5a; --ind2:#3f3381; --tx2:#5b5f86; --brillo:linear-gradient(90deg,#91d2f4,#cba2ea 50%,#ed9e6f); }
+.top { margin-bottom:24px; }
+.top h1 { font:700 30px Fraunces,serif; color:var(--ind); margin:0; }
+.top p { margin:4px 0 0; color:var(--tx2); }
+.rejilla { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto auto; gap:18px; }
+.c { background:#fff; border-radius:22px; padding:22px; box-shadow:0 8px 24px rgba(63,51,129,.08); }
+.vacio { text-align:center; color:var(--tx2); display:flex; gap:8px; justify-content:center; align-items:center; }
+.vacio.mal { color:#a3352d; }
+.hero { grid-row:1 / span 2; background:linear-gradient(160deg,#3f3381,#512f5c); color:#fff; text-align:center; display:flex; flex-direction:column; align-items:center; }
+.hero .av { width:90px; height:90px; border-radius:50%; display:grid; place-items:center; font:700 32px Fraunces,serif; color:#1d1f5a; background:var(--brillo); margin:8px 0 14px; }
+.hero h2 { font:700 28px Fraunces,serif; color:#fff; margin:0; }
+.hero .user { margin:4px 0 12px; color:#d6e2f5; }
+.tags { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:20px; }
+.tag { display:inline-flex; font-size:11px; font-weight:800; padding:5px 10px; border-radius:20px; letter-spacing:.3px; background:rgba(255,255,255,.18); color:#fff; }
+.tag.lav { background:#cba2ea; color:#1d1f5a; }
+.tag.ok { background:#dff7ec; color:#13795b; margin-left:auto; }
+.tag.off { background:#efe7fb; color:#5b3f8f; margin-left:auto; }
+.datos { display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; text-align:left; }
+.datos div { background:rgba(255,255,255,.1); border-radius:12px; padding:12px; min-width:0; }
+.datos small { display:block; font-size:12px; color:#d6e2f5; }
+.datos b { display:block; font-size:16px; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.btn { margin-top:18px; width:100%; border:0; border-radius:14px; padding:13px 20px; font:800 15px Nunito,sans-serif; display:inline-flex; gap:8px; align-items:center; justify-content:center; background:var(--brillo); color:#1d1f5a; box-shadow:0 10px 24px rgba(203,162,234,.45); text-decoration:none; }
+.ch { display:flex; align-items:center; gap:12px; padding-bottom:14px; border-bottom:1px solid #f0ebf7; }
+.ch h3 { font:700 19px Fraunces,serif; color:var(--ind); margin:0; }
+.ch .sub { margin:2px 0 0; color:var(--tx2); font-size:14px; }
+.ico { width:40px; height:40px; border-radius:12px; display:grid; place-items:center; flex:none; }
+.ico mat-icon { font-size:21px; width:21px; height:21px; }
+.dur { background:#fdeee4; color:#c5703b; } .lav { background:#f1e6fb; color:#8a5cc2; } .cel { background:#e6f4fc; color:#2f86b8; }
+.fila { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid #f0ebf7; }
+.ch + .fila { border-top:0; }
+.fila b { display:block; font-weight:700; }
+.fila small { display:block; color:var(--tx2); font-size:12px; }
+.nada { color:var(--tx2); font-size:14px; margin:14px 0 0; }
+.pref { grid-column:2 / span 2; }
+.sw { margin-left:auto; width:44px; height:26px; border-radius:20px; background:#e3dcf1; position:relative; flex:none; }
+.sw i { position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.2); transition:left .2s; }
+.sw.on { background:#2fb37f; } .sw.on i { left:21px; }
+.nota { display:flex; gap:6px; align-items:center; font-size:12.5px; color:#9a96b5; margin:12px 0 0; }
+.nota mat-icon { font-size:16px; width:16px; height:16px; }
+@media (max-width:1100px) { .rejilla { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .hero { grid-row:auto; grid-column:1 / -1; } .pref { grid-column:1 / -1; } }
+@media (max-width:700px) { .rejilla { grid-template-columns:minmax(0,1fr); } .top h1 { font-size:24px; } }
+button.sw { border:0; padding:0; cursor:pointer; transition:background .2s; }
+button.sw:disabled { opacity:.6; cursor:wait; }
+button.sw:focus-visible { outline:3px solid rgba(63,51,129,.35); outline-offset:2px; }
