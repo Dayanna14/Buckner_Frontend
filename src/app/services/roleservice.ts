@@ -21,27 +21,16 @@ export class Roleservice {
     return this.http.post<RoleListDTO>(this.apiURL, obj);
   }
 
-  listId(id: number): Observable<RoleListDTO> {
-    return this.http.get<RoleListDTO>(`${this.apiURL}/${id}`);
-  }
-
-  update(obj: RoleInsertDTO): Observable<RoleListDTO> {
-    return this.http.put<RoleListDTO>(this.apiURL, obj);
-  }
-
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiURL}/${id}`);
   }
+
+  // El backend de roles no tiene modificar: un rol se asigna o se quita.
 
   // ===== Consultas propias =====
 
   // Roles de una usuaria
   listarPorUsuario(userId: number): Observable<RoleListDTO[]> {
     return this.http.get<RoleListDTO[]>(`${this.apiURL}/usuario/${userId}`);
-  }
-
-  // Quiénes tienen un rol (ej. DELEGADA)
-  listarPorRol(rol: string): Observable<RoleListDTO[]> {
-    return this.http.get<RoleListDTO[]>(`${this.apiURL}/rol/${rol}`);
   }
 }

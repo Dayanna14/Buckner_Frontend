@@ -1,0 +1,81 @@
+<main class="pagina">
+  <app-pestanas [pestanas]="pestanas"></app-pestanas>
+  <div class="top">
+    <div>
+      <h1>Periodos de delegada</h1>
+      <p>Quién es delegada, desde cuándo y hasta cuándo.</p>
+    </div>
+  </div>
+
+  @if (activa(); as a) {
+    <section class="heroe">
+      <span class="av grande">{{ iniciales(apodo(a.idUsuario)) }}</span>
+      <div>
+        <span class="tag t-ok">ACTIVA</span>
+        <h2>{{ nombreCompleto(a.idUsuario) }}</h2>
+        <p>{{ fechaLarga(a.fechaInicio) }} → {{ fechaLarga(a.fechaFin) }} · faltan {{ diasQueFaltan() }} días</p>
+      </div>
+      <button type="button" class="btn fantasma" (click)="abrirTerminar()"><mat-icon>event_busy</mat-icon>Terminar antes</button>
+    </section>
+  } @else if (!cargando()) {
+    <section class="heroe vacio-h">
+      <span class="av grande"><mat-icon>person_search</mat-icon></span>
+      <div><h2>No hay delegada activa</h2><p>Programa un periodo: empieza solo el día de inicio.</p></div>
+    </section>
+  }
+
+  <div class="rej">
+    <section class="c">
+      <div class="c-cab"><h2>Periodos</h2><a class="enlace" routerLink="/delegadas/periodos">Ver todo</a></div>
+      <div class="tabla">
+        <table>
+          <thead><tr><th scope="col">Delegada</th><th scope="col">Inicio</th><th scope="col">Fin</th><th scope="col">Estado</th><th scope="col">Motivo</th></tr></thead>
+          <tbody>
+            @for (p of periodos().slice(0, 8); track p.idPeriodo) {
+              <tr>
+                <td>{{ apodo(p.idUsuario) }}</td>
+                <td>{{ fechaCorta(p.fechaInicio) }}</td>
+                <td>{{ fechaCorta(p.fechaFinEfectiva ?? p.fechaFin) }}</td>
+                <td><span class="tag" [class]="'tag ' + chip(p.estado)">{{ p.estado }}</span></td>
+                <td class="motivo" [title]="p.motivoCambio ?? ''">{{ p.motivoCambio || '—' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="vacio">{{ cargando() ? 'Cargando…' : 'Todavía no hay periodos.' }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="c">
+      <div class="c-cab"><h2>Programar periodo</h2></div>
+      <form [formGroup]="form" (ngSubmit)="programar()" novalidate>
+        <label class="l" for="u">Usuaria</label>
+        <select id="u" class="in" formControlName="idUsuario" [class.mal]="mal(form.controls.idUsuario)">
+          <option [ngValue]="null" disabled>Elige…</option>
+          @for (o of opciones(); track o.valor) { <option [ngValue]="o.valor">{{ o.texto }}</option> }
+        </select>
+        <div class="dos">
+          <div><label class="l" for="i">Inicio</label><input id="i" type="date" class="in" formControlName="fechaInicio" [class.mal]="mal(form.controls.fechaInicio)" /></div>
+          <div><label class="l" for="f">Fin</label><input id="f" type="date" class="in" formControlName="fechaFin" [class.mal]="mal(form.controls.fechaFin)" /></div>
+        </div>
+        <p class="ayuda-campo">No puede cruzarse con otro periodo activo o programado.</p>
+        @if (error()) { <div class="nota mal" role="alert"><mat-icon>error</mat-icon>{{ error() }}</div> }
+        <button type="submit" class="btn ancho" [disabled]="guardando()"><mat-icon>event_available</mat-icon>{{ guardando() ? 'Guardando…' : 'Programar' }}</button>
+      </form>
+    </section>
+  </div>
+</main>
+
+<ng-template #dlgTerminar let-ref="dialogRef">
+  <div class="dlg izq" [formGroup]="terminar">
+    <div class="d-cab"><span class="ico dur"><mat-icon>event_busy</mat-icon></span><div><h2>Terminar antes</h2><p>{{ nombreCompleto(activa()?.idUsuario ?? null) }}</p></div></div>
+    <label class="l" for="fe">¿Qué día termina?</label>
+    <input id="fe" type="date" class="in" formControlName="fechaFinEfectiva" [max]="activa()?.fechaFin" />
+    <label class="l mt" for="mo">Motivo *</label>
+    <textarea id="mo" class="in" formControlName="motivoCambio" rows="3" maxlength="200" placeholder="Ej.: Viaje familiar" [class.mal]="mal(terminar.controls.motivoCambio)"></textarea>
+    <div class="nota oro mt"><mat-icon>info</mat-icon>Se le quita el rol de delegada. Después puedes programar a la siguiente.</div>
+    @if (errorTerminar()) { <div class="nota mal mt" role="alert"><mat-icon>error</mat-icon>{{ errorTerminar() }}</div> }
+    <div class="pie"><button type="button" class="btn sec" mat-dialog-close>Cancelar</button><button type="button" class="btn mal" (click)="confirmarTerminar(ref)">Terminar periodo</button></div>
+  </div>
+</ng-template>

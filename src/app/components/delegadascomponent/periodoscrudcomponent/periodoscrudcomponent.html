@@ -1,0 +1,23 @@
+<main class="pagina">
+  <app-pestanas [pestanas]="pestanas"></app-pestanas>
+  @if (config(); as c) {
+    <app-crud [config]="c">
+      <section class="c graf">
+        <div class="c-cab">
+          <span class="ico"><mat-icon>bar_chart</mat-icon></span>
+          <h2>Periodos por delegada</h2>
+          @if (conteo().length) { <button type="button" class="enlace" (click)="exportar()">Exportar</button> }
+        </div>
+        @for (x of conteo(); track x.name) {
+          <div class="fila-g">
+            <span>{{ x.name }}</span>
+            <div class="pista"><i [style.width.%]="x.quantity / maximo() * 100"></i></div>
+            <b>{{ x.quantity }}</b>
+          </div>
+        } @empty {
+          <p class="vacio">Todavía no hay periodos registrados.</p>
+        }
+      </section>
+    </app-crud>
+  }
+</main>

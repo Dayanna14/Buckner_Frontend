@@ -70,7 +70,9 @@ export class Menucomponent implements OnInit {
       { texto: 'Facturas', icono: 'receipt_long', ruta: '/facturas', emoji: '🧾' },
     ] },
     { titulo: 'Personas', opciones: [
-      { texto: 'Chicas', icono: 'group', ruta: '/chicas', emoji: '👧' },
+      { texto: 'Usuarias', icono: 'group', ruta: '/chicas', emoji: '👧' },
+      { texto: 'Periodos de delegada', icono: 'work', ruta: '/delegadas', emoji: '💼' },
+      { texto: 'Inducción y egresos', icono: 'school', ruta: '/induccion', emoji: '🎓' },
       { texto: 'Avisos', icono: 'campaign', ruta: '/avisos', emoji: '📣' },
       { texto: 'Mi perfil', icono: 'person', ruta: '/mi-perfil', emoji: '👤' },
     ] },
@@ -150,8 +152,8 @@ export class Menucomponent implements OnInit {
     const extra: Opcion[] = !this.esAdmin
       ? [{ texto: 'Preguntarle a Yady', icono: 'auto_awesome', ruta: '/yady' }]
       : [
-          { texto: 'Registrar chica', icono: 'person_add', ruta: '/chicas/insertar' },
-          { texto: 'Buscar chica', icono: 'person_search', ruta: '/chicas/buscar' },
+          { texto: 'Nueva usuaria', icono: 'person_add', ruta: '/chicas/usuarias?nuevo=1' },
+          { texto: 'Buscar usuaria', icono: 'person_search', ruta: '/chicas/usuarias' },
           { texto: 'Platos', icono: 'restaurant', ruta: '/platos' },
           { texto: 'Buscar producto', icono: 'qr_code_scanner', ruta: '/despensa/buscar' },
           { texto: 'Nuevo aviso', icono: 'campaign', ruta: '/avisos/insertar' },

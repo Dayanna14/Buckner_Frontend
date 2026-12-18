@@ -18,14 +18,16 @@ import { MatInputModule } from '@angular/material/input';
 import { UsersListDTO } from '../../../models/UsersListDTO';
 import { Usersservice } from '../../../services/usersservice';
 import { Loginservice } from '../../../services/loginservice';
+import { Pestanascomponent, PESTANAS_USUARIAS } from '../../../shared/pestanas/pestanas';
 
 @Component({
   selector: 'app-usuarioslistcomponent',
-  imports: [MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, MatDialogModule, MatSnackBarModule, RouterLink, DatePipe, MatSlideToggleModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatMenuModule, MatTooltipModule],
+  imports: [MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, MatDialogModule, MatSnackBarModule, RouterLink, DatePipe, MatSlideToggleModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatMenuModule, MatTooltipModule, Pestanascomponent],
   templateUrl: './usuarioslistcomponent.html',
   styleUrl: './usuarioslistcomponent.css',
 })
 export class Usuarioslistcomponent implements OnInit {
+  readonly pestanas = PESTANAS_USUARIAS;
   dataSource = new MatTableDataSource<UsersListDTO>();
   displayedColumns: string[] = ['usuaria', 'rol', 'ingreso', 'estado', 'acciones'];
   cargando = true;
@@ -43,7 +45,6 @@ export class Usuarioslistcomponent implements OnInit {
   // Contraseña temporal que escribe la asistenta (mismas reglas que el backend: 8 a 72)
   temporal = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(8), Validators.maxLength(72)] });
 
-  @ViewChild('dialogEliminar') dialogEliminar!: TemplateRef<any>;
   @ViewChild('dialogTemporal') dialogTemporal!: TemplateRef<any>;
   @ViewChild('dialogDesactivar') dialogDesactivar!: TemplateRef<any>;
   @ViewChild(MatPaginator) paginator!: MatPaginator;
@@ -132,22 +133,8 @@ export class Usuarioslistcomponent implements OnInit {
     this.snackBar.open(texto, 'Cerrar', { duration: 4000, horizontalPosition: 'right', verticalPosition: 'top', panelClass: ['noti-' + tipo] });
   }
 
-  eliminar(obj: UsersListDTO): void {
-    this.dialog.open(this.dialogEliminar, { data: obj, width: '440px', panelClass: 'dlg-rb' })
-      .afterClosed()
-      .subscribe(confirmado => {
-        if (confirmado) {
-          this.xS.delete(obj.id!).subscribe({
-            next: () => { this.notificar('Se eliminó correctamente', 'exito'); this.listar(); },
-            // 409: tiene datos relacionados (el backend explica el motivo)
-            error: err => this.notificar(err?.error?.message ?? 'No se pudo eliminar', 'error'),
-          });
-        }
-      });
-  }
-
   // Activar: la asistenta pone una contraseña temporal y se la pasa a la chica.
-  // Desactivar: se confirma y se pone una contraseña al azar (nadie puede entrar).
+  // Dar de baja: el backend no borra a nadie; la desactiva y guarda su fecha de egreso.
   cambiarEstado(obj: UsersListDTO): void {
     const nuevo = !obj.enabled;
     if (nuevo) {
@@ -158,7 +145,7 @@ export class Usuarioslistcomponent implements OnInit {
       .afterClosed()
       .subscribe(confirmado => {
         if (!confirmado) { this.listar(); return; }
-        this.xS.cambiarEstado(obj.id!, false, this.claveAlAzar()).subscribe({
+        this.xS.darDeBaja(obj.id!).subscribe({
           next: () => { this.notificar('Cuenta dada de baja', 'exito'); this.listar(); },
           error: err => { this.notificar(err?.error?.message ?? 'No se pudo desactivar la cuenta', 'error'); this.listar(); },
         });
@@ -191,9 +178,4 @@ export class Usuarioslistcomponent implements OnInit {
       });
   }
 
-  private claveAlAzar(): string {
-    const bytes = new Uint8Array(18);
-    crypto.getRandomValues(bytes);
-    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-  }
 }

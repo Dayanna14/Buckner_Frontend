@@ -5,6 +5,7 @@ export class UsersListDTO {
   apodo: string = '';
   email: string = '';
   fechaIngreso: string = ''; // "AAAA-MM-DD"
+  fechaEgreso: string | null = null;
   aceptaNotificaciones: boolean = true;
   aceptaCorreo: boolean = false;
   induccionCompleta: boolean = false;

@@ -1,0 +1,220 @@
+<main class="pagina">
+  <a class="volver" routerLink="/chicas/listar"><mat-icon>arrow_back</mat-icon>Usuarias</a>
+
+  @if (cargando() && !u()) {
+    <p class="vacio">Cargando ficha…</p>
+  } @else if (noExiste()) {
+    <div class="c vacio">
+      <p>No existe esa usuaria.</p>
+      <a class="btn sec" routerLink="/chicas/listar">Volver a Usuarias</a>
+    </div>
+  } @else if (u(); as u) {
+    <div class="top">
+      <div>
+        <h1>{{ u.apodo }}</h1>
+        <p>{{ u.username }} · ingresó el {{ fechaLarga(u.fechaIngreso) }}</p>
+      </div>
+    </div>
+
+    <div class="rejilla">
+      <!-- Datos -->
+      <section class="c">
+        <div class="c-cab">
+          <span class="ico"><mat-icon>badge</mat-icon></span>
+          <h2>Datos</h2>
+          <button type="button" class="enlace" (click)="editar()">Editar</button>
+        </div>
+        <dl class="datos">
+          <div><dt>Usuario</dt><dd>{{ u.username }}</dd></div>
+          <div><dt>Apodo</dt><dd>{{ u.apodo }}</dd></div>
+          <div><dt>Correo</dt><dd [title]="u.email">{{ enmascarar(u.email) }}</dd></div>
+          <div><dt>Fecha de ingreso</dt><dd>{{ fechaCorta(u.fechaIngreso) }}</dd></div>
+          @if (u.fechaEgreso) { <div><dt>Fecha de egreso</dt><dd>{{ fechaCorta(u.fechaEgreso) }}</dd></div> }
+          <div><dt>Cuenta</dt><dd><span class="tag" [class.t-ok]="u.enabled" [class.t-mal]="!u.enabled">{{ u.enabled ? 'Habilitada' : 'De baja' }}</span></dd></div>
+        </dl>
+        <div class="dos">
+          <button type="button" class="btn sec" (click)="restablecer()"><mat-icon>{{ u.enabled ? 'lock_reset' : 'person' }}</mat-icon>{{ u.enabled ? 'Restablecer' : 'Activar' }}</button>
+          @if (u.enabled) { <button type="button" class="btn mal-borde" (click)="darDeBaja()"><mat-icon>person_off</mat-icon>Dar de baja</button> }
+        </div>
+      </section>
+
+      <!-- Roles y cargos -->
+      <section class="c">
+        <div class="c-cab">
+          <span class="ico cel"><mat-icon>workspace_premium</mat-icon></span>
+          <h2>Roles y cargos</h2>
+        </div>
+        <div class="chips">
+          @for (r of roles(); track r.id) {
+            <span class="tag" [class.t-osc]="r.rol === 'ADMIN'" [class.t-rev]="r.rol === 'DELEGADA'" [class.t-pro]="r.rol === 'USUARIA'">
+              {{ r.rol === 'ADMIN' ? 'ADMINISTRATIVO' : r.rol }}
+              <button type="button" class="quitar" (click)="quitarRol(r)" [attr.aria-label]="'Quitar rol ' + r.rol"><mat-icon>close</mat-icon></button>
+            </span>
+          }
+          @if (rolesQueFaltan().length) {
+            <button type="button" class="mas-rol" (click)="agregarRol()"><mat-icon>add</mat-icon>ROL</button>
+          }
+        </div>
+        <ul class="lista">
+          @for (c of cargos(); track c.idCargo) {
+            <li>
+              <span class="ico cel peq"><mat-icon>star</mat-icon></span>
+              <div>
+                <b>{{ c.nombreCargo }}</b>
+                <small>Cargo institucional · desde {{ fechaCorta(c.fechaInicio) }}@if (c.fechaFin) { hasta {{ fechaCorta(c.fechaFin) }} }@if (!cargoVigente(c)) { · no vigente }</small>
+              </div>
+              <button type="button" class="ib-mini" (click)="quitarCargo(c)" matTooltip="Eliminar cargo" aria-label="Eliminar cargo"><mat-icon>delete</mat-icon></button>
+            </li>
+          } @empty {
+            <li class="sin">Sin cargos institucionales.</li>
+          }
+        </ul>
+        <button type="button" class="btn sec ancho" (click)="asignarCargo()"><mat-icon>add</mat-icon>Asignar cargo</button>
+      </section>
+
+      <!-- Restricciones -->
+      <section class="c">
+        <div class="c-cab">
+          <span class="ico dur"><mat-icon>no_food</mat-icon></span>
+          <h2>Restricciones</h2>
+        </div>
+        <ul class="lista">
+          @for (r of restricciones(); track r.idRestriccion) {
+            <li>
+              <span class="ico dur peq"><mat-icon>warning</mat-icon></span>
+              <div>
+                <b>{{ r.descripcion }}</b>
+                @if (r.observaciones) { <small>{{ r.observaciones }}</small> }
+              </div>
+              <button type="button" class="tag boton" [class.t-ok]="r.activa" [class.t-rev]="!r.activa" [disabled]="ocupado() === 'r' + r.idRestriccion"
+                      (click)="cambiarRestriccion(r)" [matTooltip]="r.activa ? 'Desactivar' : 'Activar'">{{ r.activa ? 'ACTIVA' : 'INACTIVA' }}</button>
+            </li>
+          } @empty {
+            <li class="sin">Sin restricciones alimentarias.</li>
+          }
+        </ul>
+        <button type="button" class="btn sec ancho" (click)="registrarRestriccion()"><mat-icon>add</mat-icon>Registrar restricción</button>
+      </section>
+    </div>
+
+    <div class="rejilla dos-col">
+      <!-- Actividades -->
+      <section class="c">
+        <div class="c-cab">
+          <span class="ico ver"><mat-icon>volunteer_activism</mat-icon></span>
+          <h2>Actividades en las que participa</h2>
+        </div>
+        <div class="acts">
+          @for (t of tipos; track t) {
+            <div class="act" [class.on]="actividad(t)?.activa">
+              <span>{{ nombreActividad[t] }}</span>
+              <button type="button" class="sw" role="switch" [class.on]="actividad(t)?.activa" [attr.aria-checked]="!!actividad(t)?.activa"
+                      [attr.aria-label]="nombreActividad[t]" [disabled]="ocupado() === t || !u.enabled" (click)="cambiarActividad(t)"></button>
+            </div>
+          }
+        </div>
+        <p class="ayuda-campo">Si una actividad está apagada, no se le generan turnos de ese tipo.</p>
+      </section>
+
+      <!-- Inducción -->
+      <section class="c">
+        <div class="c-cab">
+          <span class="ico oro"><mat-icon>school</mat-icon></span>
+          <div>
+            <h2>Seguimiento de inducción</h2>
+            <p>
+              @if (u.induccionCompleta) { Inducción completa@if (u.fechaInduccion) { el {{ fechaCorta(u.fechaInduccion) }} } }
+              @else { {{ avanceInduccion() }} de {{ pasos }} actividades }
+            </p>
+          </div>
+          <a class="enlace" routerLink="/induccion/seguimientos" [queryParams]="{ nuevo: 1 }">Registrar</a>
+        </div>
+        @if (!u.induccionCompleta) {
+          <div class="barra-av"><span [style.width.%]="avanceInduccion() / pasos * 100"></span></div>
+        }
+        <ul class="lista">
+          @for (s of seguimientos(); track s.idSeguimiento) {
+            <li>
+              <span class="ico oro peq"><mat-icon>event_note</mat-icon></span>
+              <div>
+                <b>{{ s.actividad }}</b>
+                <small>{{ fechaCorta(s.fecha) }}@if (s.apodoRegistradoPor) { · registró {{ s.apodoRegistradoPor }} }@if (s.observacion) { · "{{ s.observacion }}" }</small>
+              </div>
+            </li>
+          } @empty {
+            <li class="sin">Todavía no hay actividades de inducción.</li>
+          }
+        </ul>
+      </section>
+    </div>
+  }
+</main>
+
+<!-- Ventana: asignar rol -->
+<ng-template #dlgRol>
+  <div class="dlg izq">
+    <div class="d-cab"><span class="ico cel"><mat-icon>badge</mat-icon></span><div><h2>Asignar rol</h2><p>{{ u()?.apodo }}</p></div></div>
+    <label class="l" for="rol">Rol</label>
+    <select id="rol" class="in" [formControl]="rolCtrl">
+      @for (r of rolesQueFaltan(); track r) { <option [ngValue]="r">{{ r === 'ADMIN' ? 'Administrativo' : r === 'DELEGADA' ? 'Delegada' : 'Usuaria' }}</option> }
+    </select>
+    <p class="ayuda-campo">Para hacerla delegada usa mejor <a routerLink="/delegadas/resumen" mat-dialog-close>Periodos de delegada</a>: así el rol se pone y se quita solo según las fechas.</p>
+    @if (errorDlg()) { <div class="nota mal" role="alert"><mat-icon>error</mat-icon>{{ errorDlg() }}</div> }
+    <div class="pie"><button type="button" class="btn sec" (click)="cerrarDlg()">Cancelar</button><button type="button" class="btn" (click)="aceptarDlg()"><mat-icon>check</mat-icon>Asignar</button></div>
+  </div>
+</ng-template>
+
+<!-- Ventana: asignar cargo -->
+<ng-template #dlgCargo>
+  <div class="dlg izq" [formGroup]="cargoForm">
+    <div class="d-cab"><span class="ico cel"><mat-icon>star</mat-icon></span><div><h2>Asignar cargo</h2><p>{{ u()?.apodo }}</p></div></div>
+    <label class="l" for="cargo">Cargo *</label>
+    <input id="cargo" class="in" formControlName="nombreCargo" maxlength="40" list="sug-cargos" [class.mal]="mal(cargoForm.controls.nombreCargo)" />
+    <datalist id="sug-cargos">@for (c of cargosSugeridos; track c) { <option [value]="c"></option> }</datalist>
+    @if (mal(cargoForm.controls.nombreCargo)) { <div class="err"><mat-icon>error</mat-icon>Escribe el cargo (máximo 40 caracteres).</div> }
+    <div class="dos-campos">
+      <div><label class="l" for="ini">Fecha de inicio *</label><input id="ini" class="in" type="date" formControlName="fechaInicio" [class.mal]="mal(cargoForm.controls.fechaInicio)" /></div>
+      <div><label class="l" for="fin">Fecha de fin</label><input id="fin" class="in" type="date" formControlName="fechaFin" /></div>
+    </div>
+    @if (errorDlg()) { <div class="nota mal" role="alert"><mat-icon>error</mat-icon>{{ errorDlg() }}</div> }
+    <div class="pie"><button type="button" class="btn sec" (click)="cerrarDlg()">Cancelar</button><button type="button" class="btn" (click)="aceptarDlg()"><mat-icon>check</mat-icon>Asignar</button></div>
+  </div>
+</ng-template>
+
+<!-- Ventana: registrar restricción -->
+<ng-template #dlgRestriccion>
+  <div class="dlg izq" [formGroup]="restriccionForm">
+    <div class="d-cab"><span class="ico dur"><mat-icon>no_food</mat-icon></span><div><h2>Registrar restricción</h2><p>{{ u()?.apodo }}</p></div></div>
+    <label class="l" for="desc">Restricción *</label>
+    <input id="desc" class="in" formControlName="descripcion" maxlength="100" list="sug-restr" placeholder="Ej.: Sin lactosa" [class.mal]="mal(restriccionForm.controls.descripcion)" />
+    <datalist id="sug-restr"><option value="Sin lactosa"></option><option value="Vegetariana"></option><option value="Alergia al maní"></option><option value="Celiaquía (sin gluten)"></option></datalist>
+    @if (mal(restriccionForm.controls.descripcion)) { <div class="err"><mat-icon>error</mat-icon>Escribe la restricción (máximo 100 caracteres).</div> }
+    <label class="l mt" for="obs">Observaciones</label>
+    <textarea id="obs" class="in" formControlName="observaciones" rows="3" maxlength="250" placeholder="Ej.: Evitar trazas"></textarea>
+    @if (errorDlg()) { <div class="nota mal" role="alert"><mat-icon>error</mat-icon>{{ errorDlg() }}</div> }
+    <div class="pie"><button type="button" class="btn sec" (click)="cerrarDlg()">Cancelar</button><button type="button" class="btn" (click)="aceptarDlg()"><mat-icon>check</mat-icon>Registrar</button></div>
+  </div>
+</ng-template>
+
+<!-- Ventana: contraseña temporal (restablecer o activar) -->
+<ng-template #dlgClave let-d>
+  <div class="dlg izq">
+    <div class="d-cab"><span class="ico dur"><mat-icon>lock_reset</mat-icon></span><div><h2>{{ d.activar ? 'Activar cuenta' : 'Restablecer contraseña' }}</h2><p>{{ u()?.apodo }} · {{ u()?.username }}</p></div></div>
+    <label class="l" for="clave">Contraseña temporal</label>
+    <div class="fila"><input id="clave" class="in" [formControl]="claveCtrl" autocomplete="off" /><button type="button" class="ib" (click)="generarClave()" matTooltip="Generar otra" aria-label="Generar otra contraseña"><mat-icon>autorenew</mat-icon></button></div>
+    @if (mal(claveCtrl)) { <div class="err"><mat-icon>error</mat-icon>Debe tener entre 8 y 72 caracteres.</div> }
+    <div class="nota oro mt"><mat-icon>info</mat-icon>Entrégasela en persona. Al ingresar, tendrá que cambiarla por una propia.</div>
+    @if (errorDlg()) { <div class="nota mal" role="alert"><mat-icon>error</mat-icon>{{ errorDlg() }}</div> }
+    <div class="pie"><button type="button" class="btn sec" (click)="cerrarDlg()">Cancelar</button><button type="button" class="btn" [disabled]="claveCtrl.invalid" (click)="aceptarDlg()"><mat-icon>check</mat-icon>{{ d.activar ? 'Activar' : 'Restablecer' }}</button></div>
+  </div>
+</ng-template>
+
+<!-- Ventana: confirmar -->
+<ng-template #dlgConfirmar>
+  <div class="dlg">
+    <span class="grande"><mat-icon>help</mat-icon></span>
+    <h2>{{ confirmacion.titulo }}</h2>
+    <p>{{ confirmacion.detalle }}</p>
+    <div class="pie"><button type="button" class="btn sec" [mat-dialog-close]="false">Cancelar</button><button type="button" class="btn mal" [mat-dialog-close]="true">{{ confirmacion.boton }}</button></div>
+  </div>
+</ng-template>

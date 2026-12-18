@@ -65,13 +65,33 @@ export class Usersservice {
     return this.list().pipe(map((lista) => lista.filter((u) => u.apodo?.toLowerCase().includes(texto))));
   }
 
-  // Activar o desactivar una cuenta. El PUT del backend pide contraseña:
-  // al activar, la asistenta pone una temporal (la chica la cambia al entrar);
-  // al desactivar se pone una al azar, así nadie puede entrar con la anterior.
+  // Activar una cuenta. El PUT del backend pide contraseña: la asistenta pone una temporal
+  // (la chica la cambia al entrar). Para dar de baja se usa darDeBaja().
   cambiarEstado(id: number, enabled: boolean, passwordTemporal: string): Observable<UsersListDTO> {
     return this.listId(id).pipe(
-      switchMap((u) => this.http.put<UsersListDTO>(this.apiURL, { ...u, enabled, password: passwordTemporal }))
+      // al volver a activarla se limpia la fecha de egreso que puso la baja
+      switchMap((u) => this.http.put<UsersListDTO>(this.apiURL, { ...u, enabled, password: passwordTemporal, fechaEgreso: enabled ? null : u.fechaEgreso }))
     );
+  }
+
+  // La asistenta crea una cuenta. El POST es el registro público (nace desactivada y con rol USUARIA
+  // y sus 4 actividades), así que después se activa con un PUT que pone la contraseña temporal:
+  // como es distinta a la del registro, el backend marca que debe cambiarla al entrar.
+  crearPorAdmin(obj: UsersInsertDTO, claveTemporal: string): Observable<UsersListDTO> {
+    const alAzar = 'Reg-' + crypto.randomUUID();
+    return this.insert({ ...obj, id: null, password: alAzar }).pipe(
+      switchMap((creada) => this.update({ ...obj, id: creada.id, password: claveTemporal, enabled: true }))
+    );
+  }
+
+  // Baja de una usuaria: el DELETE del backend no borra, la desactiva y pone su fecha de egreso
+  darDeBaja(id: number): Observable<void> {
+    return this.delete(id);
+  }
+
+  // Sin inducción completa todavía
+  listarInduccionPendiente(): Observable<UsersListDTO[]> {
+    return this.http.get<UsersListDTO[]>(`${this.apiURL}/induccion-pendiente`);
   }
 
   // La asistenta pone una contraseña temporal (si la chica la olvidó)

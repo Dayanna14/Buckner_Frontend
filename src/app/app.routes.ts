@@ -11,10 +11,20 @@ import { authGuard } from './core/guards/auth-guard';
 import { roleGuard } from './core/guards/role-guard';
 import { Usuarioscomponent } from './components/usuarioscomponent/usuarioscomponent';
 import { Usuarioslistcomponent } from './components/usuarioscomponent/usuarioslistcomponent/usuarioslistcomponent';
-import { Usuariosinsertcomponent } from './components/usuarioscomponent/usuariosinsertcomponent/usuariosinsertcomponent';
-import { Usuariosupdatecomponent } from './components/usuarioscomponent/usuariosupdatecomponent/usuariosupdatecomponent';
 import { Usuariosbuscarcomponent } from './components/usuarioscomponent/usuariosbuscarcomponent/usuariosbuscarcomponent';
 import { Usuariospanelcomponent } from './components/usuarioscomponent/usuariospanelcomponent/usuariospanelcomponent';
+import { Usuarioscrudcomponent } from './components/usuarioscomponent/usuarioscrudcomponent/usuarioscrudcomponent';
+import { Rolescomponent } from './components/usuarioscomponent/rolescomponent/rolescomponent';
+import { Cargoscomponent } from './components/usuarioscomponent/cargoscomponent/cargoscomponent';
+import { Restriccionescomponent } from './components/usuarioscomponent/restriccionescomponent/restriccionescomponent';
+import { Fichacomponent } from './components/usuarioscomponent/fichacomponent/fichacomponent';
+import { Delegadascomponent } from './components/delegadascomponent/delegadascomponent';
+import { Periodosresumencomponent } from './components/delegadascomponent/periodosresumencomponent/periodosresumencomponent';
+import { Periodoscrudcomponent } from './components/delegadascomponent/periodoscrudcomponent/periodoscrudcomponent';
+import { Induccioncomponent } from './components/induccioncomponent/induccioncomponent';
+import { Induccionresumencomponent } from './components/induccioncomponent/induccionresumencomponent/induccionresumencomponent';
+import { Seguimientoscrudcomponent } from './components/induccioncomponent/seguimientoscrudcomponent/seguimientoscrudcomponent';
+import { Egresoscrudcomponent } from './components/induccioncomponent/egresoscrudcomponent/egresoscrudcomponent';
 import { Zonacomponent } from './components/zonacomponent/zonacomponent';
 import { Zonalistcomponent } from './components/zonacomponent/zonalistcomponent/zonalistcomponent';
 import { Zonainsertcomponent } from './components/zonacomponent/zonainsertcomponent/zonainsertcomponent';
@@ -97,13 +107,47 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['ADMIN'] },
     children: [
-      { path: '', redirectTo: 'panel', pathMatch: 'full' },
-      { path: 'listar', component: Usuarioslistcomponent },
-      { path: 'insertar', component: Usuariosinsertcomponent },
-      { path: 'editar/:id', component: Usuariosupdatecomponent },
+      { path: '', redirectTo: 'listar', pathMatch: 'full' },
+      // Pestañas (mockups 04_admin_02, 04_admin_08 y 05_modulo_01 a 04)
+      { path: 'listar', component: Usuarioslistcomponent, title: 'RedBeca | Usuarias' },
+      { path: 'usuarias', component: Usuarioscrudcomponent, title: 'RedBeca | Usuarias' },
+      { path: 'roles', component: Rolescomponent, title: 'RedBeca | Roles' },
+      { path: 'cargos', component: Cargoscomponent, title: 'RedBeca | Cargos institucionales' },
+      { path: 'restricciones', component: Restriccionescomponent, title: 'RedBeca | Restricciones alimentarias' },
+      { path: 'ficha/:id', component: Fichacomponent, title: 'RedBeca | Ficha de usuaria' },
+      // Direcciones anteriores: ahora Nueva y Editar se abren en el panel de la pestaña Usuarias
+      { path: 'insertar', redirectTo: '/chicas/usuarias?nuevo=1' },
+      { path: 'editar/:id', redirectTo: ({ params }) => `/chicas/usuarias?editar=${params['id']}` },
       { path: 'buscar', component: Usuariosbuscarcomponent },
       { path: 'panel', component: Usuariospanelcomponent,
         canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
+    ],
+  },
+  // ---------- Periodos de delegada (mockups 04_admin_11 y 05_modulo_08) ----------
+  {
+    path: 'delegadas',
+    title: 'RedBeca | Periodos de delegada',
+    component: Delegadascomponent,
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['ADMIN'] },
+    children: [
+      { path: '', redirectTo: 'resumen', pathMatch: 'full' },
+      { path: 'resumen', component: Periodosresumencomponent },
+      { path: 'periodos', component: Periodoscrudcomponent },
+    ],
+  },
+  // ---------- Inducción y egresos (mockups 04_admin_12, 05_modulo_05 y 06) ----------
+  {
+    path: 'induccion',
+    title: 'RedBeca | Inducción y egresos',
+    component: Induccioncomponent,
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['ADMIN'] },
+    children: [
+      { path: '', redirectTo: 'resumen', pathMatch: 'full' },
+      { path: 'resumen', component: Induccionresumencomponent },
+      { path: 'seguimientos', component: Seguimientoscrudcomponent, title: 'RedBeca | Seguimiento de inducción' },
+      { path: 'egresos', component: Egresoscrudcomponent, title: 'RedBeca | Egresos' },
     ],
   },
   // ---------- Zonas ----------

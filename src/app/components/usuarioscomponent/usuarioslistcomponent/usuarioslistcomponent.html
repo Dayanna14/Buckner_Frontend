@@ -1,4 +1,5 @@
 <main class="pagina" [class.con-barra-abajo]="!esAdmin">
+  <app-pestanas [pestanas]="pestanas"></app-pestanas>
   <div class="top">
     <div>
       <h1>Usuarias</h1>
@@ -19,7 +20,7 @@
           </button>
         }
       </div>
-      <a class="btn" routerLink="/chicas/insertar"><mat-icon>person_add</mat-icon>Nueva usuaria</a>
+      <a class="btn" routerLink="/chicas/usuarias" [queryParams]="{ nuevo: 1 }"><mat-icon>person_add</mat-icon>Nueva usuaria</a>
     </div>
 
     <div class="tabla">
@@ -57,7 +58,8 @@
           <th mat-header-cell *matHeaderCellDef></th>
           <td mat-cell *matCellDef="let u">
             <div class="acc">
-              <a [routerLink]="['/chicas/editar', u.id]" matTooltip="Editar" aria-label="Editar"><mat-icon>edit</mat-icon></a>
+              <a [routerLink]="['/chicas/ficha', u.id]" matTooltip="Ver ficha" aria-label="Ver ficha"><mat-icon>visibility</mat-icon></a>
+              <a routerLink="/chicas/usuarias" [queryParams]="{ editar: u.id }" matTooltip="Editar" aria-label="Editar"><mat-icon>edit</mat-icon></a>
               <button type="button" (click)="restablecer(u)" [disabled]="!u.enabled" matTooltip="Restablecer contraseña" aria-label="Restablecer contraseña"><mat-icon>lock_reset</mat-icon></button>
               <button type="button" [matMenuTriggerFor]="mas" [matMenuTriggerData]="{ u: u }" matTooltip="Más opciones" aria-label="Más opciones" class="tenue"><mat-icon>more_vert</mat-icon></button>
             </div>
@@ -78,7 +80,6 @@
 <mat-menu #mas="matMenu">
   <ng-template matMenuContent let-u="u">
     <button mat-menu-item (click)="cambiarEstado(u)"><mat-icon>{{ u.enabled ? 'person_off' : 'person' }}</mat-icon>{{ u.enabled ? 'Dar de baja' : 'Activar cuenta' }}</button>
-    <button mat-menu-item class="peligro" (click)="eliminar(u)"><mat-icon>delete</mat-icon>Eliminar</button>
   </ng-template>
 </mat-menu>
 
@@ -124,16 +125,3 @@
   </div>
 </ng-template>
 
-<ng-template #dialogEliminar let-obj>
-  <div class="dlg">
-    <div class="dlg-cab">
-      <span class="dlg-ico mal"><mat-icon>delete</mat-icon></span>
-      <div><h2>¿Eliminar a {{ obj.apodo }}?</h2><p>{{ obj.username }}</p></div>
-    </div>
-    <p class="texto">Se borrará de RedBeca. Esta acción no se puede deshacer.</p>
-    <div class="dlg-pie">
-      <button type="button" class="btn sec" [mat-dialog-close]="false">Cancelar</button>
-      <button type="button" class="btn mal" [mat-dialog-close]="true">Eliminar</button>
-    </div>
-  </div>
-</ng-template>

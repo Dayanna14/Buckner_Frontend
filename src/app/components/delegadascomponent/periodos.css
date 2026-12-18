@@ -1,0 +1,7 @@
+/* Periodos de delegada (mockups 04_admin_11 y 05_modulo_08) */
+.graf .c-cab { margin-bottom:6px; }
+.fila-g { display:grid; grid-template-columns:120px 1fr 28px; gap:14px; align-items:center; padding:6px 0; font-weight:800; font-size:14px; }
+.fila-g span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fila-g b { text-align:right; }
+.pista { height:10px; border-radius:10px; background:#f1eafb; overflow:hidden; }
+.pista i { display:block; height:100%; border-radius:10px; background:var(--brillo); }

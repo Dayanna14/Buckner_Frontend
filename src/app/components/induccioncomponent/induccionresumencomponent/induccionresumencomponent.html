@@ -1,0 +1,73 @@
+<main class="pagina">
+  <app-pestanas [pestanas]="pestanas"></app-pestanas>
+  <div class="top">
+    <div>
+      <h1>Inducción y egresos</h1>
+      <p>Acompaña la llegada y la salida de cada usuaria.</p>
+    </div>
+  </div>
+
+  <div class="rej">
+    <section class="c">
+      <div class="c-cab">
+        <span class="ico oro"><mat-icon>school</mat-icon></span>
+        <div><h2>Inducción</h2><p>Usuarias nuevas</p></div>
+        <a class="btn" routerLink="/induccion/seguimientos" [queryParams]="{ nuevo: 1 }"><mat-icon>add</mat-icon>Registrar</a>
+      </div>
+
+      @for (n of nuevas(); track n.u.id) {
+        <a class="nueva" [routerLink]="['/chicas/ficha', n.u.id]">
+          <div class="fila">
+            <span class="av">{{ iniciales(n.u.apodo) }}</span>
+            <div><b>{{ n.u.apodo }}</b><small>Llegó el {{ fechaCorta(n.u.fechaIngreso) }}</small></div>
+            <span class="tag t-pen">{{ n.hechas }} DE {{ pasos }} ACTIVIDADES</span>
+          </div>
+          <div class="barra-av"><span [style.width.%]="n.hechas / pasos * 100"></span></div>
+        </a>
+      } @empty {
+        <p class="vacio">{{ cargando() ? 'Cargando…' : 'Todas las usuarias activas tienen su inducción completa.' }}</p>
+      }
+
+      <h3>Últimas actividades</h3>
+      <ul class="lista">
+        @for (s of ultimas(); track s.idSeguimiento) {
+          <li>
+            <span class="ico oro peq"><mat-icon>event_note</mat-icon></span>
+            <div><b>{{ s.apodoUsuario }} · {{ s.actividad }}</b><small>{{ fechaCorta(s.fecha) }}@if (s.observacion) { · "{{ s.observacion }}" }</small></div>
+          </li>
+        } @empty {
+          <li class="sin">Todavía no hay actividades registradas.</li>
+        }
+      </ul>
+    </section>
+
+    <section class="c">
+      <div class="c-cab">
+        <span class="ico"><mat-icon>flight_takeoff</mat-icon></span>
+        <div><h2>Egresos</h2><p>Salidas de la residencia</p></div>
+        <a class="btn" routerLink="/induccion/egresos" [queryParams]="{ nuevo: 1 }"><mat-icon>add</mat-icon>Programar</a>
+      </div>
+
+      <ol class="pasos" aria-label="Etapas del egreso">
+        <li class="p1"><span><mat-icon>event</mat-icon></span>Programado <small>{{ cuenta().PROGRAMADO }}</small></li>
+        <li class="p2"><span><mat-icon>verified</mat-icon></span>Confirmado <small>{{ cuenta().CONFIRMADO }}</small></li>
+        <li class="p3"><span><mat-icon>logout</mat-icon></span>Ejecutado <small>{{ cuenta().EJECUTADO }}</small></li>
+      </ol>
+
+      <ul class="lista">
+        @for (e of listaEgresos(); track e.idEgreso) {
+          <li>
+            <a class="enl" routerLink="/induccion/egresos" [queryParams]="{ editar: e.idEgreso }">
+              <span class="av">{{ iniciales(e.apodoUsuario) }}</span>
+              <div><b>{{ e.apodoUsuario }}</b><small>{{ textoEgreso(e) }}@if (e.observacion) { · {{ e.observacion }} }</small></div>
+              <span class="tag" [class]="'tag ' + chip(e.estado)">{{ e.estado }}</span>
+            </a>
+          </li>
+        } @empty {
+          <li class="sin">{{ cargando() ? 'Cargando…' : 'No hay egresos programados.' }}</li>
+        }
+      </ul>
+      <p class="info"><mat-icon>info</mat-icon>Al ejecutar el egreso, la usuaria deja de recibir turnos.</p>
+    </section>
+  </div>
+</main>
