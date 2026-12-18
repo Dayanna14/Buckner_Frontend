@@ -1,0 +1,102 @@
+<main class="pagina">
+  <div class="top">
+    <div>
+      <h1>Entregar limpieza</h1>
+      <p>@if (turno()) { {{ nombresZonas() }} · {{ textoPeriodo() }} } @else { Tu limpieza del mes }</p>
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <p class="vacio">Cargando…</p>
+  } @else if (!turno()) {
+    <section class="c vacio-c">
+      <mat-icon>event_busy</mat-icon>
+      <h2>No tienes zona de limpieza este mes</h2>
+      <p>Cuando se genere la rotación la verás aquí. Mira tus turnos en <a class="enlace" routerLink="/limpieza/mis-turnos">Mis turnos</a>.</p>
+    </section>
+  } @else {
+    <section class="c pasos" aria-label="Avance de la entrega">
+      @for (p of ['Checklist', 'Evidencias', 'Enviar', 'Revisión (24 h)']; track p; let i = $index) {
+        <div class="paso" [class.hecho]="i < paso()" [class.ahora]="i === paso()">
+          <span class="bola"><mat-icon>{{ i < paso() ? 'check' : ['checklist', 'photo_camera', 'send', 'rate_review'][i] }}</mat-icon></span>
+          <small>{{ p }}</small>
+        </div>
+      }
+    </section>
+
+    @if (modo() === 'espera' || modo() === 'lista') {
+      <section class="c estado">
+        <div class="c-cab">
+          <span class="ico" [class]="modo() === 'lista' ? 'ico ver' : 'ico oro'"><mat-icon>{{ modo() === 'lista' ? 'task_alt' : 'hourglass_top' }}</mat-icon></span>
+          <div class="flex">
+            <h2>{{ modo() === 'lista' ? '¡Entrega aceptada!' : 'Tu entrega está en revisión' }}</h2>
+            <p>Entregaste el {{ fechaHora(actual()!.fechaEntrega) }}@if (nombreRevisora()) { · revisa {{ nombreRevisora() }} }</p>
+          </div>
+          <span class="tag" [class]="'tag ' + chip(estadoVisible())">{{ textoEntrega(estadoVisible()) }}</span>
+        </div>
+        <div class="mini-fotos">@for (f of fotosDe(actual()!.urlEvidencia); track f) { <img [src]="f" alt="Foto de la entrega" /> }</div>
+        @if (actual()!.observacionRevision) { <p class="obs"><b>{{ estadoVisible() === 'CORREGIDA' ? 'Lo que pidió corregir' : 'Comentario de la revisión' }}:</b> "{{ actual()!.observacionRevision }}"</p> }
+        <p class="ayuda-campo">
+          @if (modo() === 'espera') { Si nadie la revisa hasta el {{ fechaHora(actual()!.fechaLimiteRevision) }}, se acepta sola. }
+          @if (fechas().length > 1) { Tu próxima entrega: {{ fechas().find(f => f > periodo()[1]) ?? 'el próximo mes' }}. }
+        </p>
+        <a class="enlace" routerLink="/limpieza/historial">Ver mi historial</a>
+      </section>
+    } @else {
+      @if (modo() === 'correccion') {
+        <div class="nota mal"><mat-icon>report</mat-icon>
+          <span><b>{{ nombreRevisora() ?? 'La revisora' }} pidió una corrección.</b> {{ observados() }}
+            @if (actual()!.fechaLimiteCorreccion) { Tienes hasta el {{ fechaHora(actual()!.fechaLimiteCorreccion) }} }</span>
+        </div>
+      }
+      @if (vencido()) { <div class="nota mal"><mat-icon>event_busy</mat-icon>El plazo de tu turno ya pasó. Pide un cambio de turno a la delegada para poder entregar.</div> }
+
+      <div class="rej">
+        <section class="c">
+          <div class="c-cab">
+            <span class="ico rev"><mat-icon>checklist</mat-icon></span>
+            <div><h2>Checklist de la zona</h2><p>{{ marcados().size }} de {{ items().length }} completados</p></div>
+          </div>
+          <div class="barra"><span [style.width.%]="items().length ? marcados().size / items().length * 100 : 0"></span></div>
+          @for (i of items(); track i.idItem) {
+            <button type="button" class="item" role="checkbox" [attr.aria-checked]="marcados().has(i.idItem!)" [class.on]="marcados().has(i.idItem!)" (click)="marcar(i)">
+              <span class="caja"><mat-icon>check</mat-icon></span>
+              <span class="tx"><b>{{ i.descripcion }}</b>
+                <small>@if (zonas().length > 1) { {{ nombreZona(i.idZona) }} · }{{ i.obligatorio ? 'Obligatorio' : 'Opcional' }}</small></span>
+            </button>
+          } @empty {
+            <p class="vacio">Tu zona todavía no tiene checklist. Avísale a la administrativa.</p>
+          }
+        </section>
+
+        <section class="c">
+          <div class="c-cab">
+            <span class="ico cel"><mat-icon>photo_camera</mat-icon></span>
+            <div><h2>Evidencias</h2><p>Sube fotos de cómo quedó la zona (hasta {{ maxFotos }})</p></div>
+          </div>
+          <div class="fotos">
+            @for (f of fotos(); track f) {
+              <div class="foto"><img [src]="f" alt="Foto subida" />
+                <button type="button" class="quitar" (click)="quitarFoto(f)" aria-label="Quitar foto"><mat-icon>close</mat-icon></button></div>
+            }
+            @for (x of [].constructor(subiendo()); track $index) { <div class="foto cargando"><mat-icon>cloud_upload</mat-icon><small>Subiendo…</small></div> }
+            @if (fotos().length + subiendo() < maxFotos) {
+              <label class="foto agregar">
+                <input type="file" accept="image/*" capture="environment" multiple (change)="elegirFotos($event)" />
+                <mat-icon>add_a_photo</mat-icon><small>Agregar foto</small>
+              </label>
+            }
+          </div>
+          <label class="l" for="com">Comentario (opcional)</label>
+          <textarea id="com" class="in" rows="3" maxlength="255" [(ngModel)]="comentario" placeholder="Ej.: Cambié la bolsa del tacho grande, falta comprar bolsas pequeñas."></textarea>
+          @if (error()) { <div class="nota mal" role="alert"><mat-icon>error</mat-icon>{{ error() }}</div> }
+          @if (nombreRevisora() && modo() === 'nueva') { <p class="ayuda-campo">La revisa {{ nombreRevisora() }}, que recibe la zona el próximo mes.</p> }
+          <div class="acciones">
+            <button type="button" class="btn sec" (click)="guardarBorrador()">Guardar borrador</button>
+            <button type="button" class="btn grad" [disabled]="enviando() || vencido()" (click)="enviar()"><mat-icon>send</mat-icon>{{ enviando() ? 'Enviando…' : modo() === 'correccion' ? 'Enviar corrección' : 'Enviar entrega' }}</button>
+          </div>
+        </section>
+      </div>
+    }
+  }
+</main>

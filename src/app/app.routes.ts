@@ -25,21 +25,19 @@ import { Induccioncomponent } from './components/induccioncomponent/induccioncom
 import { Induccionresumencomponent } from './components/induccioncomponent/induccionresumencomponent/induccionresumencomponent';
 import { Seguimientoscrudcomponent } from './components/induccioncomponent/seguimientoscrudcomponent/seguimientoscrudcomponent';
 import { Egresoscrudcomponent } from './components/induccioncomponent/egresoscrudcomponent/egresoscrudcomponent';
-import { Zonacomponent } from './components/zonacomponent/zonacomponent';
-import { Zonalistcomponent } from './components/zonacomponent/zonalistcomponent/zonalistcomponent';
-import { Zonainsertcomponent } from './components/zonacomponent/zonainsertcomponent/zonainsertcomponent';
-import { Zonaupdatecomponent } from './components/zonacomponent/zonaupdatecomponent/zonaupdatecomponent';
-import { Zonachecklistcomponent } from './components/zonacomponent/zonachecklistcomponent/zonachecklistcomponent';
-import { Zonapanelcomponent } from './components/zonacomponent/zonapanelcomponent/zonapanelcomponent';
-import { Turnocomponent } from './components/turnocomponent/turnocomponent';
-import { Turnolistcomponent } from './components/turnocomponent/turnolistcomponent/turnolistcomponent';
-import { Turnoinsertcomponent } from './components/turnocomponent/turnoinsertcomponent/turnoinsertcomponent';
-import { Turnoupdatecomponent } from './components/turnocomponent/turnoupdatecomponent/turnoupdatecomponent';
-import { Turnotablerocomponent } from './components/turnocomponent/turnotablerocomponent/turnotablerocomponent';
-import { Turnoentregascomponent } from './components/turnocomponent/turnoentregascomponent/turnoentregascomponent';
-import { Turnomizonacomponent } from './components/turnocomponent/turnomizonacomponent/turnomizonacomponent';
-import { Turnoporrecibircomponent } from './components/turnocomponent/turnoporrecibircomponent/turnoporrecibircomponent';
-import { Turnorolescomponent } from './components/turnocomponent/turnorolescomponent/turnorolescomponent';
+import { Crudpaginacomponent } from './shared/crud/crudpagina';
+import { PESTANAS_ZONAS, PESTANAS_GRUPOS, PESTANAS_TURNOS } from './shared/pestanas/pestanas';
+import { configZonas, configItems, configCompatibilidad } from './components/limpieza/zonas.config';
+import { configGrupos, configGruposZonas, configParticipacion } from './components/limpieza/grupos.config';
+import { configTurnos, configExcepciones, configEntregas, configRevisiones, configHistorial } from './components/limpieza/turnos.config';
+import { Zonasresumencomponent } from './components/limpieza/zonasresumen/zonasresumen';
+import { Gruposresumencomponent } from './components/limpieza/gruposresumen/gruposresumen';
+import { Turnosresumencomponent } from './components/limpieza/turnosresumen/turnosresumen';
+import { Cambiosturnocomponent } from './components/limpieza/cambiosturno/cambiosturno';
+import { Misturnoscomponent } from './components/limpieza/misturnos/misturnos';
+import { Milimpiezacomponent } from './components/limpieza/milimpieza/milimpieza';
+import { Revisarentregacomponent } from './components/limpieza/revisarentrega/revisarentrega';
+import { Mihistorialcomponent } from './components/limpieza/mihistorial/mihistorial';
 import { Platocomponent } from './components/platocomponent/platocomponent';
 import { Platolistcomponent } from './components/platocomponent/platolistcomponent/platolistcomponent';
 import { Platoinsertcomponent } from './components/platocomponent/platoinsertcomponent/platoinsertcomponent';
@@ -150,45 +148,82 @@ export const routes: Routes = [
       { path: 'egresos', component: Egresoscrudcomponent, title: 'RedBeca | Egresos' },
     ],
   },
-  // ---------- Zonas ----------
+  // ---------- Bloque 3 · Zonas y revisión (mockups 04_admin_09, 05_modulo_09 a 11) ----------
   {
     path: 'zonas',
-    title: 'RedBeca | Zonas',
-    component: Zonacomponent,
+    title: 'RedBeca | Zonas y revisión',
+    component: Delegadascomponent,
     canActivate: [authGuard, roleGuard],
     data: { roles: ['ADMIN'] },
     children: [
-      { path: '', redirectTo: 'panel', pathMatch: 'full' },
-      { path: 'listar', component: Zonalistcomponent },
-      { path: 'insertar', component: Zonainsertcomponent },
-      { path: 'editar/:id', component: Zonaupdatecomponent },
-      { path: 'checklist/:id', component: Zonachecklistcomponent },
-      { path: 'panel', component: Zonapanelcomponent,
-        canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
+      { path: '', redirectTo: 'resumen', pathMatch: 'full' },
+      { path: 'resumen', component: Zonasresumencomponent },
+      { path: 'zonas', component: Crudpaginacomponent, data: { pestanas: PESTANAS_ZONAS, config: configZonas } },
+      { path: 'items', component: Crudpaginacomponent, data: { pestanas: PESTANAS_ZONAS, config: configItems } },
+      { path: 'compatibilidad', component: Crudpaginacomponent, data: { pestanas: PESTANAS_ZONAS, config: configCompatibilidad } },
+      // rutas antiguas
+      { path: 'panel', redirectTo: 'resumen' },
+      { path: 'listar', redirectTo: 'zonas' },
+      { path: 'insertar', redirectTo: () => '/zonas/zonas?nuevo=1' },
+      { path: 'editar/:id', redirectTo: ({ params }) => `/zonas/zonas?editar=${params['id']}` },
+      { path: 'checklist/:id', redirectTo: 'resumen' },
     ],
   },
-  // ---------- Limpieza y turnos ----------
+  // ---------- Bloque 3 · Grupos y actividades (mockups 04_admin_10, 05_modulo_07, 12, 13) ----------
+  {
+    path: 'grupos',
+    title: 'RedBeca | Grupos y actividades',
+    component: Delegadascomponent,
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['ADMIN'] },
+    children: [
+      { path: '', redirectTo: 'resumen', pathMatch: 'full' },
+      { path: 'resumen', component: Gruposresumencomponent },
+      { path: 'grupos', component: Crudpaginacomponent, data: { pestanas: PESTANAS_GRUPOS, config: configGrupos } },
+      { path: 'zonas', component: Crudpaginacomponent, data: { pestanas: PESTANAS_GRUPOS, config: configGruposZonas } },
+      { path: 'participacion', component: Crudpaginacomponent, data: { pestanas: PESTANAS_GRUPOS, config: configParticipacion } },
+    ],
+  },
+  // ---------- Bloque 3 · Turnos (mockups 04_admin_03, 05_modulo_14, 16, 33 a 35) ----------
+  {
+    path: 'turnos',
+    title: 'RedBeca | Turnos y zonas',
+    component: Delegadascomponent,
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['ADMIN'] },
+    children: [
+      { path: '', redirectTo: 'resumen', pathMatch: 'full' },
+      { path: 'resumen', component: Turnosresumencomponent },
+      { path: 'turnos', component: Crudpaginacomponent, data: { pestanas: PESTANAS_TURNOS, config: configTurnos } },
+      { path: 'cambios', component: Crudpaginacomponent, data: { pestanas: PESTANAS_TURNOS, config: configExcepciones } },
+      { path: 'entregas', component: Crudpaginacomponent, data: { pestanas: PESTANAS_TURNOS, config: configEntregas } },
+      { path: 'revisiones', component: Crudpaginacomponent, data: { pestanas: PESTANAS_TURNOS, config: configRevisiones } },
+      { path: 'historial', component: Crudpaginacomponent, data: { pestanas: PESTANAS_TURNOS, config: configHistorial } },
+    ],
+  },
+  // ---------- Bloque 3 · Mi limpieza (mockups 02_usuaria_02, 03, 04, 11 y 03_delegada_09) ----------
   {
     path: 'limpieza',
-    title: 'RedBeca | Limpieza y turnos',
-    component: Turnocomponent,
-    canActivate: [authGuard, roleGuard],
-    data: { roles: ['ADMIN', 'DELEGADA', 'USUARIA'] },
+    title: 'RedBeca | Limpieza',
+    component: Delegadascomponent,
+    canActivate: [authGuard],
     children: [
-      { path: '', redirectTo: () => inject(Loginservice).hasAnyRole(['ADMIN']) ? 'tablero' : 'mi-zona', pathMatch: 'full' },
-      { path: 'mi-zona', component: Turnomizonacomponent },
-      { path: 'por-recibir', component: Turnoporrecibircomponent },
-      { path: 'roles', component: Turnorolescomponent },
-      { path: 'listar', component: Turnolistcomponent,
-        canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
-      { path: 'insertar', component: Turnoinsertcomponent,
-        canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
-      { path: 'editar/:id', component: Turnoupdatecomponent,
-        canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
-      { path: 'tablero', component: Turnotablerocomponent,
-        canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
-      { path: 'entregas', component: Turnoentregascomponent,
-        canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
+      { path: '', redirectTo: 'mis-turnos', pathMatch: 'full' },
+      { path: 'mis-turnos', component: Misturnoscomponent, title: 'RedBeca | Mis turnos' },
+      { path: 'mi-limpieza', component: Milimpiezacomponent, title: 'RedBeca | Entregar limpieza' },
+      { path: 'revisar', component: Revisarentregacomponent, title: 'RedBeca | Revisar entrega' },
+      { path: 'historial', component: Mihistorialcomponent, title: 'RedBeca | Mi historial' },
+      { path: 'cambios', component: Cambiosturnocomponent, title: 'RedBeca | Cambios de turno',
+        canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
+      // rutas antiguas
+      { path: 'mi-zona', redirectTo: 'mi-limpieza' },
+      { path: 'por-recibir', redirectTo: 'revisar' },
+      { path: 'roles', redirectTo: 'mis-turnos' },
+      { path: 'tablero', redirectTo: () => '/turnos/resumen' },
+      { path: 'entregas', redirectTo: () => '/turnos/entregas' },
+      { path: 'listar', redirectTo: () => '/turnos/turnos' },
+      { path: 'insertar', redirectTo: () => '/turnos/turnos?nuevo=1' },
+      { path: 'editar/:id', redirectTo: ({ params }) => `/turnos/turnos?editar=${params['id']}` },
     ],
   },
   // ---------- Platos ----------

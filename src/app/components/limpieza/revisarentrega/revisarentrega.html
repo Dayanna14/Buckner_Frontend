@@ -1,0 +1,100 @@
+<main class="pagina">
+  <div class="top">
+    <div>
+      <h1>Revisar entrega</h1>
+      <p>Te toca revisar la limpieza de una compañera.</p>
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <p class="vacio">Cargando…</p>
+  } @else if (!entrega()) {
+    <section class="c vacio-c">
+      <mat-icon>task_alt</mat-icon>
+      <h2>No tienes entregas por revisar</h2>
+      <p>Cuando una compañera te entregue su zona, aparecerá aquí. Tendrás 24 horas para revisarla.</p>
+      <a class="enlace" routerLink="/limpieza/mi-limpieza">Ir a mi limpieza</a>
+    </section>
+  } @else {
+    @if (porRevisar().length > 1) {
+      <div class="chips" role="tablist" aria-label="Entregas por revisar">
+        @for (e of porRevisar(); track e.idEntrega) {
+          <button type="button" role="tab" [attr.aria-selected]="e.idEntrega === sel()" [class.on]="e.idEntrega === sel()" (click)="elegir(e.idEntrega)">{{ duenaDe(e) }} · {{ fechaHora(e.fechaEntrega) }}</button>
+        }
+      </div>
+    }
+    <div class="rej">
+      <section class="c">
+        <div class="cab">
+          <span class="av">{{ iniciales(duena()?.apodo ?? '?') }}</span>
+          <div class="flex">
+            <h2>{{ duena()?.apodo }} · {{ zonas().map(z => z.nombre).join(' y ') || 'Zona' }}</h2>
+            <p>Entregó el {{ fechaHora(entrega()!.fechaEntrega) }}</p>
+          </div>
+          <span class="tag" [class]="'tag ' + chip(entrega()!.estadoRevision)">{{ entrega()!.estadoRevision === 'OBSERVADA' ? 'CORREGIDA' : textoEntrega(entrega()!.estadoRevision) }}</span>
+        </div>
+        <div class="fotos">
+          @for (f of fotosDe(entrega()!.urlEvidencia); track f) {
+            <button type="button" class="foto" (click)="fotoGrande.set(f)" aria-label="Ver foto en grande"><img [src]="f" alt="Foto de la entrega" /></button>
+          }
+        </div>
+        @if (entrega()!.comentarioUsuaria) { <p class="com"><b>{{ duena()?.apodo }}:</b> "{{ entrega()!.comentarioUsuaria }}"</p> }
+
+        <div class="sub"><h3>Revisa cada punto</h3>@if (faltan()) { <button type="button" class="enlace" (click)="todoCumple()">Todo cumple</button> }</div>
+        @for (i of items(); track i.idItem) {
+          <div class="item" [class.ok]="marca(i).cumplido === true" [class.obs]="marca(i).cumplido === false">
+            <span class="icono"><mat-icon>{{ marca(i).cumplido === false ? 'priority_high' : marca(i).cumplido ? 'check' : 'radio_button_unchecked' }}</mat-icon></span>
+            <div class="tx">
+              <b>{{ i.descripcion }}</b>
+              <small>@if (zonas().length > 1) { {{ nombreZona(i.idZona) }} · }{{ i.obligatorio ? 'Obligatorio' : 'Opcional' }}</small>
+              @if (marca(i).cumplido === false) {
+                <input class="in" maxlength="255" [value]="marca(i).observacion" (input)="escribir(i, $any($event.target).value)" placeholder="¿Qué faltó?" [attr.aria-label]="'Qué faltó en ' + i.descripcion" />
+              }
+            </div>
+            <div class="bts" role="radiogroup" [attr.aria-label]="i.descripcion">
+              <button type="button" role="radio" class="b-ok" [attr.aria-checked]="marca(i).cumplido === true" [class.on]="marca(i).cumplido === true" (click)="poner(i, true)">CUMPLE</button>
+              <button type="button" role="radio" class="b-obs" [attr.aria-checked]="marca(i).cumplido === false" [class.on]="marca(i).cumplido === false" (click)="poner(i, false)">OBSERVACIÓN</button>
+            </div>
+          </div>
+        } @empty {
+          <p class="vacio">Esta zona no tiene checklist.</p>
+        }
+      </section>
+
+      <div class="col">
+        <section class="c tiempo">
+          <h2>Tiempo para revisar</h2>
+          <p>Si no respondes, la entrega se acepta automáticamente.</p>
+          @if (restante(); as r) {
+            @if (r.vencido) { <p class="venc">El plazo ya venció: el sistema la aceptará en su próxima revisión diaria si no hay observaciones.</p> }
+            @else {
+              <div class="reloj"><div><b>{{ dosDigitos(r.horas) }}</b><small>horas</small></div><div><b>{{ dosDigitos(r.min) }}</b><small>min</small></div></div>
+            }
+          }
+        </section>
+
+        <section class="c">
+          <h2>Tu decisión</h2>
+          <label class="l" for="com">Comentario para {{ duena()?.apodo }}</label>
+          <textarea id="com" class="in" rows="3" maxlength="255" [(ngModel)]="comentario" placeholder="Ej.: Todo bien, solo faltó recoger las toallas del tendedero."></textarea>
+          @if (error()) { <div class="nota mal" role="alert"><mat-icon>error</mat-icon>{{ error() }}</div> }
+          <button type="button" class="btn verde ancho" [disabled]="guardando() || !!faltan() || fallaObligatorio() || fallaOpcional()" (click)="decidir('ACEPTADA')"><mat-icon>check_circle</mat-icon>Aceptar entrega</button>
+          @if (fallaObligatorio()) {
+            <button type="button" class="btn mal-borde ancho" [disabled]="guardando()" (click)="decidir('OBSERVADA')"><mat-icon>report</mat-icon>Pedir corrección (24 h)</button>
+            <p class="ayuda-campo">Un punto obligatorio no cumple: {{ duena()?.apodo }} tendrá 24 h para corregir.</p>
+          } @else {
+            <button type="button" class="btn mal-borde ancho" [disabled]="guardando() || !!faltan() || !fallaOpcional()" (click)="decidir('ACEPTADA')"><mat-icon>error</mat-icon>Aceptar con observación</button>
+          }
+          @if (faltan()) { <p class="ayuda-campo">Falta revisar {{ faltan() }} punto(s).</p> }
+        </section>
+      </div>
+    </div>
+  }
+
+  @if (fotoGrande()) {
+    <div class="visor" role="dialog" aria-label="Foto en grande" (click)="fotoGrande.set(null)">
+      <img [src]="fotoGrande()" alt="Foto de la entrega en grande" />
+      <button type="button" class="cerrar" aria-label="Cerrar"><mat-icon>close</mat-icon></button>
+    </div>
+  }
+</main>

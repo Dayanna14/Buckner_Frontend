@@ -1,0 +1,49 @@
+<main class="pagina">
+  <div class="top">
+    <div>
+      <h1>Mis turnos</h1>
+      <p>{{ nombreMes(mes()) }} · se generan solos cada mes y cada semana.</p>
+    </div>
+  </div>
+
+  <section class="c cal">
+    <div class="cal-cab">
+      <button type="button" class="ib" (click)="mover(-1)" aria-label="Mes anterior"><mat-icon>chevron_left</mat-icon></button>
+      <h2>{{ nombreMes(mes()) }}</h2>
+      <button type="button" class="ib" (click)="mover(1)" aria-label="Mes siguiente"><mat-icon>chevron_right</mat-icon></button>
+      <div class="ley">
+        <span><i class="LIMPIEZA"></i>Limpieza</span><span><i class="BASURA"></i>Basura</span><span><i class="COMPRAS"></i>Compras</span><span><i class="COCINA"></i>Cocina</span>
+      </div>
+    </div>
+    <div class="grid" role="grid" [attr.aria-label]="'Turnos de ' + nombreMes(mes())">
+      @for (s of semana; track s) { <div class="dsem" role="columnheader">{{ s }}</div> }
+      @for (d of dias(); track d.fecha) {
+        <div class="dia" role="gridcell" [class.otro]="d.otroMes" [class.hoy]="d.hoy">
+          <span class="num">{{ d.num }}</span>
+          @for (e of d.eventos; track $index) {
+            <span class="ev" [class]="'ev ' + e.tipo" [title]="e.reemplazo ? 'Reemplazo' : ''">{{ e.texto }}@if (e.reemplazo) { · reemplazo }</span>
+          }
+        </div>
+      }
+    </div>
+    @if (!cargando() && !mios().length) { <p class="vacio">Todavía no tienes turnos asignados.</p> }
+  </section>
+
+  <div class="tres">
+    <a class="c mini" routerLink="/limpieza/mi-limpieza">
+      <div class="c-cab"><span class="ico rev"><mat-icon>cleaning_services</mat-icon></span><div><h2>Zona del mes</h2><p>{{ zonaMes()?.nombre ?? 'Sin zona este mes' }}</p></div></div>
+      @if (zonaMes(); as z) {
+        <div class="barra"><span [style.width.%]="z.hechas / z.esperadas * 100"></span></div>
+        <small>{{ z.hechas }} de {{ z.esperadas }} {{ z.esperadas === 1 ? 'entrega aceptada' : 'entregas aceptadas' }} del mes</small>
+      }
+    </a>
+    <div class="c mini">
+      <div class="c-cab"><span class="ico rev"><mat-icon>delete</mat-icon></span><div><h2>Próxima basura</h2><p>{{ proximaBasura() ? fechaLarga(proximaBasura()!.fechaProgramada) : 'Sin turno programado' }}</p></div></div>
+      @if (proximaBasura()) { <span class="tag t-pro">PRÓXIMA</span> }
+    </div>
+    <div class="c mini">
+      <div class="c-cab"><span class="ico cel"><mat-icon>shopping_cart</mat-icon></span><div><h2>Próximas compras</h2><p>{{ proximaCompra() ? semanaDe(proximaCompra()!) : 'Sin turno programado' }}</p></div></div>
+      @if (proximaCompra()) { <span class="tag t-pro">PRÓXIMA</span> }
+    </div>
+  </div>
+</main>

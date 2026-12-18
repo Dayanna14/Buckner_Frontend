@@ -1,0 +1,27 @@
+/* Mockup 02_usuaria_11 */
+.rej { display:grid; grid-template-columns:1fr 1.3fr; gap:20px; align-items:start; }
+.cab { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px; }
+.cab h2 { margin:0; }
+.pills { display:flex; gap:4px; }
+.pills button { border:0; background:none; padding:7px 12px; border-radius:20px; font:700 13px Nunito,sans-serif; color:var(--tx2); cursor:pointer; }
+.pills button.on { background:#3f3381; color:#fff; }
+.ico.rev { background:#f1e6fb; color:#7b4bb0; }
+.fila { width:100%; display:flex; align-items:center; gap:12px; padding:12px; border:0; border-bottom:1px solid #f0ebf7; background:none; text-align:left; cursor:pointer; font:inherit; color:inherit; border-radius:14px; }
+.fila.on { background:#f4eefc; }
+.fila .tx { flex:1; }
+.fila b { display:block; font-size:16px; color:var(--ind); }
+.fila small { color:var(--tx2); font-size:12.5px; }
+h2 { margin:0; }
+.sub { margin:4px 0 16px; color:var(--tx2); }
+.tiempo { list-style:none; padding:0; margin:0; }
+.tiempo li { display:flex; gap:14px; position:relative; padding-bottom:22px; }
+.tiempo li:not(:last-child)::before { content:''; position:absolute; left:19px; top:42px; bottom:4px; width:2px; background:#e6dff3; }
+.punto { width:40px; height:40px; border-radius:12px; display:grid; place-items:center; flex:none; padding:0; }
+.tiempo b { display:block; font-size:16px; color:var(--ind); }
+.cambio { display:block; color:var(--tx2); font-size:14px; }
+.tiempo small { display:block; font-weight:700; color:#8f84b0; font-size:13px; margin-top:2px; }
+.fotos { display:flex; gap:10px; margin:6px 0 14px; }
+.fotos img { width:110px; height:82px; object-fit:cover; border-radius:12px; }
+.obs { background:#f1fbf6; border-radius:14px; padding:12px 14px; color:#13795b; margin:10px 0 0; }
+.nota { margin-top:10px; }
+@media (max-width:1000px) { .rej { grid-template-columns:1fr; } }

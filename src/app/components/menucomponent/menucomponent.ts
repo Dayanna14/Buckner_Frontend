@@ -1,5 +1,7 @@
-import { ChangeDetectorRef, Component, HostListener, OnInit, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { ChangeDetectorRef, Component, DestroyRef, HostListener, OnInit, inject } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -7,9 +9,9 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Loginservice } from '../../services/loginservice';
-import { Reporteservice } from '../../services/reporteservice';
 import { Productoservice } from '../../services/productoservice';
 import { Usersservice } from '../../services/usersservice';
+import { Entregasservice } from '../../services/entregasservice';
 
 interface Opcion {
   texto: string;
@@ -37,9 +39,10 @@ export class Menucomponent implements OnInit {
   private readonly auth = inject(Loginservice);
   private readonly uS = inject(Usersservice);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly cdr = inject(ChangeDetectorRef);
-  private readonly rS = inject(Reporteservice);
   private readonly pS = inject(Productoservice);
+  private readonly eS = inject(Entregasservice);
   private readonly snack = inject(MatSnackBar);
 
   readonly hoy = new Date();
@@ -58,8 +61,9 @@ export class Menucomponent implements OnInit {
   readonly gruposAdmin: Grupo[] = [
     { titulo: 'Casa', opciones: [
       { texto: 'Resumen', icono: 'space_dashboard', ruta: '/inicio', emoji: '📊' },
-      { texto: 'Limpieza', icono: 'cleaning_services', ruta: '/limpieza', emoji: '🧽' },
-      { texto: 'Zonas', icono: 'place', ruta: '/zonas', emoji: '📍' },
+      { texto: 'Turnos y zonas', icono: 'event_repeat', ruta: '/turnos', emoji: '🧽' },
+      { texto: 'Zonas y revisión', icono: 'map', ruta: '/zonas', emoji: '📍' },
+      { texto: 'Grupos y actividades', icono: 'groups', ruta: '/grupos', emoji: '👥' },
     ] },
     { titulo: 'Cocina', opciones: [
       { texto: 'Menús', icono: 'restaurant_menu', ruta: '/menus', emoji: '🍲' },
@@ -86,9 +90,10 @@ export class Menucomponent implements OnInit {
       { texto: 'Mi perfil', icono: 'person', ruta: '/mi-perfil', emoji: '👤' },
     ] },
     { titulo: 'Limpieza', opciones: [
-      { texto: 'Mi zona', icono: 'cleaning_services', ruta: '/limpieza/mi-zona', emoji: '🧽' },
-      { texto: 'Revisar', icono: 'fact_check', ruta: '/limpieza/por-recibir', emoji: '✅' },
-      { texto: 'Roles del mes', icono: 'event', ruta: '/limpieza/roles', emoji: '📅' },
+      { texto: 'Mis turnos', icono: 'calendar_month', ruta: '/limpieza/mis-turnos', emoji: '📅' },
+      { texto: 'Mi limpieza', icono: 'cleaning_services', ruta: '/limpieza/mi-limpieza', emoji: '🧽' },
+      { texto: 'Revisar entrega', icono: 'rate_review', ruta: '/limpieza/revisar', emoji: '✅' },
+      { texto: 'Mi historial', icono: 'history', ruta: '/limpieza/historial', emoji: '🕘' },
     ] },
     { titulo: 'Cocina', opciones: [
       { texto: 'Menú del mes', icono: 'restaurant', ruta: '/menus/mes', emoji: '🍲' },
@@ -101,6 +106,7 @@ export class Menucomponent implements OnInit {
   ];
   // Solo la delegada: lo que ella organiza
   readonly grupoDelegada: Grupo = { titulo: 'Delegada', opciones: [
+    { texto: 'Cambios de turno', icono: 'swap_horiz', ruta: '/limpieza/cambios', emoji: '🔁' },
     { texto: 'Armar menú', icono: 'edit_calendar', ruta: '/menus/listar', emoji: '🗓️' },
     { texto: 'Platos', icono: 'restaurant_menu', ruta: '/platos', emoji: '🍳' },
     { texto: 'Listas de compra', icono: 'checklist', ruta: '/compras/listar', emoji: '📝' },
@@ -129,9 +135,14 @@ export class Menucomponent implements OnInit {
   private alias: Record<string, string> = {
     '/inicio': 'inicio hoy casa principal resumen',
     '/avisos/ver': 'avisos noticias mensajes anuncios',
-    '/limpieza/mi-zona': 'mi zona limpiar limpieza checklist entregar foto',
-    '/limpieza/por-recibir': 'revisar recibir aceptar zona compañera',
-    '/limpieza/roles': 'roles turnos calendario mes quien imprimir',
+    '/limpieza/mi-limpieza': 'mi zona limpiar limpieza checklist entregar foto evidencia',
+    '/limpieza/revisar': 'revisar recibir aceptar zona compañera entrega',
+    '/limpieza/mis-turnos': 'roles turnos calendario mes basura compras cocina',
+    '/limpieza/historial': 'historial entregas aceptada observada',
+    '/limpieza/cambios': 'cambio turno reemplazo excepcion permiso viaje salud',
+    '/turnos': 'turnos rotacion limpieza basura compras entregas',
+    '/zonas': 'zonas checklist items revision compatibilidad',
+    '/grupos': 'grupos participacion actividades',
     '/menus/mes': 'menu comida almuerzo receta cocinar plato',
     '/despensa/estado': 'despensa se acabo queda poco productos escanear codigo',
     '/compras/semana': 'compras lista mercado comprar',
@@ -157,7 +168,7 @@ export class Menucomponent implements OnInit {
           { texto: 'Platos', icono: 'restaurant', ruta: '/platos' },
           { texto: 'Buscar producto', icono: 'qr_code_scanner', ruta: '/despensa/buscar' },
           { texto: 'Nuevo aviso', icono: 'campaign', ruta: '/avisos/insertar' },
-          { texto: 'Entregas por resolver', icono: 'gavel', ruta: '/limpieza/entregas' },
+          { texto: 'Entregas por resolver', icono: 'gavel', ruta: '/turnos/entregas' },
         ];
     const vistos = new Set<string>();
     return [...todas, ...extra]
@@ -199,9 +210,11 @@ export class Menucomponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.router.events.pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef)).subscribe(() => this.contarPorRevisar());
     if (this.esAdmin) {
-      this.rS.desacuerdosLimpieza().subscribe({
-        next: (d) => { this.avisos['/limpieza'] = d.length; this.cdr.detectChanges(); },
+      // Entregas de limpieza esperando revisión o corrección
+      this.eS.list().subscribe({
+        next: (l) => { this.avisos['/turnos'] = l.filter((e) => ['PENDIENTE', 'EN_REVISION', 'OBSERVADA'].includes(e.estadoRevision)).length; this.cdr.detectChanges(); },
         error: () => {},
       });
       this.pS.porAcabarse().subscribe({
@@ -213,6 +226,24 @@ export class Menucomponent implements OnInit {
     this.uS.yo().subscribe({
       next: (yo) => {
         this.apodo = yo.apodo || this.apodo;
+        this.cdr.detectChanges();
+        // Entregas que me toca revisar (numerito de "Revisar entrega"); se vuelve a contar al cambiar de pantalla
+        if (!this.esAdmin) {
+          this.yoId = yo.id;
+          this.contarPorRevisar();
+        }
+      },
+      error: () => {},
+    });
+  }
+
+  private yoId: number | null = null;
+  private contarPorRevisar(): void {
+    if (this.yoId == null) return;
+    this.eS.list().subscribe({
+      next: (l) => {
+        this.avisos['/limpieza/revisar'] = l.filter((e) => e.idRevisora === this.yoId && (['PENDIENTE', 'EN_REVISION'].includes(e.estadoRevision)
+          || (e.estadoRevision === 'OBSERVADA' && !!e.fechaRevision && (e.fechaEntrega ?? '') > e.fechaRevision))).length;
         this.cdr.detectChanges();
       },
       error: () => {},

@@ -1,0 +1,78 @@
+<main class="pagina">
+  <div class="top">
+    <div>
+      <h1>Cambios de turno</h1>
+      <p>Registra cuando una usuaria no puede cumplir su turno.</p>
+    </div>
+  </div>
+
+  <div class="rej">
+    <section class="c">
+      <h2>Registrar cambio</h2>
+
+      <label class="l" for="turno">Turno</label>
+      <div class="sel-turno">
+        @if (turnoSel(); as t) {
+          <span class="ico rev"><mat-icon>{{ t.tipoActividad === 'BASURA' ? 'delete' : t.tipoActividad === 'COMPRAS' ? 'shopping_cart' : t.tipoActividad === 'COCINA' ? 'restaurant' : 'cleaning_services' }}</mat-icon></span>
+          <div><b>{{ tipo(t) }} · {{ fechaLarga(t.fechaProgramada) }}</b><small>Asignado a {{ apodo(t.idUsuario) }}</small></div>
+        }
+        <select id="turno" class="in" [class.cubre]="turnoSel()" [value]="idTurno() ?? ''" (change)="elegirTurno($any($event.target).value)">
+          <option value="">Elige un turno…</option>
+          @for (t of proximos(); track t.idTurno) { <option [value]="t.idTurno">{{ tipo(t) }} · {{ fechaCorta(t.fechaProgramada) }} · {{ apodo(t.idUsuario) }}</option> }
+        </select>
+      </div>
+
+      <span class="l">Motivo</span>
+      <div class="pills" role="radiogroup" aria-label="Motivo">
+        @for (m of motivos; track m) {
+          <button type="button" role="radio" [attr.aria-checked]="motivo() === m" [class.on]="motivo() === m" (click)="motivo.set(m)">{{ m }}</button>
+        }
+      </div>
+
+      <label class="l" for="sus">¿Quién la reemplaza?</label>
+      <select id="sus" class="in" [disabled]="!turnoSel()" [value]="idSustituta() ?? ''" (change)="idSustituta.set($any($event.target).value ? +$any($event.target).value : null)">
+        <option value="">{{ turnoSel()?.tipoActividad === 'LIMPIEZA' ? 'Nadie: solo darle más plazo para entregar' : 'Elige…' }}</option>
+        @for (u of candidatas(); track u.id) { <option [value]="u.id">{{ u.apodo }}</option> }
+      </select>
+      @if (idSustituta(); as s) {
+        @for (u of candidatas(); track u.id) { @if (u.id === s) {
+          <div class="quien"><span class="av">{{ iniciales(u.apodo) }}</span><div><b>{{ u.apodo }}</b><small>{{ devolucion(u) }}</small></div></div>
+        } }
+      } @else if (turnoSel() && !candidatas().length) {
+        <p class="ayuda-campo">Nadie más participa en esta actividad ese día. Revisa la participación en Grupos y actividades.</p>
+      }
+
+      <label class="l" for="det">Detalle</label>
+      <textarea id="det" class="in" rows="3" maxlength="290" [(ngModel)]="detalle" placeholder="Ej.: Lucía viaja a ver a su familia por Navidad."></textarea>
+
+      @if (error()) { <div class="nota mal" role="alert"><mat-icon>error</mat-icon>{{ error() }}</div> }
+      <button type="button" class="btn ancho" [disabled]="guardando()" (click)="registrar()"><mat-icon>swap_horiz</mat-icon>{{ guardando() ? 'Guardando…' : 'Registrar cambio' }}</button>
+    </section>
+
+    <section class="c">
+      <h2>Historial</h2>
+      @for (c of historial(); track c.idExcepcion) {
+        <div class="fila">
+          <span class="ico rev"><mat-icon>swap_horiz</mat-icon></span>
+          <div class="tx">
+            <b>{{ titular(c) }}@if (c.apodoSustituta) { → {{ c.apodoSustituta }} }</b>
+            <small>{{ tipo(turnoDe(c)) }} · {{ fechaCorta(turnoDe(c)?.fechaProgramada) }}@if (c.apodoAutorizadoPor) { · decidió {{ c.apodoAutorizadoPor }} }</small>
+            <small class="mot">{{ c.motivo }}</small>
+          </div>
+          <div class="acc">
+            <span class="tag" [class]="'tag ' + chip(c.estado)">{{ c.estado === 'APROBADA' ? 'APROBADO' : c.estado === 'RECHAZADA' ? 'RECHAZADO' : c.estado }}</span>
+            @if (c.estado === 'PENDIENTE') {
+              <div class="bts">
+                <button type="button" class="mini ok" (click)="decidir(c, 'APROBADA')">Aprobar</button>
+                <button type="button" class="mini no" (click)="decidir(c, 'RECHAZADA')">Rechazar</button>
+              </div>
+            }
+            @if (porAplicar(c)) { <button type="button" class="mini ok" (click)="aplicar(c)">Pasar turno</button> }
+          </div>
+        </div>
+      } @empty {
+        <p class="vacio">{{ cargando() ? 'Cargando…' : 'Todavía no hay cambios de turno.' }}</p>
+      }
+    </section>
+  </div>
+</main>

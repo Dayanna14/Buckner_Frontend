@@ -1,0 +1,79 @@
+<main class="pagina">
+  <app-pestanas [pestanas]="pestanas"></app-pestanas>
+  <div class="top">
+    <div>
+      <h1>Turnos y zonas</h1>
+      <p>Las rotaciones se generan solas. Aquí ves cómo quedaron y las ajustas.</p>
+    </div>
+  </div>
+
+  <div class="rej">
+    <section class="c">
+      <div class="c-cab">
+        <span class="ico rev"><mat-icon>cleaning_services</mat-icon></span>
+        <div class="flex">
+          <h2>Rotación de limpieza · {{ nombreMes(mes()) }}</h2>
+          <p>@if (generadaEl()) { Generada el {{ generadaEl() }} · } cada grupo cambia de zona cada mes</p>
+        </div>
+        <button type="button" class="ib" (click)="moverMes(-1)" aria-label="Mes anterior"><mat-icon>chevron_left</mat-icon></button>
+        <button type="button" class="ib" (click)="moverMes(1)" aria-label="Mes siguiente"><mat-icon>chevron_right</mat-icon></button>
+      </div>
+      <div class="tarjetas">
+        @for (t of tarjetas(); track t.titulo) {
+          <div class="tz" [class]="'tz ' + t.color">
+            <mat-icon>{{ icono(t.zonas[0]) }}</mat-icon>
+            <b>{{ t.titulo }}</b>
+            @if (t.grupo) { <small>{{ t.grupo }}</small> }
+            <div class="quien">
+              @for (x of t.turnos; track x.idTurno) {
+                <span class="nombre" [title]="estado(x) ? textoEntrega(estado(x)!) : 'Sin entrega'">
+                  {{ apodo(x.idUsuario) }}
+                  @if (estado(x); as es) { <i class="punto" [class]="'punto ' + chipEntrega(es)"></i> }
+                </span>
+              }
+            </div>
+          </div>
+        } @empty {
+          <p class="vacio">{{ cargando() ? 'Cargando…' : 'No hay turnos de limpieza en ' + nombreMes(mes()) + '.' }}</p>
+        }
+      </div>
+      <a class="enlace" routerLink="/turnos/turnos">Ver todos los turnos</a>
+    </section>
+
+    <div class="col">
+      <section class="c">
+        <div class="c-cab">
+          <span class="ico ver"><mat-icon>smart_toy</mat-icon></span>
+          <div><h2>Rotaciones automáticas</h2><p>Se ejecutan solas; aquí puedes adelantarlas</p></div>
+        </div>
+        <div class="auto"><div><b>Rotación de limpieza</b><small>Día 25 de cada mes, para el mes siguiente</small></div></div>
+        <div class="auto"><div><b>Turnos de basura y compras</b><small>Cada lunes, para esa semana</small></div></div>
+        <div class="auto"><div><b>Aceptar revisiones vencidas</b><small>Todos los días (pasadas 24 h sin respuesta)</small></div></div>
+        <button type="button" class="btn sec ancho" [disabled]="!!ejecutando()" (click)="generarRotacion()"><mat-icon>play_arrow</mat-icon>{{ ejecutando() === 'rotacion' ? 'Generando…' : 'Generar rotación de ' + nombreMes(proximoMes()) }}</button>
+        <div class="dos">
+          <button type="button" class="btn sec" [disabled]="!!ejecutando()" (click)="generarSemana('BASURA')"><mat-icon>delete</mat-icon>Basura de esta semana</button>
+          <button type="button" class="btn sec" [disabled]="!!ejecutando()" (click)="generarSemana('COMPRAS')"><mat-icon>shopping_cart</mat-icon>Compras de esta semana</button>
+        </div>
+        @if (resultado().length) {
+          <ul class="res">@for (r of resultado(); track $index) { <li>{{ r }}</li> }</ul>
+        }
+      </section>
+
+      <section class="c">
+        <div class="c-cab">
+          <span class="ico oro"><mat-icon>fact_check</mat-icon></span>
+          <div class="flex"><h2>Entregas por resolver</h2><p>Esperando revisión o corrección</p></div>
+          @if (cambiosPendientes()) { <a class="tag t-pen" routerLink="/turnos/cambios">{{ cambiosPendientes() }} cambio(s) pendiente(s)</a> }
+        </div>
+        @for (e of porResolver().slice(0, 5); track e.idEntrega) {
+          <a class="ent" routerLink="/turnos/entregas" [queryParams]="{ ver: e.idEntrega }">
+            <div><b>{{ duenaDe(e) }}</b><small>Entregó {{ fechaHora(e.fechaEntrega) }} · revisa {{ apodo(e.idRevisora) }}</small></div>
+            <span class="tag" [class]="'tag ' + chipEntrega(e.estadoRevision)">{{ textoEntrega(e.estadoRevision) }}</span>
+          </a>
+        } @empty {
+          <p class="vacio">No hay entregas pendientes.</p>
+        }
+      </section>
+    </div>
+  </div>
+</main>

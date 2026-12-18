@@ -1,0 +1,89 @@
+<main class="pagina">
+  <app-pestanas [pestanas]="pestanas"></app-pestanas>
+  <div class="top">
+    <div>
+      <h1>Zonas y revisión</h1>
+      <p>Qué se limpia, con qué frecuencia y qué se revisa.</p>
+    </div>
+  </div>
+
+  <div class="rej">
+    <section class="c lista">
+      <div class="c-cab">
+        <h2>Zonas ({{ zonas().length }})</h2>
+        <a class="mas" routerLink="/zonas/zonas" [queryParams]="{ nuevo: 1 }" matTooltip="Nueva zona" aria-label="Nueva zona"><mat-icon>add</mat-icon></a>
+      </div>
+      @for (z of zonas(); track z.idZona) {
+        <button type="button" class="zona" [class.on]="z.idZona === idSel()" [class.apagada]="!z.activa" (click)="elegir(z)">
+          <span class="ico"><mat-icon>{{ icono(z.nombre) }}</mat-icon></span>
+          <span class="tx"><b>{{ z.nombre }}</b><small>{{ z.frecuencia }} · esfuerzo {{ z.esfuerzoEstimado ?? '—' }}@if (!z.activa) { · INACTIVA }</small></span>
+          <mat-icon class="fl">chevron_right</mat-icon>
+        </button>
+      } @empty {
+        <p class="vacio">{{ cargando() ? 'Cargando…' : 'Todavía no hay zonas. Crea la primera con +.' }}</p>
+      }
+    </section>
+
+    <div class="der">
+      @if (sel(); as z) {
+        <section class="c">
+          <div class="cab-z">
+            <span class="ico oro grande-i"><mat-icon>{{ icono(z.nombre) }}</mat-icon></span>
+            <div class="nom">
+              <h2>{{ z.nombre }}</h2>
+              <p>Frecuencia {{ z.frecuencia.toLowerCase() }} · esfuerzo {{ z.esfuerzoEstimado ?? '—' }}</p>
+            </div>
+            <div class="sws">
+              <label class="swl">Agrupable
+                <button type="button" class="sw" role="switch" [attr.aria-checked]="!!z.agrupable" [class.on]="z.agrupable" [disabled]="ocupado()" (click)="cambiarZona('agrupable', !z.agrupable)" aria-label="Agrupable"></button>
+              </label>
+              <label class="swl">Activa
+                <button type="button" class="sw" role="switch" [attr.aria-checked]="z.activa" [class.on]="z.activa" [disabled]="ocupado()" (click)="cambiarZona('activa', !z.activa)" aria-label="Activa"></button>
+              </label>
+              <a class="enlace" routerLink="/zonas/zonas" [queryParams]="{ editar: z.idZona }">Editar</a>
+            </div>
+          </div>
+          @if (z.descripcion) { <p class="desc">{{ z.descripcion }}</p> }
+
+          <h3>Checklist de revisión</h3>
+          @for (i of itemsSel(); track i.idItem) {
+            <div class="item" [class.apagada]="!i.activo">
+              <mat-icon class="asa">drag_indicator</mat-icon>
+              <span class="dsc">{{ i.descripcion }}</span>
+              <button type="button" class="tag" [class.t-dur]="i.obligatorio" [class.t-rev]="!i.obligatorio" (click)="cambiarTipo(i)" matTooltip="Cambiar a {{ i.obligatorio ? 'opcional' : 'obligatorio' }}">{{ i.obligatorio ? 'OBLIGATORIO' : 'OPCIONAL' }}</button>
+              <button type="button" class="ib" (click)="cambiarActivo(i)" [matTooltip]="i.activo ? 'Desactivar' : 'Activar'" [attr.aria-label]="i.activo ? 'Desactivar ítem' : 'Activar ítem'"><mat-icon>{{ i.activo ? 'visibility' : 'visibility_off' }}</mat-icon></button>
+              <button type="button" class="ib mal" (click)="eliminarItem(i)" matTooltip="Eliminar" aria-label="Eliminar ítem"><mat-icon>delete</mat-icon></button>
+            </div>
+          } @empty {
+            <p class="vacio">Esta zona aún no tiene checklist. Sin ítems, la revisora no tiene qué marcar.</p>
+          }
+          @if (agregando()) {
+            <div class="nuevo">
+              <input class="in" [(ngModel)]="nuevoTexto" maxlength="200" placeholder="Ej.: Barrer y trapear el piso" aria-label="Nuevo ítem" (keydown.enter)="agregarItem()" />
+              <label class="chk"><input type="checkbox" [(ngModel)]="nuevoObligatorio" /> Obligatorio</label>
+              <button type="button" class="btn sec" (click)="agregando.set(false)">Cancelar</button>
+              <button type="button" class="btn" (click)="agregarItem()">Agregar</button>
+            </div>
+            @if (errorItem()) { <div class="err"><mat-icon>error</mat-icon>{{ errorItem() }}</div> }
+          } @else {
+            <button type="button" class="btn sec ancho" (click)="abrirAgregar()"><mat-icon>add</mat-icon>Agregar ítem</button>
+          }
+        </section>
+
+        <section class="c">
+          <h3 class="sin-borde">Compatibilidad con otras zonas</h3>
+          <p class="sub">¿Un mismo grupo puede tener {{ z.nombre }} y esta otra zona? Toca para cambiar.</p>
+          <div class="chips">
+            @for (o of otras(); track o.idZona) {
+              <button type="button" class="tag" [class.t-ok]="permitida(o)" [class.t-mal]="!permitida(o)" (click)="alternar(o)">
+                <mat-icon>{{ permitida(o) ? 'check' : 'block' }}</mat-icon>{{ o.nombre }}
+              </button>
+            } @empty { <p class="vacio">No hay otras zonas.</p> }
+          </div>
+        </section>
+      } @else if (!cargando()) {
+        <section class="c"><p class="vacio">Elige una zona para ver su checklist.</p></section>
+      }
+    </div>
+  </div>
+</main>

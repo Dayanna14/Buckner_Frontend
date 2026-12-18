@@ -49,7 +49,9 @@ export class Logincomponent {
     this.despertando = false;
     this.aviso = setTimeout(() => { this.despertando = true; this.cdr.detectChanges(); }, 5000);
 
-    this.auth.login(this.form.getRawValue()).subscribe({
+    // Al copiar y pegar suelen colarse espacios al inicio o al final: el usuario nunca los lleva
+    const datos = this.form.getRawValue();
+    this.auth.login({ ...datos, username: datos.username.trim() }).subscribe({
       next: () => {
         this.terminarEspera();
         if (this.auth.debeCambiarPassword()) {

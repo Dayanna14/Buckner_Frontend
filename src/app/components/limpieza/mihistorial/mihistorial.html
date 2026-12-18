@@ -1,0 +1,65 @@
+<main class="pagina">
+  <div class="top">
+    <div>
+      <h1>Mi historial</h1>
+      <p>Cada cambio de estado de tus entregas de limpieza.</p>
+    </div>
+  </div>
+
+  <div class="rej">
+    <section class="c">
+      <div class="cab">
+        <h2>Entregas</h2>
+        <div class="pills" role="tablist">
+          <button type="button" role="tab" [attr.aria-selected]="vista() === 'mias'" [class.on]="vista() === 'mias'" (click)="cambiarVista('mias')">Mías</button>
+          <button type="button" role="tab" [attr.aria-selected]="vista() === 'revisadas'" [class.on]="vista() === 'revisadas'" (click)="cambiarVista('revisadas')">Que revisé</button>
+        </div>
+      </div>
+      @for (e of entregas(); track e.idEntrega) {
+        <button type="button" class="fila" [class.on]="e.idEntrega === sel()" (click)="elegir(e.idEntrega)">
+          <span class="ico rev"><mat-icon>cleaning_services</mat-icon></span>
+          <span class="tx"><b>{{ zonaDe(e) }}</b><small>@if (vista() === 'revisadas') { {{ duenaDe(e) }} · }{{ dia(e.fechaEntrega) }}</small></span>
+          <span class="tag" [class]="'tag ' + chip(e.estadoRevision)">{{ textoEntrega(e.estadoRevision) }}</span>
+        </button>
+      } @empty {
+        <p class="vacio">{{ cargando() ? 'Cargando…' : vista() === 'mias' ? 'Todavía no tienes entregas.' : 'Todavía no has revisado entregas.' }}</p>
+      }
+    </section>
+
+    <section class="c">
+      @if (entrega(); as e) {
+        <h2>{{ zonaDe(e) }} · {{ dia(e.fechaEntrega) }}</h2>
+        <p class="sub">Línea de tiempo</p>
+        <ol class="tiempo">
+          @for (h of linea(); track h.idHistorial) {
+            <li>
+              <span class="punto" [class]="'punto ' + chip(h.estadoNuevo)"><mat-icon>{{ iconos[h.estadoNuevo] ?? 'history' }}</mat-icon></span>
+              <div>
+                <b>{{ titulos[h.estadoNuevo] ?? h.estadoNuevo }}</b>
+                <span class="cambio">{{ h.estadoAnterior ? textoEntrega(h.estadoAnterior) + ' → ' : '' }}{{ textoEntrega(h.estadoNuevo) }}</span>
+                @if (h.observacion) { <span class="cambio">{{ h.observacion }}</span> }
+                <small>{{ h.apodoUsuario ?? 'Sistema' }} · {{ fechaHora(h.fecha) }}</small>
+              </div>
+            </li>
+          } @empty {
+            <li>
+              <span class="punto t-pro"><mat-icon>send</mat-icon></span>
+              <div><b>Entregada</b><span class="cambio">Revisa {{ revisoraDe(e) }}</span><small>{{ fechaHora(e.fechaEntrega) }}</small></div>
+            </li>
+          }
+        </ol>
+        @if (fotosDe(e.urlEvidencia).length) {
+          <div class="fotos">@for (f of fotosDe(e.urlEvidencia); track f) { <a [href]="f" target="_blank" rel="noopener"><img [src]="f" alt="Foto de la entrega" /></a> }</div>
+        }
+        @if (observados().length) {
+          <div class="nota oro"><mat-icon>report</mat-icon>
+            <span>@for (r of observados(); track r.idRevisionItem) { <b>{{ item(r.idItem) }}:</b> {{ r.observacion }}<br /> }</span>
+          </div>
+        }
+        @if (e.observacionRevision) { <p class="obs"><b>Comentario de {{ revisoraDe(e) }}:</b> "{{ e.observacionRevision }}"</p> }
+      } @else {
+        <p class="vacio">Elige una entrega para ver su línea de tiempo.</p>
+      }
+    </section>
+  </div>
+</main>

@@ -1,0 +1,29 @@
+/* Mockup 04_admin_03 */
+.rej { display:grid; grid-template-columns:1.5fr 1fr; gap:20px; align-items:start; }
+.col { display:flex; flex-direction:column; gap:20px; }
+.flex { flex:1; }
+.ico.rev { background:#efe7fb; color:#5b3f8f; }
+.ib { width:36px; height:36px; border-radius:12px; border:0; background:#f4effb; color:var(--ind); display:grid; place-items:center; cursor:pointer; }
+.tarjetas { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:14px; margin:14px 0; }
+.tz { border-radius:20px; padding:16px; display:flex; flex-direction:column; gap:4px; min-height:118px; }
+.tz mat-icon { color:inherit; }
+.tz b { font-size:17px; color:var(--ind); margin-top:6px; }
+.tz small { font-size:12px; color:var(--tx2); }
+.quien { display:flex; gap:6px; flex-wrap:wrap; margin-top:auto; padding-top:8px; }
+.nombre { background:#fff; border-radius:20px; padding:4px 10px; font-size:12px; font-weight:800; display:inline-flex; align-items:center; gap:5px; }
+.punto { width:8px; height:8px; border-radius:50%; display:inline-block; padding:0; }
+.durazno { background:#fdeee4; color:#c5703b; } .lavanda { background:#f1e6fb; color:#7b4bb0; } .celeste { background:#e6f4fc; color:#1f6f9b; }
+.menta { background:#dff7ec; color:#13795b; } .oro { background:#fff4d6; color:#9a6b00; } .lila { background:#efe7fb; color:#5b3f8f; }
+.auto { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #f0ebf7; }
+.auto b { display:block; font-size:15px; color:var(--ind); }
+.auto small { color:var(--tx2); font-size:12.5px; }
+.btn.ancho { width:100%; justify-content:center; margin-top:14px; }
+.dos { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+.dos .btn { justify-content:center; font-size:13px; }
+.res { margin:12px 0 0; padding:12px 12px 12px 30px; background:#f8f5fc; border-radius:14px; font-size:13px; color:var(--tx2); }
+.ent { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid #f0ebf7; text-decoration:none; color:inherit; }
+.ent b { display:block; color:var(--ind); }
+.ent small { color:var(--tx2); font-size:12.5px; }
+a.tag { text-decoration:none; }
+@media (max-width:1100px) { .rej { grid-template-columns:1fr; } }
+.tarjetas .vacio { grid-column:1 / -1; }

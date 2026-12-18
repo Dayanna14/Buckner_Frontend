@@ -50,3 +50,25 @@ export const PESTANAS_INDUCCION: Pestana[] = [
   { texto: 'Seguimiento de inducción', icono: 'school', ruta: '/induccion/seguimientos' },
   { texto: 'Egresos', icono: 'logout', ruta: '/induccion/egresos' },
 ];
+
+// Bloque 3: limpieza
+export const PESTANAS_ZONAS: Pestana[] = [
+  { texto: 'Resumen', icono: 'space_dashboard', ruta: '/zonas/resumen' },
+  { texto: 'Zonas', icono: 'map', ruta: '/zonas/zonas' },
+  { texto: 'Ítems de revisión', icono: 'checklist', ruta: '/zonas/items' },
+  { texto: 'Compatibilidad', icono: 'join_inner', ruta: '/zonas/compatibilidad' },
+];
+export const PESTANAS_GRUPOS: Pestana[] = [
+  { texto: 'Resumen', icono: 'space_dashboard', ruta: '/grupos/resumen' },
+  { texto: 'Grupos de limpieza', icono: 'groups', ruta: '/grupos/grupos' },
+  { texto: 'Zonas por grupo', icono: 'account_tree', ruta: '/grupos/zonas' },
+  { texto: 'Participación', icono: 'volunteer_activism', ruta: '/grupos/participacion' },
+];
+export const PESTANAS_TURNOS: Pestana[] = [
+  { texto: 'Resumen', icono: 'space_dashboard', ruta: '/turnos/resumen' },
+  { texto: 'Turnos', icono: 'event', ruta: '/turnos/turnos' },
+  { texto: 'Cambios de turno', icono: 'swap_horiz', ruta: '/turnos/cambios' },
+  { texto: 'Entregas', icono: 'inventory', ruta: '/turnos/entregas' },
+  { texto: 'Revisión de ítems', icono: 'fact_check', ruta: '/turnos/revisiones' },
+  { texto: 'Historial', icono: 'history', ruta: '/turnos/historial' },
+];

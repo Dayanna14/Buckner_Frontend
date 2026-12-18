@@ -29,7 +29,7 @@
     <button type="button" class="chip-arriba yady" matTooltip="Yady, tu asistente con IA" (click)="yadyAbierta = !yadyAbierta">
       <span class="yady-avatar">✦</span>Yady
     </button>
-    <a class="chip-arriba campana" routerLink="/limpieza/entregas" matTooltip="Pendientes de la casa" aria-label="Pendientes">
+    <a class="chip-arriba campana" routerLink="/turnos/entregas" matTooltip="Pendientes de la casa" aria-label="Pendientes">
       <span class="emoji">🔔</span>
       @if (totalAvisos) { <span class="punto"></span> }
     </a>
@@ -105,6 +105,7 @@
         <a class="opcion" [routerLink]="op.ruta" routerLinkActive="activa">
           <mat-icon aria-hidden="true">{{ op.icono }}</mat-icon>
           {{ op.texto }}
+          @if (avisos[op.ruta]) { <span class="numerito">{{ avisos[op.ruta] }}</span> }
         </a>
       }
     }
