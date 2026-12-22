@@ -1,4 +1,4 @@
-<section class="yady" [class.panel]="vista === 'panel'" [class.pagina]="vista === 'pagina'" aria-label="Yady, tu asistente con IA">
+<section class="yady" [class.panel]="vista === 'panel'" [class.pagina]="vista === 'pagina'" aria-label="Yady, tu asistente de la casa">
   <header class="cab">
     @if (vista === 'pagina') {
       <a class="volver" routerLink="/inicio" aria-label="Volver"><mat-icon>chevron_left</mat-icon></a>
@@ -6,7 +6,7 @@
     <span class="ava grande">✦</span>
     <div class="nombre">
       <h2>Yady</h2>
-      <p><span class="en-linea"></span>Tu asistente de la casa · IA</p>
+      <p><span class="en-linea"></span>Tu asistente de la casa</p>
     </div>
     @if (vista === 'panel') {
       <button type="button" class="x" (click)="cerrar.emit()" aria-label="Cerrar"><mat-icon>close</mat-icon></button>
@@ -62,5 +62,5 @@
     <input [(ngModel)]="texto" name="texto" maxlength="500" placeholder="Pregúntale a Yady…" autocomplete="off" />
     <button type="submit" class="enviar" [disabled]="escribiendo || !texto.trim()" aria-label="Enviar">➤</button>
   </form>
-  <p class="pie">Yady es una IA y puede equivocarse. Si dudas, pregúntale a la asistenta.</p>
+  <p class="pie">Yady responde con lo que hay en la app. Si dudas, pregúntale a la delegada.</p>
 </section>

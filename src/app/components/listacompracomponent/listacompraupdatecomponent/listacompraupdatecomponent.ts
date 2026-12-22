@@ -49,7 +49,7 @@ export class Listacompraupdatecomponent implements OnInit {
     this.form = this.fb.group({
       tipo: ['MERCADO', [Validators.required]],
       fecha: [this.hoy(), [Validators.required]],
-      usuarioId: ['', [Validators.required]],
+      idUsuario: ['', [Validators.required]],
       cerrada: [false],
     });
     this.id = Number(this.route.snapshot.paramMap.get('id'));
@@ -70,7 +70,7 @@ export class Listacompraupdatecomponent implements OnInit {
         this.form.patchValue({
           tipo: data.tipo,
           fecha: data.fecha,
-          usuarioId: data.usuarioId,
+          idUsuario: data.idUsuario,
           cerrada: data.cerrada,
         });
         this.cdr.detectChanges();
@@ -104,7 +104,7 @@ export class Listacompraupdatecomponent implements OnInit {
       idLista: this.id,
       tipo: v.tipo ?? '',
       fecha: v.fecha ?? '',
-      usuarioId: Number(v.usuarioId),
+      idUsuario: Number(v.idUsuario),
       cerrada: !!v.cerrada,
     };
     this.guardando = true;

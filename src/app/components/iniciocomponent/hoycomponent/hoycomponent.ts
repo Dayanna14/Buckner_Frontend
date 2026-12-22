@@ -1,0 +1,265 @@
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+import { catchError, forkJoin, of, switchMap } from 'rxjs';
+import { Loginservice } from '../../../services/loginservice';
+import { Avisoservice } from '../../../services/avisoservice';
+import { Avisolecturaservice } from '../../../services/avisolecturaservice';
+import { Notificacionesservice } from '../../../services/notificacionesservice';
+import { Roleservice } from '../../../services/roleservice';
+import { Menussemanalesservice } from '../../../services/menussemanalesservice';
+import { Platosdelmenuservice } from '../../../services/platosdelmenuservice';
+import { DatosLimpieza, Milimpiezadatos, misTurnos, zonasDeTurno } from '../../limpieza/mi-limpieza.datos';
+import { AvisoListDTO } from '../../../models/AvisoListDTO';
+import { NotificacionListDTO } from '../../../models/NotificacionListDTO';
+import { EntregaDTO } from '../../../models/EntregaDTO';
+import { TurnoDTO } from '../../../models/TurnoDTO';
+import { aceptada, deISO, fechasDeEntrega, frecuenciaDe, mesISO, nombreMes, periodoDe } from '../../limpieza/limpieza-util';
+import { hoyISO } from '../../usuarioscomponent/usuarias-util';
+import { diasDeSemana, lunesDe } from '../../cocina/cocina-util';
+import { TIPO_PEDIDO, TIPO_RESPUESTA, idsConRol, pedidosVencidos } from '../../ayudacomponent/pedidos-util';
+
+interface Tarea { icono: string; color: string; titulo: string; detalle: string; chip: string; chipColor: string; link: string; }
+interface Dia { fecha: string; corto: string; num: number; esHoy: boolean; etiquetas: { texto: string; color: string }[]; }
+
+const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+const DIAS_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+// Inicio de usuaria y delegada (mockup «Usuaria · Inicio»): tu limpieza, lo que te toca, la comida de hoy, avisos y tu semana
+@Component({
+  selector: 'app-hoycomponent',
+  imports: [RouterLink, MatIconModule],
+  templateUrl: './hoycomponent.html',
+  styleUrl: './hoycomponent.css',
+})
+export class Hoycomponent implements OnInit {
+  esDelegada: boolean = false;
+  hoy: string = hoyISO();
+  fechaTexto: string = '';
+  cargando: boolean = true;
+
+  apodo: string = '';
+  d: DatosLimpieza | null = null;
+  turno: TurnoDTO | null = null;
+  entrega: EntregaDTO | null = null;
+  nombreZona: string = '';
+  revisora: string = 'tu compañera';
+  paso: 'nueva' | 'espera' | 'corregir' | 'lista' = 'nueva';
+  fechaLimite: string = '';
+  faltan = { dias: 0, horas: 0 };
+  textoLimpieza: string = '';
+  mesTexto: string = '';
+
+  porRevisar: EntregaDTO[] = [];
+  tareas: Tarea[] = [];
+  semana: Dia[] = [];
+  rangoSemana: string = '';
+  resumen: string = '';
+
+  avisos: AvisoListDTO[] = [];
+  leidos = new Set<number>();
+  platoHoy: string = '';
+  pedidos: NotificacionListDTO[] = [];
+  respuestas: NotificacionListDTO[] = [];
+
+  constructor(
+    private loginService: Loginservice,
+    private datos: Milimpiezadatos,
+    private aS: Avisoservice,
+    private lS: Avisolecturaservice,
+    private nS: Notificacionesservice,
+    private rS: Roleservice,
+    private mS: Menussemanalesservice,
+    private pmS: Platosdelmenuservice,
+    private cdr: ChangeDetectorRef,
+  ) {}
+
+  ngOnInit(): void {
+    this.esDelegada = this.loginService.hasAnyRole(['DELEGADA']);
+    this.apodo = this.loginService.getUsername();
+    const d = deISO(this.hoy);
+    this.fechaTexto = `${DIAS_LARGOS[d.getDay()][0].toUpperCase()}${DIAS_LARGOS[d.getDay()].slice(1)} ${d.getDate()} de ${MESES[d.getMonth()]}`;
+    this.mesTexto = nombreMes(mesISO()).split(' ')[0].toUpperCase();
+    this.escalarPedidos();
+    this.listar();
+    this.listarMenu();
+  }
+
+  listar(): void {
+    this.datos.cargar().subscribe({
+      next: (d) => {
+        this.d = d;
+        this.apodo = d.yo?.apodo || this.apodo;
+        this.cargando = false;
+        this.armar();
+        const id = d.yo?.id;
+        if (id) this.listarAvisos(id);
+      },
+      error: () => {
+        this.cargando = false;
+        this.armar();
+      },
+    });
+  }
+
+  listarAvisos(id: number): void {
+    forkJoin({
+      avisos: this.aS.listarRecientes().pipe(catchError(() => of([] as AvisoListDTO[]))),
+      lecturas: this.lS.listarPorUsuario(id).pipe(catchError(() => of([]))),
+      noLeidas: this.nS.listarNoLeidas(id).pipe(catchError(() => of([] as NotificacionListDTO[]))),
+    }).subscribe(({ avisos, lecturas, noLeidas }) => {
+      this.avisos = avisos;
+      this.leidos = new Set(lecturas.map((l) => l.idAviso));
+      this.respuestas = noLeidas.filter((n) => n.tipo === TIPO_RESPUESTA);
+      this.pedidos = this.esDelegada ? noLeidas.filter((n) => n.tipo === TIPO_PEDIDO) : [];
+      this.armar();
+    });
+  }
+
+  listarMenu(): void {
+    forkJoin({ menus: this.mS.list(), platos: this.pmS.list() }).pipe(catchError(() => of({ menus: [], platos: [] }))).subscribe(({ menus, platos }) => {
+      const publicados = new Set(menus.filter((m) => m.estado === 'PUBLICADO').map((m) => m.idMenuSemanal));
+      this.platoHoy = platos.find((p) => publicados.has(p.idMenu) && p.fecha === this.hoy)?.nombrePlato ?? '';
+      this.cdr.detectChanges();
+    });
+  }
+
+  // Pedidos de ayuda con 2 días sin respuesta: pasan solos a la administración
+  escalarPedidos(): void {
+    forkJoin({ todas: this.nS.list(), roles: this.rS.list() }).pipe(
+      switchMap(({ todas, roles }) => {
+        const vencidos = pedidosVencidos(todas, roles);
+        const admins = idsConRol(roles, 'ADMIN');
+        if (!vencidos.length || !admins.length) return of(null);
+        return forkJoin(vencidos.map((n) => forkJoin([
+          this.nS.avisarVarias(admins, TIPO_PEDIDO, n.mensaje + ' · (pasó solo: 2 días sin respuesta)', n.idEvento),
+          this.nS.marcarLeida(n.idNotificacion),
+        ])));
+      }),
+      catchError(() => of(null)),
+    ).subscribe();
+  }
+
+  // Calcula todo lo que muestra la pantalla
+  armar(): void {
+    const d = this.d;
+    const miId = d?.yo?.id ?? 0;
+    const mes = mesISO();
+    this.turno = d ? misTurnos(d).filter((t) => t.tipoActividad === 'LIMPIEZA' && t.estado !== 'CANCELADO' && t.fechaProgramada.startsWith(mes))
+      .sort((a, b) => a.fechaProgramada.localeCompare(b.fechaProgramada))[0] ?? null : null;
+    const zonas = d ? zonasDeTurno(this.turno, d) : [];
+    this.nombreZona = zonas.map((z) => z.nombre).join(' y ') || 'Tu zona';
+    const hasta = periodoDe(this.hoy, fechasDeEntrega(mes, frecuenciaDe(zonas)))[1];
+    this.entrega = this.turno ? (d?.entregas ?? []).filter((e) => e.idTurno === this.turno!.idTurno)
+      .sort((a, b) => (b.fechaEntrega ?? '').localeCompare(a.fechaEntrega ?? ''))[0] ?? null : null;
+    this.revisora = d?.usuarias.find((u) => u.id === this.entrega?.idRevisora)?.apodo ?? 'tu compañera';
+    const e = this.entrega;
+    this.paso = !e ? 'nueva' : aceptada(e.estadoRevision) ? 'lista' : (e.estadoRevision === 'OBSERVADA' || e.estadoRevision === 'RECHAZADA') ? 'corregir' : 'espera';
+    this.fechaLimite = this.paso === 'corregir' ? ((e?.fechaLimiteCorreccion ?? '').slice(0, 10) || hasta) : hasta;
+    const ms = deISO(this.fechaLimite).getTime() + 86399000 - Date.now();
+    const h = Math.max(0, Math.floor(ms / 3600000));
+    this.faltan = { dias: Math.floor(h / 24), horas: h % 24 };
+    const lim = this.fechaLarga(this.fechaLimite);
+    this.textoLimpieza = {
+      corregir: `${this.revisora} la revisó y pidió corregir algo. Tienes hasta el ${lim} para corregirla.`,
+      espera: `Ya la entregaste. ${this.revisora} la está revisando.`,
+      lista: '¡Tu limpieza fue aceptada! Gracias por cuidar la casa.',
+      nueva: `Entrégala hasta el ${lim}: marca lo que limpiaste y sube una foto.`,
+    }[this.paso];
+
+    this.porRevisar = (d?.entregas ?? []).filter((x) => x.idRevisora === miId && (x.estadoRevision === 'PENDIENTE' || x.estadoRevision === 'EN_REVISION'));
+    this.tareas = this.armarTareas(d);
+    this.semana = this.armarSemana(d);
+    const s = diasDeSemana(lunesDe());
+    const a = deISO(s[0]); const b = deISO(s[6]);
+    this.rangoSemana = a.getMonth() === b.getMonth() ? `Del ${a.getDate()} al ${b.getDate()} de ${MESES[b.getMonth()]}` : `Del ${a.getDate()} de ${MESES[a.getMonth()]} al ${b.getDate()} de ${MESES[b.getMonth()]}`;
+    const n = this.tareas.length;
+    this.resumen = n === 0 ? 'Hoy no tienes pendientes. ¡Todo al día!' : `Tienes ${n} cosa${n === 1 ? '' : 's'} por hacer. Lo demás está al día.`;
+    this.cdr.detectChanges();
+  }
+
+  armarTareas(d: DatosLimpieza | null): Tarea[] {
+    if (!d) return [];
+    const r: Tarea[] = [];
+    if (this.turno) {
+      const chip = this.faltan.dias > 0 ? `${this.faltan.dias} día${this.faltan.dias === 1 ? '' : 's'}` : 'Hoy';
+      const detalle = `${this.nombreZona} · hasta el ${this.fechaLarga(this.fechaLimite)}`;
+      if (this.paso === 'corregir') r.push({ icono: 'edit', color: 'dur', titulo: 'Corrige tu limpieza', detalle, chip, chipColor: 'c-dur', link: '/limpieza/mi-limpieza' });
+      if (this.paso === 'nueva') r.push({ icono: 'cleaning_services', color: '', titulo: 'Entrega tu limpieza', detalle, chip, chipColor: 'c-mor', link: '/limpieza/mi-limpieza' });
+    }
+    for (const e of this.porRevisar) {
+      const t = d.turnos.find((x) => x.idTurno === e.idTurno);
+      const quien = d.usuarias.find((u) => u.id === t?.idUsuario)?.apodo ?? 'una compañera';
+      r.push({ icono: 'check', color: '', titulo: `Revisa la limpieza de ${quien}`, detalle: e.fechaLimiteRevision ? `Hasta el ${this.fechaLarga(e.fechaLimiteRevision)}` : 'Te toca revisarla', chip: 'Revisar', chipColor: 'c-mor', link: '/limpieza/revisar' });
+    }
+    const fin = diasDeSemana(lunesDe())[6];
+    const info: Record<string, { icono: string; color: string; titulo: string; link: string }> = {
+      COMPRAS: { icono: 'shopping_cart', color: 'ver', titulo: 'Te toca comprar', link: '/compras' },
+      BASURA: { icono: 'delete', color: 'gris', titulo: 'Sacar la basura', link: '/limpieza/mis-turnos' },
+      COCINA: { icono: 'restaurant', color: 'oro', titulo: 'Te toca cocinar', link: '/cocina/menu' },
+    };
+    for (const t of misTurnos(d).filter((x) => x.estado === 'PENDIENTE' && x.fechaProgramada >= this.hoy && x.fechaProgramada <= fin)) {
+      const i = info[t.tipoActividad];
+      if (!i) continue;
+      const esHoy = t.fechaProgramada === this.hoy;
+      r.push({ ...i, detalle: this.fechaLarga(t.fechaProgramada), chip: esHoy ? 'Hoy' : DIAS[deISO(t.fechaProgramada).getDay()], chipColor: esHoy ? 'c-mor' : 'c-gris' });
+    }
+    if (this.esDelegada && this.pedidos.length) {
+      const n = this.pedidos.length;
+      r.unshift({ icono: 'support_agent', color: 'oro', titulo: n === 1 ? 'Una chica te pidió ayuda' : `${n} pedidos de ayuda`, detalle: 'Respóndele o pásalo a la administración', chip: 'Nuevo', chipColor: 'c-oro', link: '/avisos/listar' });
+    }
+    return r;
+  }
+
+  armarSemana(d: DatosLimpieza | null): Dia[] {
+    const mios = d ? misTurnos(d) : [];
+    const etiquetas: Record<string, { texto: string; color: string }> = {
+      COMPRAS: { texto: 'Compras', color: 'c-ver' }, BASURA: { texto: 'Basura', color: 'c-gris' }, COCINA: { texto: 'Cocina', color: 'c-oro' },
+    };
+    return diasDeSemana(lunesDe()).map((f) => {
+      const dia = deISO(f);
+      const et: { texto: string; color: string }[] = [];
+      for (const t of mios) if (t.fechaProgramada === f && etiquetas[t.tipoActividad]) et.push(etiquetas[t.tipoActividad]);
+      if (this.turno && f === this.fechaLimite && this.paso !== 'lista') et.push({ texto: 'Limpieza', color: 'c-dur' });
+      if (this.porRevisar.some((e) => (e.fechaLimiteRevision ?? '').slice(0, 10) === f)) et.push({ texto: 'Revisar', color: 'c-mor' });
+      if (this.avisos.some((a) => a.tipo === 'REUNION' && this.diaReunion(a) === f)) et.push({ texto: 'Reunión', color: 'c-oro' });
+      return { fecha: f, corto: f === this.hoy ? 'Hoy' : DIAS[dia.getDay()], num: dia.getDate(), esHoy: f === this.hoy, etiquetas: et };
+    });
+  }
+
+  // El día de la reunión va en la primera línea del mensaje («Reunión: domingo, 27 de diciembre, 7:00 p. m.»).
+  // Si no está, se usa el día en que se publicó el aviso.
+  diaReunion(a: { mensaje: string; fechaPublicacion: string | null }): string {
+    const pub = (a.fechaPublicacion ?? '').slice(0, 10);
+    const m = /^Reunión: [^,]+, (\d{1,2}) de (\p{L}+)/u.exec(a.mensaje ?? '');
+    const mes = m ? MESES.indexOf(m[2].toLowerCase()) : -1;
+    if (!m || mes < 0 || !pub) return pub;
+    const anio = Number(pub.slice(0, 4));
+    let f = `${anio}-${String(mes + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    if (f < pub) f = `${anio + 1}${f.slice(4)}`;
+    return f;
+  }
+
+  entendido(n: NotificacionListDTO): void {
+    this.respuestas = this.respuestas.filter((x) => x !== n);
+    this.nS.marcarLeida(n.idNotificacion).subscribe({ error: () => {} });
+  }
+
+  pasoActivo(p: string): boolean {
+    const orden = ['nueva', 'espera', 'corregir', 'lista'];
+    return orden.indexOf(this.paso) >= orden.indexOf(p);
+  }
+
+  fechaLarga(iso: string): string {
+    if (!iso) return '';
+    const d = deISO(iso.slice(0, 10));
+    return `${DIAS_LARGOS[d.getDay()]} ${d.getDate()}`;
+  }
+
+  hace(v: string | null): string {
+    if (!v) return '';
+    const dias = Math.floor((deISO(this.hoy).getTime() - deISO(v.slice(0, 10)).getTime()) / 86400000);
+    return dias <= 0 ? 'Hoy' : dias === 1 ? 'Ayer' : `Hace ${dias} días`;
+  }
+}

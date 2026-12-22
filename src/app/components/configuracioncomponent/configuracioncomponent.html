@@ -1,0 +1,28 @@
+<app-menucomponent></app-menucomponent>
+<main class="pagina pagina-clara">
+  <h1 class="titulo-pag">{{ t.titulo }}</h1>
+  <p class="sub-pag">{{ t.sub }}</p>
+  <div class="dos-col">
+    <div class="col">
+      @for (g of t.grupos.slice(0, 2); track g.titulo) {
+        <ng-container *ngTemplateOutlet="grupo; context: { $implicit: g }"></ng-container>
+      }
+    </div>
+    <div class="col">
+      <ng-container *ngTemplateOutlet="grupo; context: { $implicit: t.grupos[2] }"></ng-container>
+      <div class="nota-m gris"><mat-icon>help</mat-icon><span>{{ t.nota }}</span></div>
+    </div>
+  </div>
+</main>
+
+<ng-template #grupo let-g>
+  <section class="tarj">
+    <div class="tarj-t"><span class="ico" [class.verde]="g.color === 'verde'" [class.naranja]="g.color === 'naranja'"><mat-icon>{{ g.icono }}</mat-icon></span><h2>{{ g.titulo }}</h2></div>
+    @for (o of g.opciones; track o.ruta) {
+      <a class="opcion" [routerLink]="o.ruta">
+        <span class="txt"><strong>{{ o.texto }}</strong><small>{{ o.detalle }}</small></span>
+        <mat-icon class="flecha" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    }
+  </section>
+</ng-template>

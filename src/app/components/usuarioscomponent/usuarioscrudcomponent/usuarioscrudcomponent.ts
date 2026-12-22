@@ -1,25 +1,25 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { map } from 'rxjs';
-import { Crudcomponent, ConfigCrud } from '../../../shared/crud/crud';
-import { Pestanascomponent, PESTANAS_USUARIAS } from '../../../shared/pestanas/pestanas';
+import { Crudcomponent, ConfigCrud } from '../../crudcomponent/crudcomponent';
 import { Usersservice } from '../../../services/usersservice';
 import { UsersListDTO } from '../../../models/UsersListDTO';
-import { generarTemporal, hoyISO } from '../../../shared/usuarias-util';
+import { generarTemporal, hoyISO } from '../usuarias-util';
 
 // Mockup 05_modulo_01: Usuarias (CRUD) · /api/users
 @Component({
   selector: 'app-usuarioscrudcomponent',
-  imports: [Crudcomponent, Pestanascomponent],
+  imports: [Crudcomponent],
   templateUrl: './usuarioscrudcomponent.html',
 })
 export class Usuarioscrudcomponent implements OnInit {
   private readonly uS = inject(Usersservice);
-  readonly pestanas = PESTANAS_USUARIAS;
   readonly config = signal<ConfigCrud | null>(null);
 
   ngOnInit(): void {
     this.config.set({
-      titulo: 'Usuarias',
+      icono: 'person',
+      volver: { texto: 'Usuarias', ruta: '/chicas/listar' },
+      titulo: 'Cuentas de las usuarias',
       subtitulo: 'Cuentas, datos de ingreso, egreso e inducción.',
       nuevoTexto: 'Nueva usuaria',
       nombre: 'usuaria',

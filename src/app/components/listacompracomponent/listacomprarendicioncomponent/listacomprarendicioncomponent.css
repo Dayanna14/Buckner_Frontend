@@ -1,0 +1,22 @@
+/* Rendición de la compra: piezas comunes en styles.css */
+.stats-r { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:var(--gap); margin-bottom:var(--gap); }
+.st { background:#fff; border-radius:16px; box-shadow:var(--sombra-tarjeta); padding:14px 18px; }
+.st small { display:block; font:700 12px Nunito,sans-serif; color:var(--c-gris); text-transform:uppercase; letter-spacing:.04em; }
+.st strong { font:700 22px Fraunces,serif; color:var(--c-texto); }
+.st.mal strong { color:#c0392b; }
+.prod { gap:10px; }
+.precio { display:flex; align-items:center; gap:4px; font:700 13px Nunito,sans-serif; color:var(--c-gris); }
+.precio input { width:72px; padding:6px 8px; border:1px solid var(--c-borde); border-radius:8px; font:600 13px Nunito,sans-serif; background:#fff; color:var(--c-texto); }
+.seg { display:flex; gap:4px; flex:none; }
+.seg button { width:32px; height:32px; border-radius:8px; border:1px solid var(--c-borde); background:#fff; color:var(--c-gris); display:grid; place-items:center; cursor:pointer; padding:0; }
+.seg button mat-icon { font-size:18px; width:18px; height:18px; }
+.seg button.on { background:#2e9e6b; border-color:#2e9e6b; color:#fff; }
+.seg button.on-no { background:#c0392b; border-color:#c0392b; color:#fff; }
+.monto { font:800 14px Nunito,sans-serif; color:var(--c-texto); white-space:nowrap; }
+.aviso { margin:0; font:600 12px Nunito,sans-serif; color:var(--c-gris); }
+.tarj > .btn-m { align-self:flex-start; }
+.txt strong { white-space:nowrap; }
+
+/* Anotar el dinero entregado: monto y botón en una fila */
+.entrega { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.entrega .campo-m { flex: 1 1 160px; margin: 0; }

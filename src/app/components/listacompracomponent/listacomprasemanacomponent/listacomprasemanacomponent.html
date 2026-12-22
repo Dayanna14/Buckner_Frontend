@@ -1,52 +1,109 @@
-<main class="pagina-movil compras">
-  <header class="cabecera">
+<main class="pagina pagina-clara">
+  <header class="cab">
     <div>
-      <p class="sobre">{{ lista ? 'Lista del ' + (lista.fecha | date: "d 'de' MMMM") : 'Compras' }}</p>
       <h1>Compras</h1>
+      <p>Tu turno de compras, la lista de la semana y tus boletas.</p>
     </div>
-    @if (esEquipo) {
-      <a class="armar" routerLink="/compras/listar"><mat-icon>edit_note</mat-icon> Armar</a>
-    }
-    @if (lista && (lista.usuarioId === miId || esEquipo)) {
-      <a class="btn-brillo accion-arriba" routerLink="/facturas/subir" [queryParams]="{ lista: lista.idLista }">
-        <mat-icon>photo_camera</mat-icon> Subir la factura
-      </a>
-    }
   </header>
 
   @if (cargando) {
-    <app-cargando [grilla]="true" [cantidad]="6" />
-  } @else if (!lista) {
-    <div class="tarjeta vacio"><mat-icon>shopping_cart</mat-icon><p>Todavía no hay lista de compras.</p></div>
+    <div class="cargando">Cargando…</div>
   } @else {
-    <section class="tarjeta-destacada hero">
-      <p class="sub">ESTA SEMANA · {{ lista.tipo }}</p>
-      <h2>{{ lista.usuarioId === miId ? 'Te toca a ti' : 'Le toca a ' + lista.usuarioApodo }}</h2>
-      <p class="nota">Lista calculada con los ingredientes del menú.</p>
-      <div class="barra"><span [style.width.%]="items.length ? comprados / items.length * 100 : 0"></span></div>
-      <p class="nota derecha">{{ comprados }} de {{ items.length }} comprados</p>
-    </section>
+  <div class="rejilla">
+    <div class="col">
+      <!-- Mi próximo turno -->
+      <section class="card turno">
+        <div class="card-t"><span class="ico ver blanco"><mat-icon>shopping_cart</mat-icon></span><h2>Tu próximo turno de compras</h2></div>
+        @if (proximoTurno; as t) {
+          <h3>{{ t.fechaProgramada <= hoy ? 'Esta semana' : 'El ' + diaLargo(t.fechaProgramada) }}</h3>
+          @if (companera) {
+            <div class="con"><span class="av">{{ iniciales(companera) }}</span><span><b>Compras con {{ companera }}</b>
+              @if (recibido > 0) { <small>Recibieron {{ soles(recibido) }} para la semana</small> }</span></div>
+          }
+          <a class="btn ancho" href="#lista"><mat-icon>shopping_cart</mat-icon>Ver lista de compras</a>
+        } @else {
+          <p class="libre">Por ahora no tienes turno de compras.</p>
+        }
+      </section>
 
-    <div class="seccion"><h2>Lista de compras</h2>@if (esEquipo) { <span>Toca el estado para cambiarlo</span> }</div>
-    <div class="lista">
-      @for (i of items; track i.idItem) {
-        <div class="fila">
-          <span class="item-emoji" aria-hidden="true">{{ emoji(i.productoNombre) }}</span>
-          <div class="texto">
-            <strong>{{ i.productoNombre }}</strong>
-            <small>{{ i.cantidad }} {{ i.productoUnidad }}</small>
+      <!-- Lista de la semana -->
+      <section class="card" id="lista">
+        <div class="card-t"><span class="ico ver"><mat-icon>shopping_cart</mat-icon></span><h2>Lista de esta semana</h2><span class="quien">{{ quienesCompran }}</span></div>
+        @if (lista && puedoMarcar) { <a class="rendir" [routerLink]="['/compras/rendicion', lista.idLista]"><mat-icon>payments</mat-icon>Rendir la compra (precios y vuelto)</a> }
+        @if (!lista) {
+          <div class="vacio"><img src="img/mascota/compras.png" alt="" aria-hidden="true" />Todavía no hay lista de compras.</div>
+        } @else {
+          @if (!puedoMarcar) { <p class="ayuda">Solo las que compran esta semana marcan lo comprado.</p> }
+          @for (i of items; track i.idItem) {
+            <button type="button" class="item" [class.hecho]="i.estado === 'COMPRADO'" [disabled]="!puedoMarcar || guardando === i.idItem" (click)="marcar(i)">
+              <span class="caja">@if (i.estado === 'COMPRADO') {<mat-icon>check</mat-icon>}</span>
+              <span class="txt"><b>{{ i.nombreProducto }}</b><small>{{ cantidad(i) }}</small></span>
+              @if (agotados.has(i.idProducto) && i.estado !== 'COMPRADO') { <span class="chip c-dur">Se acabó</span> }
+            </button>
+          } @empty {
+            <div class="vacio">La lista está vacía.</div>
+          }
+          @if (items.length) { <p class="ayuda">{{ pendientes === 0 ? '¡Ya compraron todo!' : 'Faltan ' + pendientes + ' producto' + (pendientes === 1 ? '' : 's') + '.' }}</p> }
+        }
+      </section>
+    </div>
+
+    <div class="col">
+      @if (esDelegada) {
+        <!-- Delegada: boletas por confirmar -->
+        <section class="card">
+          <div class="card-t"><span class="ico oro"><mat-icon>fact_check</mat-icon></span><h2>Boletas por confirmar</h2></div>
+          @for (b of porConfirmar; track b.idComprobante) {
+            <div class="fila">
+              <span class="ico oro"><mat-icon>receipt_long</mat-icon></span>
+              <span class="txt"><b>{{ soles(b.total) }} · {{ b.apodoUsuario ?? apodo(b.idUsuario) }}</b>
+                <small>{{ fecha(b.fecha) }} · {{ b.serie }}-{{ b.numero }}@if (vuelto(b) > 0) { · vuelto {{ soles(vuelto(b)) }}}</small></span>
+              @if (b.fotoUrl) { <a class="ver-foto" [href]="b.fotoUrl" target="_blank" rel="noopener">Ver foto</a> }
+              <button type="button" class="btn mor chico" (click)="confirmar(b)">Confirmar</button>
+            </div>
+          } @empty {
+            <div class="vacio">No hay boletas por confirmar.</div>
+          }
+        </section>
+      }
+
+      <!-- Mis boletas -->
+      <section class="card">
+        <div class="card-t"><span class="ico"><mat-icon>attach_money</mat-icon></span><h2>Mis boletas</h2></div>
+        @for (b of misBoletas; track b.idComprobante) {
+          <div class="fila">
+            <span class="ico" [class.ver]="b.idConfirmadoPor" [class.oro]="!b.idConfirmadoPor"><mat-icon>attach_money</mat-icon></span>
+            <span class="txt"><b>{{ soles(b.total) }} · {{ b.serie }}-{{ b.numero }}</b>
+              <small>{{ fecha(b.fecha) }} · {{ b.idConfirmadoPor ? 'la confirmó ' + (b.apodoConfirmadoPor ?? 'la delegada') : 'esperando a la delegada' }}</small></span>
+            <span class="chip" [class.c-ver]="b.idConfirmadoPor" [class.c-oro]="!b.idConfirmadoPor">{{ b.idConfirmadoPor ? 'Confirmada' : 'Por confirmar' }}</span>
           </div>
-          <button type="button" [class]="clase(i.estado)" [disabled]="!esEquipo" (click)="cambiar(i)">{{ texto(i.estado) }}</button>
-        </div>
-      } @empty {
-        <p class="nota">La lista está vacía.</p>
+        } @empty {
+          <div class="vacio">Todavía no subiste boletas.</div>
+        }
+        @for (b of vueltoPendiente; track b.idComprobante) {
+          <div class="fila vuelto">
+            <span class="ico dur"><mat-icon>warning</mat-icon></span>
+            <span class="txt"><b>Vuelto por entregar</b><small>{{ soles(vuelto(b)) }} · entrégalo a la delegada</small></span>
+            <b class="monto">{{ soles(vuelto(b)) }}</b>
+          </div>
+        }
+        <a class="btn ancho subir" routerLink="/facturas/subir"><mat-icon>photo_camera</mat-icon>Subir una boleta</a>
+      </section>
+
+      <!-- Lo que va de la semana -->
+      @if (lista) {
+        <section class="card">
+          <div class="card-t"><span class="ico dur"><mat-icon>bar_chart</mat-icon></span><h2>Lo que va de la semana</h2></div>
+          <div class="cifras">
+            <div><b>{{ soles(recibido) }}</b><small>Recibido</small></div>
+            <div><b>{{ soles(gastado) }}</b><small>Gastado</small></div>
+            <div><b>{{ soles(recibido - gastado) }}</b><small>{{ recibido - gastado < 0 ? 'Faltó' : 'Vuelto' }}</small></div>
+          </div>
+        </section>
       }
     </div>
 
-    @if (lista.usuarioId === miId || esEquipo) {
-      <a class="btn-brillo boton-grande subir" routerLink="/facturas/subir" [queryParams]="{ lista: lista.idLista }">
-        <mat-icon>photo_camera</mat-icon> Subir la factura
-      </a>
-    }
+    <div class="nota ancho"><mat-icon>photo_camera</mat-icon>Cuando compres, toma una foto a la boleta y súbela aquí. La delegada la confirma.</div>
+  </div>
   }
 </main>

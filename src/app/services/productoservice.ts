@@ -1,10 +1,12 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of, switchMap, throwError } from 'rxjs';
+import { ProductoDTO } from '../models/ProductoDTO';
 import { environment } from '../../environments/environment';
 import { ProductoInsertDTO } from '../models/ProductoInsertDTO';
 import { ProductoListDTO } from '../models/ProductoListDTO';
 
+import { campo, filtrar, unoDe } from './consultas-front';
 @Injectable({
   providedIn: 'root',
 })
@@ -37,11 +39,24 @@ export class Productoservice {
 
   // Buscar producto al escanear su código
   buscarPorCodigoBarras(codigoBarras: string): Observable<ProductoListDTO> {
-    return this.http.get<ProductoListDTO>(`${this.apiURL}/codigo/${codigoBarras}`);
+    return this.list().pipe(
+      switchMap((l) => {
+        const p = l.find((x) => String(campo(x, 'codigoBarras') ?? '') === codigoBarras.trim());
+        return p ? of(p) : throwError(() => ({ status: 404, error: { message: 'Ese código no está registrado.' } }));
+      }),
+    );
   }
 
   // Productos de la despensa por acabarse
   porAcabarse(): Observable<ProductoListDTO[]> {
-    return this.http.get<ProductoListDTO[]>(`${this.apiURL}/por-acabarse`);
+    return filtrar(this.list(), (p) => campo(p, 'activo') !== false && this.porAgotarse(p as unknown as ProductoDTO));
+  }
+
+  // Por agotarse: llegó al stock mínimo, o le quedan 3 días o menos según su consumo diario
+  private porAgotarse(p: ProductoDTO): boolean {
+    const s = Number(p.stockEstimado ?? 0);
+    if (p.stockMinimo != null) return s <= Number(p.stockMinimo);
+    if (p.consumoDiario) return s / Number(p.consumoDiario) <= 3;
+    return s <= 0;
   }
 }

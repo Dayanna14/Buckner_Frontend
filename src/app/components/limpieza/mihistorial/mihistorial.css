@@ -1,3 +1,70 @@
+/* ===== Estilos base (modulo) ===== */
+/* Estilos comunes de las pantallas de módulo (mockups 05_modulo_* y 04_admin_*).
+   Se usa en la tabla CRUD, las fichas y los resúmenes: así todas se ven igual. */
+:host, .dlg {
+  --ind:#1d1f5a; --ind2:#3f3381; --tx:#1d1f3a; --tx2:#5b5f86; --linea:#ece6f6; --suave:#f6f2fb;
+  --brillo:linear-gradient(90deg,#91d2f4,#cba2ea 50%,#ed9e6f); --bad:#e0584f;
+  font-family:Nunito,sans-serif; color:var(--tx); display:block;
+}
+.top { display:flex; align-items:flex-start; gap:16px; margin:6px 0 24px; }
+.top h1 { font:700 34px Fraunces,serif; color:var(--ind); margin:0; line-height:1.15; }
+.top p { margin:6px 0 0; color:var(--tx2); font-size:16px; }
+.top .der { margin-left:auto; display:flex; gap:12px; align-items:center; }
+.c { background:#fff; border-radius:24px; padding:22px; box-shadow:0 8px 24px rgba(63,51,129,.08); min-width:0; }
+.c h2 { font:700 22px Fraunces,serif; color:var(--ind); margin:0; }
+.c-cab { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+.c-cab p { margin:2px 0 0; color:var(--tx2); font-size:14px; }
+.c-cab .enlace { margin-left:auto; }
+.ico { width:42px; height:42px; border-radius:13px; display:grid; place-items:center; flex:none; background:#f1eafb; color:var(--ind2); }
+.ico mat-icon { font-size:22px; width:22px; height:22px; }
+.ico.dur { background:#fdeee4; color:#c5703b; } .ico.cel { background:#e6f4fc; color:#1f6f9b; }
+.ico.ver { background:#dff7ec; color:#13795b; } .ico.oro { background:#fff4d6; color:#9a6b00; } .ico.mal { background:#fdeeea; color:var(--bad); }
+.enlace { border:0; background:none; font:800 14px Nunito,sans-serif; color:var(--ind); cursor:pointer; text-decoration:none; padding:4px; }
+.enlace:hover { text-decoration:underline; }
+.btn { border:0; border-radius:16px; padding:13px 22px; font:800 15px Nunito,sans-serif; display:inline-flex; gap:8px; align-items:center; justify-content:center; cursor:pointer; background:var(--brillo); color:#1d1f5a; box-shadow:0 10px 24px rgba(203,162,234,.45); text-decoration:none; white-space:nowrap; }
+.btn[disabled] { opacity:.45; box-shadow:none; cursor:not-allowed; }
+.btn.sec { background:#fff; border:1.5px solid #ddd6ee; box-shadow:none; color:var(--ind); }
+.btn.mal { background:var(--bad); color:#fff; box-shadow:none; }
+.btn.mal-borde { background:#fff; border:1.5px solid #f3c9c4; color:var(--bad); box-shadow:none; }
+.btn.verde { background:#2fb37f; color:#fff; box-shadow:none; }
+.btn.ancho { width:100%; }
+.tag { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:800; padding:5px 10px; border-radius:20px; letter-spacing:.3px; white-space:nowrap; }
+.t-ok { background:#dff7ec; color:#13795b; } .t-mal { background:#fdeeea; color:#a3352d; } .t-pen { background:#fff4d6; color:#8a5a00; }
+.t-rev { background:#efe7fb; color:#5b3f8f; } .t-pro { background:#e6f4fc; color:#1f6f9b; } .t-osc { background:#1d1f5a; color:#fff; }
+.t-dur { background:#fdeee4; color:#b0592a; }
+.vacio { padding:24px; text-align:center; color:var(--tx2); }
+.av { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font:700 14px Fraunces,serif; color:#1d1f5a; flex:none; background:linear-gradient(135deg,#91d2f4,#cba2ea 55%,#ed9e6f); }
+/* Interruptor (mismo que Mi perfil) */
+.sw { width:48px; height:28px; border-radius:20px; border:0; background:#e4def0; position:relative; cursor:pointer; flex:none; transition:background .2s; padding:0; }
+.sw::after { content:''; position:absolute; top:4px; left:4px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 2px 4px rgba(0,0,0,.15); transition:left .2s; }
+.sw.on { background:#2fb37f; } .sw.on::after { left:24px; }
+.sw[disabled] { opacity:.5; cursor:not-allowed; }
+/* Campos */
+label.l { display:block; font-weight:800; font-size:14px; color:var(--ind); margin:0 0 6px; }
+.in { width:100%; box-sizing:border-box; border:1.5px solid #e4def0; border-radius:14px; padding:12px 14px; font:15px Nunito,sans-serif; background:#faf8ff; color:var(--tx); outline:none; }
+textarea.in { resize:vertical; min-height:72px; }
+select.in { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235b5f86' stroke-width='2' fill='none'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:36px; }
+.in:focus { border-color:var(--ind2); box-shadow:0 0 0 4px rgba(63,51,129,.12); background-color:#fff; }
+.in.mal { border-color:#e0584f; }
+.in[disabled] { opacity:.6; }
+.err { color:#c2413a; font-size:13px; margin-top:6px; display:flex; gap:4px; align-items:center; }
+.err mat-icon { font-size:16px; width:16px; height:16px; }
+.ayuda-campo { color:var(--tx2); font-size:13px; margin-top:6px; }
+.nota { display:flex; gap:8px; align-items:flex-start; background:#f1eafb; color:#4a3a7a; border-radius:14px; padding:12px 14px; font-size:13px; line-height:1.45; }
+.nota.oro { background:#fff4d6; color:#7a5300; }
+.nota.mal { background:#fdeeea; color:#a3352d; }
+.nota mat-icon { font-size:18px; width:18px; height:18px; flex:none; }
+/* Diálogos */
+.dlg { padding:30px; width:100%; box-sizing:border-box; text-align:center; }
+.dlg .grande { width:64px; height:64px; border-radius:20px; display:grid; place-items:center; margin:0 auto 14px; background:#fdeeea; color:var(--bad); }
+.dlg .grande mat-icon { font-size:30px; width:30px; height:30px; }
+.dlg h2 { font:700 26px Fraunces,serif; color:var(--ind); margin:0 0 8px; }
+.dlg p { color:var(--tx2); line-height:1.5; margin:0; }
+.dlg .pie { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:22px; }
+.dlg.izq { text-align:left; }
+@media (max-width:900px) { .top { flex-wrap:wrap; } .top h1 { font-size:28px; } .top .der { margin-left:0; } }
+
+/* ===== Estilos de esta pantalla ===== */
 /* Mockup 02_usuaria_11 */
 .rej { display:grid; grid-template-columns:1fr 1.3fr; gap:20px; align-items:start; }
 .cab { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px; }

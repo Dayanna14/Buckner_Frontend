@@ -1,59 +1,55 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AvisoListDTO } from '../../../models/AvisoListDTO';
 import { AvisoLecturaInsertDTO } from '../../../models/AvisoLecturaInsertDTO';
+import { NotificacionListDTO } from '../../../models/NotificacionListDTO';
 import { Avisoservice } from '../../../services/avisoservice';
 import { Avisolecturaservice } from '../../../services/avisolecturaservice';
+import { Notificacionesservice } from '../../../services/notificacionesservice';
 import { Usersservice } from '../../../services/usersservice';
-import { Loginservice } from '../../../services/loginservice';
-import { Cargandocomponent } from '../../cargandocomponent/cargandocomponent';
 
-// Avisos: lo que todas deben saber. Al abrirlos quedan como leídos
+// Avisos: lo que publica la casa y lo que le llega a cada chica
 @Component({
   selector: 'app-avisovercomponent',
-  imports: [Cargandocomponent, DatePipe, RouterLink, MatIconModule],
+  imports: [DatePipe, MatIconModule, MatSnackBarModule],
   templateUrl: './avisovercomponent.html',
   styleUrl: './avisovercomponent.css',
 })
 export class Avisovercomponent implements OnInit {
   avisos: AvisoListDTO[] = [];
   nuevos = new Set<number>();
-  lecturas = new Map<number, number>();
-  totalChicas: number = 0;
+  paraTi: NotificacionListDTO[] = [];
+  filtro: string = 'TODOS';
+  miId: number = 0;
   cargando: boolean = true;
 
   constructor(
     private aS: Avisoservice,
     private alS: Avisolecturaservice,
+    private nS: Notificacionesservice,
     private uS: Usersservice,
-    private loginService: Loginservice,
+    private snackBar: MatSnackBar,
     private cdr: ChangeDetectorRef,
   ) {}
 
-  get puedePublicar(): boolean {
-    return this.loginService.hasAnyRole(['ADMIN', 'DELEGADA']);
-  }
-
   ngOnInit(): void {
-    this.uS.listarActivas().subscribe({ next: data => { this.totalChicas = data.length; this.cdr.detectChanges(); } });
     this.uS.yo().subscribe({
-      next: yo => {
-        const miId = yo.id ?? 0;
-        forkJoin({ todos: this.aS.listarRecientes(), noLeidos: this.aS.noLeidos(miId) }).subscribe({
-          next: ({ todos, noLeidos }) => {
+      next: (yo) => {
+        this.miId = yo.id ?? 0;
+        forkJoin({ todos: this.aS.listarRecientes(), noLeidos: this.aS.noLeidos(this.miId), notis: this.nS.list() }).subscribe({
+          next: ({ todos, noLeidos, notis }) => {
             this.avisos = todos;
-            this.nuevos = new Set(noLeidos.map(a => a.idAviso));
+            this.nuevos = new Set(noLeidos.map((a) => a.idAviso));
+            // Para ti: lo que le llegó a ella (los pedidos de ayuda se ven en otra parte)
+            this.paraTi = notis
+              .filter((n) => n.idUsuario === this.miId && n.tipo !== 'PEDIDO')
+              .sort((a, b) => b.fecha.localeCompare(a.fecha))
+              .slice(0, 8);
             this.cargando = false;
             this.cdr.detectChanges();
-            // Marcar como leídos los que eran nuevos
-            noLeidos.forEach(a => {
-              const l: AvisoLecturaInsertDTO = { idLectura: 0, avisoIdAviso: a.idAviso, usuarioId: miId, fecha: this.ahora() };
-              this.alS.insert(l).subscribe({ next: () => this.contar(a.idAviso) });
-            });
-            todos.forEach(a => this.contar(a.idAviso));
           },
           error: () => { this.cargando = false; this.cdr.detectChanges(); },
         });
@@ -61,10 +57,37 @@ export class Avisovercomponent implements OnInit {
     });
   }
 
-  contar(idAviso: number): void {
-    this.alS.contarLecturas(idAviso).subscribe({
-      next: n => { this.lecturas.set(idAviso, n); this.cdr.detectChanges(); },
+  get filtrados(): AvisoListDTO[] {
+    if (this.filtro === 'SIN_LEER') return this.avisos.filter((a) => this.nuevos.has(a.idAviso));
+    if (this.filtro === 'TODOS') return this.avisos;
+    return this.avisos.filter((a) => a.tipo === this.filtro);
+  }
+
+  // «Entendido»: queda como leído
+  entendido(a: AvisoListDTO): void {
+    const l: AvisoLecturaInsertDTO = { idLectura: null, idAviso: a.idAviso, idUsuario: this.miId, fechaLectura: this.ahora() };
+    this.alS.insert(l).subscribe({
+      next: () => { this.nuevos.delete(a.idAviso); this.cdr.detectChanges(); },
+      error: () => this.snackBar.open('No se pudo marcar como leído', 'Cerrar', { duration: 3000, panelClass: ['noti-error'] }),
     });
+  }
+
+  // Al tocar algo de «Para ti» queda leído
+  leer(n: NotificacionListDTO): void {
+    if (n.leida) return;
+    this.nS.marcarLeida(n.idNotificacion).subscribe({ next: () => { n.leida = true; this.cdr.detectChanges(); } });
+  }
+
+  color(tipo: string): string {
+    return { URGENTE: 'naranja', REUNION: 'morado', LIMPIEZA: 'verde' }[tipo] ?? '';
+  }
+
+  nombreTipo(tipo: string): string {
+    return { URGENTE: 'Urgente', REUNION: 'Reunión', LIMPIEZA: 'Limpieza', INFORMATIVO: 'Informativo' }[tipo] ?? tipo;
+  }
+
+  icono(tipo: string): string {
+    return { RESPUESTA: 'chat', LIMPIEZA: 'cleaning_services', COMPRA: 'shopping_cart', BOLETA: 'receipt_long', BASURA: 'delete', TURNO: 'event' }[tipo] ?? 'notifications';
   }
 
   ahora(): string {

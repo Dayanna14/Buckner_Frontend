@@ -1,0 +1,24 @@
+<app-menucomponent></app-menucomponent>
+<main class="pagina pagina-clara">
+  <header class="cab">
+    <h1>{{ t.titulo }}</h1>
+    <p class="sub">{{ t.sub }}</p>
+  </header>
+  <section class="tarjeta-clara lista">
+    @for (o of t.opciones; track o.ruta) {
+      <a class="fila" [routerLink]="o.ruta">
+        <span class="icono"><mat-icon aria-hidden="true">{{ o.icono }}</mat-icon></span>
+        <span class="datos"><span class="titulo">{{ o.texto }}</span><span class="detalle">{{ o.detalle }}</span></span>
+        <mat-icon class="flecha" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    }
+  </section>
+  @if (!esAdmin) {
+    <button type="button" class="ayuda" (click)="abrirAyuda()">
+      <span class="icono"><mat-icon aria-hidden="true">help</mat-icon></span>
+      <span class="datos"><span class="titulo">¿Algo no está bien?</span><span class="detalle">Arréglalo tú o avísale a la delegada.</span></span>
+      <mat-icon class="flecha" aria-hidden="true">chevron_right</mat-icon>
+    </button>
+  }
+  <button type="button" class="salir" (click)="cerrarSesion()"><mat-icon aria-hidden="true">logout</mat-icon>{{ t.salir }}</button>
+</main>

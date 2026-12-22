@@ -1,12 +1,12 @@
-import { CARGOS_SUGERIDOS } from '../../../shared/usuarias-util';
+import { CARGOS_SUGERIDOS } from '../usuarias-util';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { forkJoin, map } from 'rxjs';
-import { Crudcomponent, ConfigCrud } from '../../../shared/crud/crud';
-import { Pestanascomponent, PESTANAS_USUARIAS } from '../../../shared/pestanas/pestanas';
+import { Crudcomponent, ConfigCrud } from '../../crudcomponent/crudcomponent';
+import { Pestanascomponent, PESTANAS_USUARIAS } from '../../pestanascomponent/pestanascomponent';
 import { Cargoservice } from '../../../services/cargoservice';
 import { Usersservice } from '../../../services/usersservice';
 import { UsersListDTO } from '../../../models/UsersListDTO';
-import { hoyISO, opcionesUsuarias } from '../../../shared/usuarias-util';
+import { hoyISO, opcionesUsuarias } from '../usuarias-util';
 
 // Vigente si ya empezó y no terminó
 function vigente(c: any): boolean {
@@ -29,6 +29,8 @@ export class Cargoscomponent implements OnInit {
 
   ngOnInit(): void {
     this.config.set({
+      volver: { texto: 'Configuración', ruta: '/configuracion' },
+      icono: 'badge',
       titulo: 'Cargos institucionales',
       subtitulo: 'Responsabilidades de cada usuaria en la casa y por cuánto tiempo.',
       nuevoTexto: 'Asignar cargo',

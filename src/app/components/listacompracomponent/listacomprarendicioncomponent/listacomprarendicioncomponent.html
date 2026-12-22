@@ -1,0 +1,89 @@
+<main class="pagina pagina-clara">
+  <a class="volver-pag" routerLink="/compras/rendiciones"><mat-icon>arrow_back</mat-icon>Rendiciones</a>
+  <h1 class="titulo-pag">Rendición de la compra</h1>
+  <p class="sub-pag">@if (lista(); as l) { Compra del {{ fechaC(l.fecha) }} · {{ l.apodoUsuario }} } @else { Cargando… }</p>
+
+  <div class="stats-r">
+    <div class="st"><small>Recibió</small><strong>{{ soles(recibido()) }}</strong></div>
+    <div class="st"><small>Gastó (boletas)</small><strong>{{ soles(gastado()) }}</strong></div>
+    <div class="st" [class.mal]="saldo() < 0"><small>{{ saldo() < 0 ? 'Falta' : 'Debe volver' }}</small><strong>{{ soles(saldo() < 0 ? -saldo() : saldo()) }}</strong></div>
+    <div class="st"><small>Estado</small><strong>@if (rendicion(); as r) { {{ textoEstado(r.estado) }} } @else { Sin rendir }</strong></div>
+  </div>
+
+  <div class="dos-col">
+    <section class="tarj">
+      <div class="tarj-t"><span class="ico naranja"><mat-icon>fact_check</mat-icon></span><h2>Lo que se compró</h2>@if (sinRevisar()) { <span class="enl">{{ sinRevisar() }} sin marcar</span> }</div>
+      @for (it of items(); track it.idItem) {
+        <div class="fila-m prod">
+          <span class="txt"><strong>{{ it.nombreProducto }}</strong><small>{{ it.cantidad }} {{ it.unidadProducto }}</small></span>
+          @if (it.estado === 'COMPRADO') {
+            <label class="precio"><span>S/</span><input type="number" min="0" step="0.1" [(ngModel)]="it.precioUnitario" (change)="guardarPrecio(it)" placeholder="c/u" aria-label="Precio por unidad" /></label>
+          }
+          <div class="seg">
+            <button [class.on]="it.estado === 'COMPRADO'" (click)="marcar(it, 'COMPRADO')" title="Se compró"><mat-icon>check</mat-icon></button>
+            <button [class.on-no]="it.estado === 'NO_ENCONTRADO'" (click)="marcar(it, 'NO_ENCONTRADO')" title="No se encontró"><mat-icon>close</mat-icon></button>
+          </div>
+        </div>
+      } @empty { <p class="vacio-m">La lista no tiene productos.</p> }
+      @if (sumaProductos() > 0) {
+        <div class="nota-m" [class.gris]="cuadra()"><mat-icon>calculate</mat-icon><span>Los precios suman {{ soles(sumaProductos()) }} y las boletas {{ soles(gastado()) }}.</span></div>
+      }
+    </section>
+
+    <div class="col">
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico verde"><mat-icon>receipt_long</mat-icon></span><h2>Boletas</h2><a class="enl" routerLink="/facturas/subir">Subir otra</a></div>
+        @for (c of comprobantes(); track c.idComprobante) {
+          <div class="fila-m">
+            <span class="txt"><strong>{{ c.serie }}-{{ c.numero }}</strong><small>{{ fechaC(c.fecha) }} · {{ c.apodoUsuario }}</small></span>
+            <span class="monto">{{ soles(c.total) }}</span>
+            <span class="chip-m" [class.verde]="c.idConfirmadoPor" [class.amarillo]="!c.idConfirmadoPor">{{ c.idConfirmadoPor ? 'Confirmada' : 'Sin confirmar' }}</span>
+          </div>
+        } @empty { <p class="vacio-m">Todavía no hay boletas de esta compra.</p> }
+        @if (sinConfirmar() && esAdmin) { <a class="btn-m sec chico" routerLink="/facturas/panel">Confirmar boletas</a> }
+      </section>
+
+      @if (esAdmin && rendicion()?.estado !== 'APROBADA') {
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico naranja"><mat-icon>savings</mat-icon></span><h2>Dinero entregado</h2></div>
+          @for (e of entregas(); track e.idEntregaDinero) {
+            <div class="fila-m"><span class="txt"><strong>{{ soles(e.monto) }} a {{ e.apodoRecibidoPor }}</strong><small>entregó {{ e.apodoEntregadoPor }}</small></span></div>
+          } @empty { <p class="vacio-m">Todavía no anotaste dinero para esta compra.</p> }
+          <div class="entrega">
+            <label class="campo-m"><span>Le di a {{ lista()?.apodoUsuario ?? 'la encargada' }} (S/)</span><input type="number" min="0" step="0.5" [ngModel]="montoEntrega()" (ngModelChange)="montoEntrega.set($event)" /></label>
+            <button class="btn-m chico" [disabled]="guardando()" (click)="registrarEntrega()"><mat-icon>add</mat-icon>Anotar</button>
+          </div>
+        </section>
+      }
+
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico gris"><mat-icon>payments</mat-icon></span><h2>Rendir</h2></div>
+        @if (rendicion()?.estado === 'APROBADA') {
+          <div class="nota-m verde"><mat-icon>verified</mat-icon><span>Aprobada por {{ rendicion()?.apodoRevisadoPor ?? 'la administración' }}. Devolvió {{ soles(rendicion()?.montoDevuelto ?? 0) }}.</span></div>
+        } @else {
+          @if (rendicion()?.estado === 'OBSERVADA') {
+            <div class="nota-m"><mat-icon>report</mat-icon><span>La administración la observó: revisa precios, boletas o el vuelto.</span></div>
+          }
+          @if (esAdmin) {
+            @if (saldo() > 0) {
+              <label class="campo-m"><span>¿Cuánto devolvió? (debe volver {{ soles(saldo()) }})</span><input type="number" min="0" step="0.1" [ngModel]="devuelto()" (ngModelChange)="devuelto.set($event)" /></label>
+            }
+            <div class="botones-m">
+              <button class="btn-m" [disabled]="guardando()" (click)="guardar('PENDIENTE')"><mat-icon>send</mat-icon>{{ rendicion() ? 'Actualizar rendición' : 'Registrar rendición' }}</button>
+              @if (esAdmin && rendicion()) {
+                <button class="btn-m sec" [disabled]="guardando() || sinConfirmar() > 0" (click)="guardar('APROBADA')"><mat-icon>check_circle</mat-icon>Aprobar</button>
+                <button class="btn-m rojo" [disabled]="guardando()" (click)="guardar('OBSERVADA')"><mat-icon>report</mat-icon>Observar</button>
+              }
+            </div>
+          } @else {
+            <div class="nota-m gris"><mat-icon>info</mat-icon><span>Marca lo que se compró y su precio. La administración revisa la compra y registra la rendición.</span></div>
+            <div class="botones-m">
+              <button class="btn-m" [disabled]="guardando()" (click)="avisarLista()"><mat-icon>notifications_active</mat-icon>Avisar que está lista</button>
+            </div>
+          }
+          @if (esAdmin && sinConfirmar()) { <p class="aviso">Para aprobarla, primero confirma {{ sinConfirmar() === 1 ? 'la boleta' : 'las ' + sinConfirmar() + ' boletas' }}.</p> }
+        }
+      </section>
+    </div>
+  </div>
+</main>

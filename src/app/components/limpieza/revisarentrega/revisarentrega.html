@@ -85,7 +85,7 @@
           } @else {
             <button type="button" class="btn mal-borde ancho" [disabled]="guardando() || !!faltan() || !fallaOpcional()" (click)="decidir('ACEPTADA')"><mat-icon>error</mat-icon>Aceptar con observación</button>
           }
-          @if (faltan()) { <p class="ayuda-campo">Falta revisar {{ faltan() }} punto(s).</p> }
+          @if (faltan()) { <p class="ayuda-campo">{{ faltan() === 1 ? 'Falta revisar 1 punto.' : 'Faltan revisar ' + faltan() + ' puntos.' }}</p> }
         </section>
       </div>
     </div>

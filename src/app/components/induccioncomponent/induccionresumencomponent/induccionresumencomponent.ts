@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { Pestanascomponent, PESTANAS_INDUCCION } from '../../../shared/pestanas/pestanas';
+import { Pestanascomponent, PESTANAS_INDUCCION } from '../../pestanascomponent/pestanascomponent';
 import { Usersservice } from '../../../services/usersservice';
 import { Seguimientoservice } from '../../../services/seguimientoservice';
 import { Egresoservice } from '../../../services/egresoservice';
@@ -11,7 +11,7 @@ import { Roleservice } from '../../../services/roleservice';
 import { UsersListDTO } from '../../../models/UsersListDTO';
 import { SeguimientoInduccionDTO } from '../../../models/SeguimientoInduccionDTO';
 import { EgresoDTO } from '../../../models/EgresoDTO';
-import { PASOS_INDUCCION, fechaCorta, iniciales, textoError } from '../../../shared/usuarias-util';
+import { PASOS_INDUCCION, fechaCorta, iniciales, textoError } from '../../usuarioscomponent/usuarias-util';
 import { chipEgreso } from '../egresos-reglas';
 
 // Mockup 04_admin_12: Inducción y egresos (resumen)
@@ -19,7 +19,7 @@ import { chipEgreso } from '../egresos-reglas';
   selector: 'app-induccionresumencomponent',
   imports: [RouterLink, MatIconModule, MatSnackBarModule, Pestanascomponent],
   templateUrl: './induccionresumencomponent.html',
-  styleUrls: ['../../../shared/modulo.css', './induccionresumencomponent.css'],
+  styleUrl: './induccionresumencomponent.css',
 })
 export class Induccionresumencomponent implements OnInit {
   private readonly uS = inject(Usersservice);

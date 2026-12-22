@@ -1,0 +1,48 @@
+<main class="pagina">
+  <div class="top">
+    <div>
+      <h1>Reportar despensa</h1>
+      <p>¿Algo se acabó o está por acabarse? Avísale a la delegada.</p>
+    </div>
+  </div>
+
+  <div class="rej mitad">
+    <section class="c">
+      <h2 class="tit">Nuevo reporte</h2>
+      <label class="l">¿Qué pasa?</label>
+      <div class="tipos cuatro" role="radiogroup" aria-label="Tipo de reporte">
+        @for (t of tipos; track t.valor) {
+          <button type="button" [class]="'tipo ' + t.clase" [class.on]="tipo() === t.valor" role="radio" [attr.aria-checked]="tipo() === t.valor" (click)="tipo.set(t.valor)">
+            <mat-icon>{{ t.icono }}</mat-icon>{{ t.texto }}
+          </button>
+        }
+      </div>
+      <div class="campo">
+        <label class="l" for="rp-prod">Producto</label>
+        <input id="rp-prod" class="in" [(ngModel)]="texto" list="rp-lista" placeholder="Escribe o elige…" autocomplete="off" [class.mal]="error()" (keydown.enter)="enviar()" />
+        <datalist id="rp-lista">@for (p of activos(); track p.idProducto) { <option [value]="p.nombre"></option> }</datalist>
+        @if (error()) { <div class="err"><mat-icon>error</mat-icon>{{ error() }}</div> }
+        @else if (sugerencias().length) {
+          <div class="ayuda-campo sug">Sugerencias:
+            @for (p of sugerencias(); track p.idProducto; let ult = $last) { <button type="button" class="enlace" (click)="elegir(p)">{{ p.nombre }}</button>@if (!ult) { · } }
+          </div>
+        }
+      </div>
+      <button type="button" class="btn ancho" (click)="enviar()" [disabled]="enviando() || cargando()"><mat-icon>send</mat-icon>{{ enviando() ? 'Enviando…' : 'Enviar reporte' }}</button>
+    </section>
+
+    <section class="c">
+      <h2 class="tit">Mis reportes</h2>
+      @for (r of mios(); track r.idReporte) {
+        <div class="fila">
+          <span class="ico oro"><mat-icon>assignment</mat-icon></span>
+          <span class="tx"><b>{{ r.nombreProducto }}</b><small>{{ fecha(r.fecha) }}@if (resuelto(r)) { · ya se repuso }</small></span>
+          @if (resuelto(r)) { <span class="tag t-ok">RESUELTO</span> }
+          @else { <span [class]="'tag ' + tipoRep(r.tipo).clase">{{ tipoRep(r.tipo).texto }}</span> }
+        </div>
+      } @empty {
+        <p class="vacio">{{ cargando() ? 'Cargando…' : 'Todavía no enviaste reportes.' }}</p>
+      }
+    </section>
+  </div>
+</main>

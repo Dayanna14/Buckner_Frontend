@@ -16,8 +16,10 @@ import { GrupoZonaDTO } from '../../models/GrupoZonaDTO';
 import { GrupoLimpiezaDTO } from '../../models/GrupoLimpiezaDTO';
 import { ExcepcionTurnoDTO } from '../../models/ExcepcionTurnoDTO';
 import { ItemRevisionDTO } from '../../models/ItemRevisionDTO';
-import { yoDe } from '../../shared/usuarias-util';
-import { sumarMes, mesISO } from '../../shared/limpieza-util';
+import { Roleservice } from '../../services/roleservice';
+import { RoleListDTO } from '../../models/RoleListDTO';
+import { conRoles, yoDe } from '../usuarioscomponent/usuarias-util';
+import { sumarMes, mesISO } from './limpieza-util';
 
 // Todo lo que necesitan las pantallas de la usuaria (Mis turnos, Mi limpieza, Revisar entrega, Mi historial)
 export interface DatosLimpieza {
@@ -42,10 +44,12 @@ export class Milimpiezadatos {
   private readonly gS = inject(Grupolimpiezaservice);
   private readonly xS = inject(Excepcionservice);
   private readonly iS = inject(Itemsrevisionservice);
+  private readonly roS = inject(Roleservice);
 
   cargar(): Observable<DatosLimpieza> {
     return forkJoin({
       usuarias: this.uS.list(),
+      roles: this.roS.list().pipe(catchError(() => of([] as RoleListDTO[]))),
       turnos: this.tS.list().pipe(catchError(() => of([] as TurnoDTO[]))),
       entregas: this.eS.list().pipe(catchError(() => of([] as EntregaDTO[]))),
       zonas: this.zS.list().pipe(catchError(() => of([] as ZonaDTO[]))),
@@ -53,7 +57,10 @@ export class Milimpiezadatos {
       grupos: this.gS.list().pipe(catchError(() => of([] as GrupoLimpiezaDTO[]))),
       cambios: this.xS.list().pipe(catchError(() => of([] as ExcepcionTurnoDTO[]))),
       items: this.iS.list().pipe(catchError(() => of([] as ItemRevisionDTO[]))),
-    }).pipe(map((r) => ({ ...r, yo: yoDe(r.usuarias) })));
+    }).pipe(map(({ roles, ...r }) => {
+      const usuarias = conRoles(r.usuarias, roles);
+      return { ...r, usuarias, yo: yoDe(usuarias) };
+    }));
   }
 }
 

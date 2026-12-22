@@ -8,13 +8,13 @@ import { Historialentregaservice } from '../../../services/historialentregaservi
 import { Fotosservice } from '../../../services/fotosservice';
 import { EntregaDTO } from '../../../models/EntregaDTO';
 import { ItemRevisionDTO } from '../../../models/ItemRevisionDTO';
-import { hoyISO, textoError } from '../../../shared/usuarias-util';
+import { hoyISO, textoError } from '../../usuarioscomponent/usuarias-util';
 import {
   LIMITE_EVIDENCIA, aceptada, ahoraLocal, chipEntrega, deISO, fechaHora, fechasDeEntrega, fotosDe, frecuenciaDe, mesISO, periodoDe, textoEntrega,
-} from '../../../shared/limpieza-util';
+} from '../limpieza-util';
 import { DatosLimpieza, Milimpiezadatos, misTurnos, receptoraDe, zonasDeTurno } from '../mi-limpieza.datos';
 import { registrarHistorial } from '../turnos.config';
-import { Ui } from '../../../shared/ui';
+import { Ui } from '../../../services/uiservice';
 import { Notificacionesservice } from '../../../services/notificacionesservice';
 
 interface Borrador { idTurno: number; hasta: string; marcados: number[]; fotos: string[]; comentario: string; }
@@ -26,7 +26,7 @@ const MAX_MB = 15;
   selector: 'app-milimpieza',
   imports: [FormsModule, RouterLink, MatIconModule],
   templateUrl: './milimpieza.html',
-  styleUrls: ['../../../shared/modulo.css', './milimpieza.css'],
+  styleUrl: './milimpieza.css',
 })
 export class Milimpiezacomponent implements OnInit {
   private readonly datos = inject(Milimpiezadatos);

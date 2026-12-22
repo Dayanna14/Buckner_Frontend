@@ -15,7 +15,7 @@ interface Mensaje {
 
 interface Atajo { emoji: string; texto: string; modo: ModoYady; pregunta?: string; }
 
-// Yady, la asistente con IA (igual al Figma).
+// Yady, la asistente de la casa (igual al Figma). Responde con datos de la app, sin IA.
 // vista="panel": panel al costado para la asistenta. vista="pagina": chat a pantalla completa para las chicas.
 @Component({
   selector: 'app-yadycomponent',

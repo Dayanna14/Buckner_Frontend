@@ -1,0 +1,4 @@
+/* Rendiciones: piezas comunes en styles.css */
+.filtros { margin-bottom:var(--gap); }
+.enlace-f { text-decoration:none; color:inherit; gap:12px; }
+.enlace-f:hover { background:var(--c-morado-suave); }

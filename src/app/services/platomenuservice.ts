@@ -5,6 +5,7 @@ import { environment } from '../../environments/environment';
 import { PlatoMenuInsertDTO } from '../models/PlatoMenuInsertDTO';
 import { PlatoMenuListDTO } from '../models/PlatoMenuListDTO';
 
+import { campo, filtrar, unoDe } from './consultas-front';
 @Injectable({
   providedIn: 'root',
 })
@@ -42,7 +43,7 @@ export class Platomenuservice {
 
   // Qué se cocina un día (fecha "AAAA-MM-DD")
   listarPorFecha(fecha: string): Observable<PlatoMenuListDTO[]> {
-    const params = new HttpParams().set('fecha', fecha);
-    return this.http.get<PlatoMenuListDTO[]>(`${this.apiURL}/fecha`, { params });
+    const params = new HttpParams().set('inicio', fecha).set('fin', fecha);
+    return this.http.get<PlatoMenuListDTO[]>(`${this.apiURL}/fechas`, { params });
   }
 }

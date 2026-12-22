@@ -1,0 +1,78 @@
+<app-menucomponent></app-menucomponent>
+<main class="pagina pagina-clara">
+  <h1 class="titulo-pag">Consultas</h1>
+  <p class="sub-pag">Datos de la casa para decidir: limpieza, reparto de tareas, consumo, gastos y residentes.</p>
+
+  <div class="filtros barra-p">
+    @for (p of periodos; track p.meses) { <button class="filtro" [class.activo]="periodo === p.meses" (click)="elegir(p.meses)">{{ p.texto }}</button> }
+    <label class="rango"><input type="date" [(ngModel)]="inicio" (change)="periodo = 0; consultar()" aria-label="Desde" /> a <input type="date" [(ngModel)]="fin" (change)="periodo = 0; consultar()" aria-label="Hasta" /></label>
+  </div>
+
+  <div class="dos-col">
+    <div class="col">
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico naranja"><mat-icon>schedule</mat-icon></span><h2>Entregas atrasadas</h2><span class="enl">{{ atrasadas.length }}</span></div>
+        @for (a of atrasadas; track a.idEntrega) {
+          <a class="fila-m enlace-f" [routerLink]="['/turnos/caso', a.idEntrega]">
+            <span class="txt"><strong>{{ a.area }} · {{ a.responsable }}</strong><small>Venció el {{ fecha(a.fechaLimite) }} · {{ a.estado.toLowerCase() }}</small></span>
+            <mat-icon class="flecha">chevron_right</mat-icon>
+          </a>
+        } @empty { <p class="vacio-m">Ninguna entrega está atrasada.</p> }
+      </section>
+
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico rojo"><mat-icon>report</mat-icon></span><h2>Zonas con más rechazos</h2></div>
+        @for (r of rechazos.slice(0, 8); track r.name) {
+          <div class="barra-f"><span class="et">{{ r.name }}</span><span class="pista"><span class="relleno rojo" [style.width]="ancho(r.quantity, maxRechazos)"></span></span><b>{{ r.quantity }}</b></div>
+        } @empty { <p class="vacio-m">No hubo rechazos.</p> }
+        @if (rechazos.length && rechazos[0].quantity >= 3) {
+          <div class="nota-m gris"><mat-icon>lightbulb</mat-icon><span>«{{ rechazos[0].name }}» se rechaza seguido: revisa si sus puntos de revisión son claros.</span></div>
+        }
+      </section>
+
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico amarillo"><mat-icon>inventory_2</mat-icon></span><h2>Lo que más se consume</h2></div>
+        @for (c of consumo; track c.producto) {
+          <div class="barra-f"><span class="et">{{ c.producto }}</span><span class="pista"><span class="relleno" [style.width]="ancho(c.cantidad, maxConsumo)"></span></span><b>{{ num(c.cantidad) }} {{ c.unidad }}</b></div>
+        } @empty { <p class="vacio-m">{{ cargando ? 'Cargando…' : 'Sin consumos en el periodo.' }}</p> }
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico verde"><mat-icon>payments</mat-icon></span><h2>Gastos por mes</h2><a class="enl" routerLink="/gastos">Ver gastos</a></div>
+        @for (m of meses; track m.nombre; let i = $index) {
+          <div class="barra-f"><span class="et">{{ nombreMes(m.nombre) }}</span><span class="pista"><span class="relleno verde" [style.width]="ancho(m.monto, maxMes)"></span></span>
+            <b>{{ soles(m.monto) }}@if (variacion(i); as v) { <span class="var" [class.sube]="v > 0">{{ v > 0 ? '+' : '' }}{{ v }} %</span> }</b></div>
+        } @empty { <p class="vacio-m">{{ cargando ? 'Cargando…' : 'Sin gastos en el periodo.' }}</p> }
+      </section>
+
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico gris"><mat-icon>group</mat-icon></span><h2>Tareas de cada chica</h2></div>
+        @if (distribucion.length) {
+          <div class="tabla-w">
+            <table class="tabla">
+              <thead><tr><th>Chica</th>@for (a of actividades; track a) { <th>{{ a.toLowerCase() }}</th> }<th>Total</th></tr></thead>
+              <tbody>
+                @for (f of distribucion; track f.apodo) {
+                  <tr [class.alto]="f.total > promedio * 1.3" [class.bajo]="f.total < promedio * 0.7">
+                    <td>{{ f.apodo }}</td>@for (a of actividades; track a) { <td>{{ f.por[a] || 0 }}</td> }<td><b>{{ f.total }}</b></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="leyenda"><span class="pt alto"></span>Más del promedio <span class="pt bajo"></span>Menos del promedio</p>
+        } @else { <p class="vacio-m">{{ cargando ? 'Cargando…' : 'Sin turnos en el periodo.' }}</p> }
+      </section>
+
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico naranja"><mat-icon>swap_horiz</mat-icon></span><h2>Ingresos y egresos</h2></div>
+        @for (m of movimientos; track $index) {
+          <div class="fila-m"><span class="txt"><strong>{{ m.apodo }}</strong><small>{{ fecha(m.fecha) }}</small></span>
+            <span class="chip-m" [class.verde]="m.tipo === 'INGRESO'" [class.amarillo]="m.tipo !== 'INGRESO'">{{ m.tipo === 'INGRESO' ? 'Ingresó' : 'Egresó' }}</span></div>
+        } @empty { <p class="vacio-m">{{ cargando ? 'Cargando…' : 'Nadie ingresó ni egresó en el periodo.' }}</p> }
+      </section>
+    </div>
+  </div>
+</main>

@@ -1,11 +1,11 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
-import { Crudcomponent, ConfigCrud } from '../../../shared/crud/crud';
-import { Pestanascomponent, PESTANAS_INDUCCION } from '../../../shared/pestanas/pestanas';
+import { Crudcomponent, ConfigCrud } from '../../crudcomponent/crudcomponent';
+import { Pestanascomponent, PESTANAS_INDUCCION } from '../../pestanascomponent/pestanascomponent';
 import { Egresoservice } from '../../../services/egresoservice';
 import { Usersservice } from '../../../services/usersservice';
 import { UsersListDTO } from '../../../models/UsersListDTO';
-import { hoyISO, opcionesUsuarias, yoDe } from '../../../shared/usuarias-util';
+import { hoyISO, opcionesUsuarias, yoDe } from '../../usuarioscomponent/usuarias-util';
 import { ESTADOS_EGRESO, chipEgreso } from '../egresos-reglas';
 
 // Mockup 05_modulo_06: Egresos · /api/egresos

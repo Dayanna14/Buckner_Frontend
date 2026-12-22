@@ -1,51 +1,41 @@
-<main class="pagina" [class.con-barra-abajo]="!esAdmin">
-  <nav class="migas">
-    <a routerLink="/avisos/listar">Avisos</a>
-    <span>/</span>
-    <span>Editar</span>
-  </nav>
+<main class="pagina pagina-clara">
+  @if (noEncontrado) { <p class="vacio-m">No encontramos ese aviso.</p> }
+  <a class="volver-pag" routerLink="/avisos/listar"><mat-icon>chevron_left</mat-icon>Avisos y turnos</a>
+  <h1 class="titulo-pag">Editar aviso</h1>
+  <p class="sub-pag">Los cambios los verán las {{ totalChicas }} chicas de la casa.</p>
 
-  <h1>Editar aviso</h1>
-  <p class="subtitulo">Corrige los datos y guarda los cambios.</p>
-
-  <div class="grid">
-    @if (noEncontrado) {
-      <div class="tarjeta vacio">
-        <mat-icon>error_outline</mat-icon>
-        <p>No se encontró el aviso.</p>
-        <a mat-stroked-button routerLink="/avisos/listar">Volver a la lista</a>
-      </div>
-    } @else {
-    <form class="tarjeta formulario" [formGroup]="form" (ngSubmit)="actualizar()">
-      <h2>Datos</h2>
-        <div class="campos">
-        <div class="campo ancho">
-        <label class="etiqueta" for="texto">Aviso *</label>
-        <mat-form-field appearance="outline">
-          <textarea matInput id="texto" rows="4" formControlName="texto" placeholder="Visita el sábado a las 10 a. m."></textarea>
-          @if (form.get('texto')?.hasError('required')) {
-            <mat-error>Campo obligatorio</mat-error>
-          } @else if (form.get('texto')?.hasError('maxlength')) {
-            <mat-error>Máximo 500 caracteres</mat-error>
+  <div class="dos-col">
+    <form class="tarj" [formGroup]="form" (ngSubmit)="actualizar()">
+      <div class="tarj-t"><span class="ico amarillo"><mat-icon>campaign</mat-icon></span><h2>Tu aviso</h2></div>
+      <div class="campo-m"><span>¿De qué tipo es?</span>
+        <div class="tipos">
+          @for (t of tipos; track t.valor) {
+            <button type="button" class="filtro" [class.activo]="v.tipo === t.valor" (click)="form.patchValue({ tipo: t.valor })">{{ t.nombre }}</button>
           }
-        </mat-form-field>
         </div>
-        </div>
-
-      <div class="acciones">
-        <a mat-stroked-button routerLink="/avisos/listar">Cancelar</a>
-        <button mat-flat-button type="submit" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Guardar cambios' }}</button>
+      </div>
+      <label class="campo-m"><span>Título</span><input formControlName="titulo" maxlength="120" placeholder="Reunión de casa" /></label>
+      <label class="campo-m"><span>Mensaje</span><textarea formControlName="mensaje" rows="4" maxlength="450" placeholder="Cuéntales qué pasa…"></textarea></label>
+      @if (v.tipo === 'REUNION') {
+        <label class="campo-m"><span>Fecha y hora de la reunión</span><input type="datetime-local" formControlName="cuando" /></label>
+      }
+      <div class="botones-m">
+        <button type="submit" class="btn-m" [disabled]="guardando"><mat-icon>check_circle</mat-icon>{{ guardando ? 'Guardando…' : 'Guardar cambios' }}</button>
+        <a class="btn-m sec" routerLink="/avisos/listar">Cancelar</a>
       </div>
     </form>
 
-    <aside class="tarjeta panel">
-      <h2><mat-icon>campaign</mat-icon> Avisos</h2>
-      <div class="ayuda">
-        <mat-icon>info</mat-icon>
-        <div><p>Lo que todas tienen que saber: visitas, reuniones y recordatorios.</p></div>
-      </div>
-      <p class="nota">Los campos con * son obligatorios.</p>
-    </aside>
-    }
+    <section class="tarj">
+      <div class="tarj-t"><h2>Así lo verán las chicas</h2></div>
+      <article class="vista">
+        <div class="vista-cab">
+          <span [class]="'chip-m ' + color(v.tipo)">{{ nombreTipo(v.tipo) }}</span>
+          <small>{{ miApodo }} · ahora</small>
+        </div>
+        <strong>{{ v.titulo || 'Título del aviso' }}</strong>
+        <p>{{ mensajeFinal || 'Aquí va tu mensaje.' }}</p>
+      </article>
+      <div class="nota-m gris"><mat-icon>schedule</mat-icon><span>Las chicas que ya lo leyeron no lo verán como nuevo otra vez.</span></div>
+    </section>
   </div>
 </main>

@@ -1,65 +1,78 @@
-<main class="pagina" [class.con-barra-abajo]="!esAdmin">
-    <div class="header-section">
-        <div>
-            <h1 class="titulo-principal">Avisos</h1>
-            <p class="subtitulo-principal">Lo que todas tienen que saber: visitas, reuniones y recordatorios.</p>
-        </div>
-        <div class="botones">
-            <button mat-flat-button class="btn-registrar" routerLink="/avisos/insertar"><mat-icon>add</mat-icon> Registrar aviso</button>
-        </div>
+<main class="pagina pagina-clara">
+  <h1 class="titulo-pag">Avisos y turnos</h1>
+  <p class="sub-pag">Lo que te piden las chicas, los cambios de turno y los avisos que publicas.</p>
+
+  <div class="dos-col">
+    <section class="tarj">
+      <div class="tarj-t"><span class="ico amarillo"><mat-icon>campaign</mat-icon></span><h2>Pedidos de las chicas</h2>
+        @if (pedidos.length) { <span class="enl">{{ pedidos.length }} sin responder</span> }</div>
+      @if (cargando) {
+        <p class="vacio-m">Cargando…</p>
+      } @else {
+        @for (n of pedidos; track n.idNotificacion; let primero = $first) {
+          <article class="pedido" [class.resalta]="primero">
+            <div class="pedido-cab">
+              <span class="avatar">{{ iniciales(quien(n)) }}</span>
+              <div class="quien"><strong>{{ quien(n) }}</strong><span class="chip-m morado">{{ pedido(n).categoria }}</span></div>
+              <small>{{ hace(n.fecha) }}</small>
+            </div>
+            <p class="cita">“{{ pedido(n).texto }}”</p>
+            <div class="botones-m">
+              @if (pedido(n).clave === 'TURNO') {
+                <a class="btn-m chico" routerLink="/limpieza/cambios"><mat-icon>swap_horiz</mat-icon>Cambiar turno</a>
+                <button class="btn-m sec chico" (click)="abrirRespuesta(n)"><mat-icon>notifications</mat-icon>Responder</button>
+              } @else {
+                <button class="btn-m chico" (click)="abrirRespuesta(n)"><mat-icon>notifications</mat-icon>Responder</button>
+                <button class="btn-m sec chico" (click)="pasar(n)"><mat-icon>chevron_right</mat-icon>Pasar a la administración</button>
+              }
+            </div>
+            @if (respondiendo === n.idNotificacion) {
+              <div class="respuesta">
+                <label class="campo-m"><span>Tu respuesta para {{ quien(n) }}</span>
+                  <textarea rows="3" maxlength="500" [(ngModel)]="respuesta" placeholder="Escribe aquí…"></textarea></label>
+                <button class="btn-m chico" [disabled]="!respuesta.trim()" (click)="responder(n)"><mat-icon>send</mat-icon>Enviar</button>
+              </div>
+            }
+          </article>
+        } @empty {
+          <p class="vacio-m">Nadie te pidió ayuda. ¡Todo tranquilo!</p>
+        }
+        <div class="nota-m gris"><mat-icon>schedule</mat-icon><span>Si un pedido pasa 2 días sin respuesta, le llega a la administración.</span></div>
+      }
+    </section>
+
+    <div class="col">
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico naranja"><mat-icon>campaign</mat-icon></span><h2>Tus avisos</h2></div>
+        @for (a of misAvisos; track a.idAviso) {
+          <article class="mi-aviso">
+            <span class="chip-m" [class]="'chip-m ' + color(a.tipo)">{{ nombreTipo(a.tipo) }}</span>
+            <strong>{{ a.titulo }}</strong>
+            <small>{{ a.fechaPublicacion | date: "d 'de' MMMM" }} · lo vieron {{ lecturas.get(a.idAviso) ?? 0 }}</small>
+            <div class="botones-m">
+              <a class="btn-m suave chico" [routerLink]="['/avisos/editar', a.idAviso]"><mat-icon>edit</mat-icon>Editar</a>
+              <button class="btn-m rojo chico" (click)="retirar(a)"><mat-icon>logout</mat-icon>Retirar</button>
+            </div>
+          </article>
+        } @empty {
+          <p class="vacio-m">Todavía no publicaste avisos.</p>
+        }
+        <a class="btn-m" routerLink="/avisos/insertar"><mat-icon>add</mat-icon>Publicar un aviso</a>
+        <a class="btn-m sec" routerLink="/avisos/buscar"><mat-icon>search</mat-icon>Buscar avisos</a>
+      </section>
+
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico"><mat-icon>swap_horiz</mat-icon></span><h2>Cambios de turno</h2><a routerLink="/limpieza/cambios">Ver todos</a></div>
+        @for (c of cambios; track c.idExcepcion) {
+          <div class="fila-m blanca">
+            <span class="ico gris"><mat-icon>event_repeat</mat-icon></span>
+            <span class="txt"><strong>{{ c.motivo || 'Cambio de turno' }}</strong><small>{{ c.apodoSustituta ? 'Lo cubre ' + c.apodoSustituta : 'Sin reemplazo todavía' }}</small></span>
+            <span class="chip-m" [class.verde]="c.estado === 'APROBADA'" [class.amarillo]="c.estado === 'PENDIENTE'">{{ c.estado === 'APROBADA' ? 'Hecho' : c.estado.toLowerCase() }}</span>
+          </div>
+        } @empty {
+          <p class="vacio-m">No hay cambios de turno.</p>
+        }
+      </section>
     </div>
-
-    <div class="tarjeta card-table">
-        <table mat-table [dataSource]="dataSource">
-
-            <ng-container matColumnDef="c1">
-                <th mat-header-cell *matHeaderCellDef> Fecha </th>
-                <td mat-cell *matCellDef="let element"> <span class="mono">{{ element.fecha | date: 'dd/MM/yyyy HH:mm' }}</span> </td>
-            </ng-container>
-
-            <ng-container matColumnDef="c2">
-                <th mat-header-cell *matHeaderCellDef> Autora </th>
-                <td mat-cell *matCellDef="let element"> <span class="fuerte">{{ element.autorApodo }}</span> </td>
-            </ng-container>
-
-            <ng-container matColumnDef="c3">
-                <th mat-header-cell *matHeaderCellDef> Aviso </th>
-                <td mat-cell *matCellDef="let element"> {{ element.texto ?? '—' }} </td>
-            </ng-container>
-
-
-            <ng-container matColumnDef="c4">
-                <th mat-header-cell *matHeaderCellDef class="text-center"> Eliminar </th>
-                <td mat-cell *matCellDef="let element" class="text-center">
-                    <button mat-icon-button class="btn-eliminar" aria-label="Eliminar" (click)="eliminar(element)"><mat-icon>delete</mat-icon></button>
-                </td>
-            </ng-container>
-
-            <ng-container matColumnDef="c5">
-                <th mat-header-cell *matHeaderCellDef class="text-center"> Editar </th>
-                <td mat-cell *matCellDef="let element" class="text-center">
-                    <button mat-icon-button class="btn-editar" aria-label="Editar" [routerLink]="['/avisos/editar', element.idAviso]"><mat-icon>edit</mat-icon></button>
-                </td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-            <tr class="mat-row" *matNoDataRow>
-                <td class="no-data" [attr.colspan]="displayedColumns.length">Todavía no hay registros.</td>
-            </tr>
-        </table>
-        <mat-paginator [pageSizeOptions]="[10, 20]" showFirstLastButtons></mat-paginator>
-    </div>
+  </div>
 </main>
-
-<ng-template #dialogEliminar let-obj>
-    <div class="icono-eliminar"><mat-icon aria-hidden="true">delete</mat-icon></div>
-    <h2 mat-dialog-title>¿Eliminar el aviso «{{ obj.texto }}»?</h2>
-    <mat-dialog-content>
-        <p class="texto-dialogo">Se borrará de RedBeca. Esta acción no se puede deshacer.</p>
-    </mat-dialog-content>
-    <mat-dialog-actions align="end" class="acciones-dialogo">
-        <button mat-stroked-button [mat-dialog-close]="false" cdkFocusInitial>Cancelar</button>
-        <button mat-flat-button class="btn-confirmar" [mat-dialog-close]="true">Eliminar</button>
-    </mat-dialog-actions>
-</ng-template>

@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
-import { ConfigCrud, Opcion } from '../../shared/crud/crud';
+import { ConfigCrud, Opcion } from '../crudcomponent/crudcomponent';
 import { Grupolimpiezaservice } from '../../services/grupolimpiezaservice';
 import { Grupozonaservice } from '../../services/grupozonaservice';
 import { Zonasservice } from '../../services/zonasservice';
@@ -10,8 +10,8 @@ import { Usersservice } from '../../services/usersservice';
 import { GrupoLimpiezaDTO } from '../../models/GrupoLimpiezaDTO';
 import { ZonaDTO } from '../../models/ZonaDTO';
 import { UsersListDTO } from '../../models/UsersListDTO';
-import { hoyISO, opcionesUsuarias, apodoDe } from '../../shared/usuarias-util';
-import { TIPOS_TURNO } from '../../shared/limpieza-util';
+import { hoyISO, opcionesUsuarias, apodoDe } from '../usuarioscomponent/usuarias-util';
+import { TIPOS_TURNO } from './limpieza-util';
 
 export const opcionesGrupos = (g: GrupoLimpiezaDTO[]): Opcion[] => g.map((x) => ({ valor: x.idGrupo, texto: x.nombre }));
 const nombreGrupo = (g: GrupoLimpiezaDTO[], id: number | null) => g.find((x) => x.idGrupo === id)?.nombre ?? '—';
@@ -46,7 +46,7 @@ export function configGrupos(): ConfigCrud {
     listar: () => gS.list().pipe(map((l) => (todos = l))),
     guardar: (g, esNuevo) => (esNuevo ? gS.insert({ ...g, idGrupo: null }) : gS.update(g)),
     eliminar: (g) => gS.delete(g.idGrupo),
-    textoEliminar: { titulo: '¿Eliminar este grupo?', detalle: 'Si ya tiene turnos, mejor ponle fecha de fin.', boton: 'Sí, eliminar' },
+    textoEliminar: { titulo: '¿Eliminar este grupo?', detalle: 'Si ya tiene turnos, mejor ponle fecha de fin.', boton: 'Eliminar' },
     validar: (g) => {
       if (g.fechaFin && g.fechaFin < g.fechaInicio) return 'La fecha de fin no puede ser anterior a la fecha de inicio.';
       if (g.esfuerzoTotal != null && g.esfuerzoTotal < 0) return 'El esfuerzo no puede ser negativo.';
@@ -92,7 +92,7 @@ export function configGruposZonas(): ConfigCrud {
     })),
     guardar: (x, esNuevo) => (esNuevo ? gzS.insert({ ...x, idGrupoZona: null }) : gzS.update(x)).pipe(switchMap((g) => rec(g.idGrupo!).pipe(map(() => g)))),
     eliminar: (x) => gzS.delete(x.idGrupoZona).pipe(switchMap(() => rec(x.idGrupo))),
-    textoEliminar: { titulo: '¿Quitar esta zona del grupo?', detalle: 'El grupo deja de tener esa zona desde el próximo turno.', boton: 'Sí, quitar' },
+    textoEliminar: { titulo: '¿Quitar esta zona del grupo?', detalle: 'El grupo deja de tener esa zona desde el próximo turno.', boton: 'Quitar' },
     validar: (x) => {
       const otras = todas.filter((t) => t.idGrupo === x.idGrupo && t.idGrupoZona !== x.idGrupoZona);
       if (otras.some((t) => t.idZona === x.idZona)) return 'La zona ya pertenece a ese grupo.';

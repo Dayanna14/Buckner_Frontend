@@ -40,6 +40,10 @@
     <div class="c mini">
       <div class="c-cab"><span class="ico rev"><mat-icon>delete</mat-icon></span><div><h2>Próxima basura</h2><p>{{ proximaBasura() ? fechaLarga(proximaBasura()!.fechaProgramada) : 'Sin turno programado' }}</p></div></div>
       @if (proximaBasura()) { <span class="tag t-pro">PRÓXIMA</span> }
+      @if (basuraHoy(); as b) {
+        @if (avisada() === b.idTurno) { <span class="tag t-ok">AVISADO</span> }
+        @else { <button type="button" class="btn-hecho" (click)="yaSaque()"><mat-icon>check</mat-icon>Ya la saqué</button> }
+      }
     </div>
     <div class="c mini">
       <div class="c-cab"><span class="ico cel"><mat-icon>shopping_cart</mat-icon></span><div><h2>Próximas compras</h2><p>{{ proximaCompra() ? semanaDe(proximaCompra()!) : 'Sin turno programado' }}</p></div></div>

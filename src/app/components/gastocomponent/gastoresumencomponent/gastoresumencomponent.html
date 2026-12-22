@@ -1,0 +1,56 @@
+<main class="pagina pagina-clara">
+  <h1 class="titulo-pag">Gastos y reportes</h1>
+  <p class="sub-pag"><span class="cap">{{ nombreDelMes }}</span> · lo que se gastó y los reportes para descargar.</p>
+  <div class="acciones">
+    <a class="btn-m" routerLink="/gastos/registrar"><mat-icon>add</mat-icon>Registrar gasto</a>
+    <button class="btn-m sec" (click)="descargarMes()" [disabled]="!gastos.length"><mat-icon>download</mat-icon>Descargar Excel</button>
+  </div>
+
+  <div class="dos-col">
+    <div class="col">
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico"><mat-icon>bar_chart</mat-icon></span><h2>En qué se gastó</h2><span class="enl">{{ total | currency: 'PEN' : 'S/ ' : '1.0-2' }}</span></div>
+        @for (c of porCategoria; track c.nombre) {
+          <div class="barra">
+            <div class="barra-t"><strong>{{ c.nombre }}</strong><span>{{ c.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</span></div>
+            <div class="riel"><div class="lleno" [style.width]="ancho(c.total)" [style.background]="c.color"></div></div>
+          </div>
+        } @empty {
+          <p class="vacio-m">{{ cargando ? 'Cargando…' : 'Todavía no hay gastos este mes.' }}</p>
+        }
+      </section>
+
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico verde"><mat-icon>attach_money</mat-icon></span><h2>Últimos gastos</h2><a routerLink="/gastos/todos">Ver todos</a></div>
+        @for (g of gastos.slice(0, 4); track g.idGasto) {
+          <div class="gasto">
+            <span class="txt"><strong>{{ g.concepto }}</strong><small>{{ g.fecha | date: 'd MMM' }} · {{ categorias.get(g.idCategoria) ?? 'Otros' }}</small></span>
+            <strong class="monto">{{ g.monto | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong>
+          </div>
+        } @empty {
+          <p class="vacio-m">Sin gastos registrados.</p>
+        }
+      </section>
+    </div>
+
+    <section class="tarj">
+      <div class="tarj-t"><span class="ico naranja"><mat-icon>download</mat-icon></span><h2>Reportes del mes</h2></div>
+      @for (r of reportes; track r.idReporte) {
+        <a class="fila-m blanca reporte" [routerLink]="['/gastos/reporte', r.idReporte]">
+          <span class="ico" [class.amarillo]="!aprobado(r)" [class.verde]="aprobado(r)"><mat-icon>bar_chart</mat-icon></span>
+          <span class="txt"><strong class="cap">{{ nombreMes(r.mes) }}</strong>
+            <small>{{ aprobado(r) ? 'Aprobado el ' + (r.fechaGeneracion | date: "d 'de' MMMM") : 'Revísalo y apruébalo' }}</small></span>
+          <span class="chip-m" [class.verde]="aprobado(r)" [class.amarillo]="!aprobado(r)">{{ aprobado(r) ? 'Aprobado' : 'Por revisar' }}</span>
+        </a>
+      } @empty {
+        <p class="vacio-m">Todavía no hay reportes.</p>
+      }
+      @if (faltaReporteDelMes) {
+        <button class="btn-m" [disabled]="generando" (click)="generarReporte()"><mat-icon>note_add</mat-icon>Generar reporte de {{ nombreDelMes }}</button>
+      }
+      @if (ultimoAprobado; as r) {
+        <button class="btn-m suave" (click)="descargar(r)"><mat-icon>download</mat-icon>Descargar reporte de {{ nombreMes(r.mes) }}</button>
+      }
+    </section>
+  </div>
+</main>

@@ -1,0 +1,17 @@
+/* Gastos y reportes: piezas comunes en styles.css */
+.cap { text-transform:capitalize; }
+.sub-pag .cap { display:inline; }
+.acciones { display:flex; gap:12px; margin:-8px 0 var(--gap); flex-wrap:wrap; }
+.barra { display:flex; flex-direction:column; gap:6px; }
+.barra-t { display:flex; justify-content:space-between; font:800 14px Nunito,sans-serif; color:var(--c-texto); }
+.barra-t span { font-weight:700; }
+.riel { height:8px; border-radius:99px; background:var(--chip-gris-bg); overflow:hidden; }
+.lleno { height:100%; border-radius:99px; }
+.gasto { display:flex; align-items:center; gap:12px; padding:6px 0; border-bottom:1px solid var(--c-borde); }
+.gasto:last-of-type { border-bottom:0; }
+.gasto .txt { flex:1; display:flex; flex-direction:column; gap:2px; }
+.gasto strong { font:800 15px Nunito,sans-serif; color:var(--c-texto); }
+.gasto small { font:600 13px Nunito,sans-serif; color:var(--c-gris); }
+.monto { white-space:nowrap; }
+.reporte { width:100%; text-align:left; cursor:pointer; font:inherit; }
+.reporte { text-decoration:none; color:inherit; }

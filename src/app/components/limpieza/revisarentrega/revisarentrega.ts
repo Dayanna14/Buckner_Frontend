@@ -9,11 +9,11 @@ import { Historialentregaservice } from '../../../services/historialentregaservi
 import { EntregaDTO } from '../../../models/EntregaDTO';
 import { ItemRevisionDTO } from '../../../models/ItemRevisionDTO';
 import { RevisionItemDTO } from '../../../models/RevisionItemDTO';
-import { iniciales, textoError } from '../../../shared/usuarias-util';
-import { ahoraLocal, chipEntrega, fechaHora, fotosDe, textoEntrega } from '../../../shared/limpieza-util';
+import { iniciales, textoError } from '../../usuarioscomponent/usuarias-util';
+import { ahoraLocal, chipEntrega, fechaHora, fotosDe, textoEntrega } from '../limpieza-util';
 import { DatosLimpieza, Milimpiezadatos, zonasDeTurno } from '../mi-limpieza.datos';
 import { registrarHistorial } from '../turnos.config';
-import { Ui } from '../../../shared/ui';
+import { Ui } from '../../../services/uiservice';
 import { Notificacionesservice } from '../../../services/notificacionesservice';
 
 interface Marca { cumplido: boolean | null; observacion: string; }
@@ -23,7 +23,7 @@ interface Marca { cumplido: boolean | null; observacion: string; }
   selector: 'app-revisarentrega',
   imports: [FormsModule, RouterLink, MatIconModule],
   templateUrl: './revisarentrega.html',
-  styleUrls: ['../../../shared/modulo.css', './revisarentrega.css'],
+  styleUrl: './revisarentrega.css',
 })
 export class Revisarentregacomponent implements OnInit {
   private readonly datos = inject(Milimpiezadatos);

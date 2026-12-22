@@ -1,13 +1,13 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { forkJoin, map, tap } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
-import { Crudcomponent, ConfigCrud } from '../../../shared/crud/crud';
-import { Pestanascomponent, PESTANAS_DELEGADAS } from '../../../shared/pestanas/pestanas';
+import { Crudcomponent, ConfigCrud } from '../../crudcomponent/crudcomponent';
+import { Pestanascomponent, PESTANAS_DELEGADAS } from '../../pestanascomponent/pestanascomponent';
 import { Periodoservice } from '../../../services/periodoservice';
 import { Usersservice } from '../../../services/usersservice';
 import { UsersListDTO } from '../../../models/UsersListDTO';
 import { ContarDTO } from '../../../models/ContarDTO';
-import { apodoDe, opcionesUsuarias, yoDe } from '../../../shared/usuarias-util';
+import { apodoDe, opcionesUsuarias, yoDe } from '../../usuarioscomponent/usuarias-util';
 import { ESTADOS_PERIODO, chipPeriodo, validarPeriodo } from '../periodos-reglas';
 
 // Mockup 05_modulo_08: Periodos de delegada · /api/periodos-delegada
@@ -15,7 +15,7 @@ import { ESTADOS_PERIODO, chipPeriodo, validarPeriodo } from '../periodos-reglas
   selector: 'app-periodoscrudcomponent',
   imports: [Crudcomponent, Pestanascomponent, MatIconModule],
   templateUrl: './periodoscrudcomponent.html',
-  styleUrls: ['../../../shared/modulo.css', '../periodos.css'],
+  styleUrl: './periodoscrudcomponent.css',
 })
 export class Periodoscrudcomponent implements OnInit {
   private readonly pS = inject(Periodoservice);

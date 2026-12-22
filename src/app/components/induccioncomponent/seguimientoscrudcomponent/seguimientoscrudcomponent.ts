@@ -1,11 +1,12 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { forkJoin, map } from 'rxjs';
-import { Crudcomponent, ConfigCrud } from '../../../shared/crud/crud';
-import { Pestanascomponent, PESTANAS_INDUCCION } from '../../../shared/pestanas/pestanas';
+import { ActivatedRoute } from '@angular/router';
+import { Crudcomponent, ConfigCrud } from '../../crudcomponent/crudcomponent';
+import { Pestanascomponent, PESTANAS_INDUCCION } from '../../pestanascomponent/pestanascomponent';
 import { Seguimientoservice } from '../../../services/seguimientoservice';
 import { Usersservice } from '../../../services/usersservice';
 import { UsersListDTO } from '../../../models/UsersListDTO';
-import { PASOS_INDUCCION, hoyISO, opcionesUsuarias, yoDe } from '../../../shared/usuarias-util';
+import { PASOS_INDUCCION, hoyISO, opcionesUsuarias, yoDe } from '../../usuarioscomponent/usuarias-util';
 
 // Mockup 05_modulo_05: Seguimiento de inducción · /api/seguimientos-induccion
 @Component({
@@ -19,6 +20,8 @@ export class Seguimientoscrudcomponent implements OnInit {
   readonly pestanas = PESTANAS_INDUCCION;
   readonly config = signal<ConfigCrud | null>(null);
   private usuarias: UsersListDTO[] = [];
+  // Desde la ficha de una usuaria llega ?usuaria=ID: el formulario nuevo ya la trae elegida
+  private readonly usuariaInicial = Number(inject(ActivatedRoute).snapshot.queryParamMap.get('usuaria')) || null;
 
   ngOnInit(): void {
     this.config.set({
@@ -35,7 +38,7 @@ export class Seguimientoscrudcomponent implements OnInit {
         { campo: 'apodoRegistradoPor', titulo: 'Registrado por' },
       ],
       campos: [
-        { campo: 'idUsuario', label: 'Usuaria', tipo: 'select', requerido: true, opciones: () => opcionesUsuarias(this.usuarias) },
+        { campo: 'idUsuario', label: 'Usuaria', tipo: 'select', requerido: true, opciones: () => opcionesUsuarias(this.usuarias), porDefecto: () => this.usuariaInicial },
         { campo: 'fecha', label: 'Fecha', tipo: 'fecha', requerido: true, porDefecto: hoyISO },
         { campo: 'actividad', label: 'Actividad', tipo: 'texto', requerido: true, max: 150, completo: true, sugerencias: PASOS_INDUCCION,
           ayuda: 'Elige una de las 4 actividades de inducción o escribe otra.' },

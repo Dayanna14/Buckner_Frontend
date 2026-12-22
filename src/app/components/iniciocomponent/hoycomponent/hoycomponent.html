@@ -1,0 +1,102 @@
+<header class="cab">
+  <div>
+    <h1>Hola, {{ apodo }}</h1>
+    <p>{{ cargando ? 'Cargando tu día…' : resumen }}</p>
+  </div>
+  <span class="fecha-chip"><mat-icon>schedule</mat-icon>{{ fechaTexto }}</span>
+</header>
+
+@for (r of respuestas; track r.idNotificacion) {
+  <div class="nota ver respuesta">
+    <mat-icon>chat</mat-icon>
+    <span><b>Te respondieron:</b> {{ r.mensaje }}</span>
+    <button type="button" class="btn sec" (click)="entendido(r)">Entendido</button>
+  </div>
+}
+
+<div class="rejilla">
+  <!-- Tu limpieza -->
+  <section class="heroe">
+    <span class="etq"><mat-icon>cleaning_services</mat-icon>TU LIMPIEZA DE {{ mesTexto }}</span>
+    @if (turno) {
+      <h2>{{ nombreZona }}</h2>
+      <p>{{ textoLimpieza }}</p>
+      <div class="pasos">
+        <span [class.on]="pasoActivo('espera')">@if (pasoActivo('espera')) {✓ }Entregada</span>
+        <span [class.on]="pasoActivo('corregir') || paso === 'lista'">@if (paso === 'corregir' || paso === 'lista') {✓ }Revisada</span>
+        @if (paso === 'corregir') { <span class="dur">Corregir</span> }
+        <span [class.on]="paso === 'lista'">Aceptada</span>
+      </div>
+      @if (paso !== 'lista') {
+        <div class="cuenta">
+          <span><b>{{ faltan.dias }}</b>días</span>
+          <span><b>{{ faltan.horas }}</b>horas</span>
+          <em>{{ paso === 'corregir' ? 'para corregir' : paso === 'espera' ? 'para que la revisen' : 'para entregar' }}</em>
+        </div>
+      }
+      @if (paso === 'lista' || paso === 'espera') {
+        <img class="mascota" [src]="paso === 'lista' ? 'img/mascota/saludo.png' : 'img/mascota/barrer.png'" alt="" aria-hidden="true" />
+      }
+      <a class="btn" routerLink="/limpieza/mi-limpieza">
+        <mat-icon>{{ paso === 'corregir' ? 'edit' : paso === 'nueva' ? 'photo_camera' : 'visibility' }}</mat-icon>
+        {{ paso === 'corregir' ? 'Corregir mi limpieza' : paso === 'nueva' ? 'Entregar mi limpieza' : 'Ver mi limpieza' }}
+      </a>
+    } @else {
+      <h2>Este mes estás libre</h2>
+      <p>No tienes zona de limpieza asignada este mes.</p>
+      <img class="mascota" src="img/mascota/saludo.png" alt="" aria-hidden="true" />
+    }
+  </section>
+
+  <!-- Lo que te toca -->
+  <section class="card">
+    <div class="card-t"><span class="ico"><mat-icon>task_alt</mat-icon></span><h2>Lo que te toca</h2></div>
+    @for (t of tareas; track $index) {
+      <a class="fila" [routerLink]="t.link">
+        <span class="ico" [class]="'ico ' + t.color"><mat-icon>{{ t.icono }}</mat-icon></span>
+        <span class="txt"><b>{{ t.titulo }}</b><small>{{ t.detalle }}</small></span>
+        <span class="chip" [class]="'chip ' + t.chipColor">{{ t.chip }}</span>
+        <mat-icon class="flecha">chevron_right</mat-icon>
+      </a>
+    } @empty {
+      <div class="vacio"><img src="img/mascota/saludo.png" alt="" aria-hidden="true" />{{ cargando ? 'Cargando…' : 'No tienes nada pendiente. ¡Bien hecho!' }}</div>
+    }
+  </section>
+
+  <!-- Hoy se come -->
+  <section class="card">
+    <div class="card-t"><span class="ico dur"><mat-icon>restaurant</mat-icon></span><h2>Hoy se come</h2><a routerLink="/cocina/menu">Ver menú</a></div>
+    @if (platoHoy) {
+      <div class="plato"><b>{{ platoHoy }}</b><small>Almuerzo</small></div>
+    } @else {
+      <div class="vacio">Todavía no hay menú publicado para hoy.</div>
+    }
+  </section>
+
+  <!-- Avisos -->
+  <section class="card">
+    <div class="card-t"><span class="ico oro"><mat-icon>notifications</mat-icon></span><h2>Avisos</h2><a routerLink="/avisos">Ver todos</a></div>
+    @for (a of avisos.slice(0, 3); track a.idAviso) {
+      <a class="aviso" routerLink="/avisos">
+        <span class="txt"><b>{{ a.titulo }}</b><small>{{ hace(a.fechaPublicacion) }}</small></span>
+        @if (!leidos.has(a.idAviso)) { <span class="chip c-oro">Nuevo</span> }
+      </a>
+    } @empty {
+      <div class="vacio">No hay avisos por ahora.</div>
+    }
+  </section>
+
+  <!-- Tu semana -->
+  <section class="card ancho">
+    <div class="card-t"><h2>Tu semana</h2><span class="rango">{{ rangoSemana }}</span></div>
+    <div class="semana">
+      @for (d of semana; track d.fecha) {
+        <div class="dia" [class.hoy]="d.esHoy">
+          <small>{{ d.corto }}</small>
+          <b>{{ d.num }}</b>
+          @for (e of d.etiquetas; track $index) { <span class="chip" [class]="'chip ' + e.color">{{ e.texto }}</span> }
+        </div>
+      }
+    </div>
+  </section>
+</div>

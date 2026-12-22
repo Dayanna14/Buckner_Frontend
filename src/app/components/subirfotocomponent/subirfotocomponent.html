@@ -1,0 +1,21 @@
+<div class="subir">
+  @if (url) {
+    <div class="vista">
+      <img [src]="url" alt="Foto subida" />
+      @if (!deshabilitado) {
+        <button type="button" class="quitar" (click)="cambiar('')" aria-label="Quitar foto"><mat-icon>close</mat-icon></button>
+      }
+    </div>
+    <p class="ok"><mat-icon>check_circle</mat-icon> Foto subida</p>
+  } @else if (cloud.configurado) {
+    <label class="boton" [class.ocupado]="subiendo || deshabilitado">
+      <mat-icon>{{ subiendo ? 'hourglass_top' : 'photo_camera' }}</mat-icon>
+      {{ subiendo ? 'Subiendo foto…' : 'Tomar o elegir foto' }}
+      <input type="file" accept="image/*" capture="environment" (change)="elegida($event)" [disabled]="subiendo || deshabilitado" hidden />
+    </label>
+    @if (error) { <p class="error">{{ error }}</p> }
+  } @else {
+    <!-- Sin Cloudinary configurado: se pega el link como antes -->
+    <input class="link" type="url" [ngModel]="url" (ngModelChange)="cambiar($event)" [disabled]="deshabilitado" placeholder="Link de la foto (opcional)" />
+  }
+</div>

@@ -1,555 +1,152 @@
-/* ===== Barra lateral (ADMIN) ===== */
+/* ===== Esqueleto igual al mockup de Figma =====
+   Laptop (desde 1024 px): menú lateral de 250 px.
+   Tablet y celular: barra de arriba + pestañas abajo. */
+
+:host {
+  --m-noche: linear-gradient(180deg, #1d1f5a 0%, #2d1f44 100%);
+  --m-lavanda: #cba2ea;
+  --m-durazno: #ed9e6f;
+  --m-niebla: #d9d6f2;
+  --m-indigo: #1d1f5a;
+  --m-morado: #6b52c7;
+  --m-morado-suave: #efeafe;
+  --m-gris: #999cb8;
+  --m-brillo: linear-gradient(135deg, #91d2f4 0%, #cba2ea 50%, #ed9e6f 100%);
+}
+
+/* Marca: "Red ✦ Beca" + rol */
+.marca { display: flex; flex-direction: column; gap: 2px; text-decoration: none; }
+.logo { font-family: 'Fraunces', serif; font-weight: 700; color: var(--m-lavanda); line-height: 1.1; white-space: nowrap; }
+.estrella { color: var(--m-durazno); margin: 0 6px; font-size: 0.7em; vertical-align: 0.12em; }
+.rol { font-family: 'Nunito', sans-serif; font-weight: 900; letter-spacing: 0.12em; color: var(--m-durazno); }
+
+.avatar {
+  display: inline-grid; place-items: center; flex: none;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--m-brillo); color: var(--m-indigo);
+  font-family: 'Fraunces', serif; font-weight: 700; font-size: 14px; text-decoration: none;
+}
+
+/* ===== Menú lateral (laptop) ===== */
 .lateral {
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  z-index: 10;
-  width: 232px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 20px 14px;
-  background: var(--rb-medianoche);
-  border-right: 1px solid rgba(159, 179, 209, 0.12);
+  position: fixed; inset: 0 auto 0 0; z-index: 900;
+  width: 250px; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 28px 16px 16px;
+  background: var(--m-noche); color: #fff;
   overflow-y: auto;
 }
-.marca {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 18px;
-  color: inherit;
-  text-decoration: none;
-}
-.logo-casa {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: var(--rb-boton-brillo);
-  color: var(--rb-medianoche);
-  font-size: 18px;
-}
-.marca-nombre {
-  display: block;
-  font: 700 18px 'Fraunces', serif;
-}
-.marca-sub {
-  display: block;
-  font-size: 11px;
-  color: var(--rb-gris-lunar);
-}
-.grupo {
-  margin: 14px 10px 6px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--rb-gris-lunar);
-}
+.lateral .marca { padding: 0 2px 22px; }
+.lateral .logo { font-size: 26px; }
+.lateral .rol { font-size: 11px; }
+
+.opciones { display: flex; flex-direction: column; gap: 6px; }
 .opcion {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  color: var(--rb-niebla);
-  font-weight: 600;
-  text-decoration: none;
-  transition: background 0.2s ease;
+  display: flex; align-items: center; gap: 12px;
+  min-height: 46px; padding: 0 14px; border-radius: 14px; box-sizing: border-box;
+  color: #fff; text-decoration: none; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 16px;
+  transition: background 0.15s;
 }
-.opcion mat-icon {
-  font-size: 20px;
-  width: 20px;
-  height: 20px;
+.opcion mat-icon { font-size: 22px; width: 22px; height: 22px; }
+.opcion .texto { flex: 1; }
+.opcion:hover { background: rgba(255, 255, 255, 0.06); }
+.opcion.activa { background: rgba(203, 162, 234, 0.18); font-weight: 800; }
+.opcion:focus-visible, .pestana:focus-visible, .ayuda:focus-visible, .perfil-link:focus-visible { outline: 2px solid var(--m-lavanda); outline-offset: 2px; }
+
+.contador {
+  min-width: 24px; padding: 2px 8px; box-sizing: border-box; border-radius: 99px; text-align: center;
+  background: var(--m-durazno); color: var(--m-indigo); font-weight: 900; font-size: 12px;
 }
-.opcion:hover {
-  background: rgba(203, 162, 234, 0.1);
-}
-.opcion.activa {
-  background: var(--rb-boton-brillo);
-  color: var(--rb-medianoche);
-  font-weight: 800;
-  box-shadow: 0 0 18px rgba(203, 162, 234, 0.4);
-}
-.pie {
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 16px;
-}
-.usuaria {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.avatar {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--rb-boton-brillo);
-  color: var(--rb-medianoche);
-  font-weight: 700;
-}
-.usuaria-nombre {
-  display: block;
-  font-weight: 700;
-}
-.usuaria-rol {
-  display: block;
-  font-size: 12px;
-  color: var(--rb-gris-lunar);
+.seccion {
+  margin: 18px 2px 4px; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 11px;
+  letter-spacing: 0.12em; color: var(--m-niebla);
 }
 
-/* ===== Barra de abajo (DELEGADA y USUARIA) ===== */
-.abajo {
-  position: fixed;
-  left: 50%;
-  bottom: 12px;
-  z-index: 10;
-  transform: translateX(-50%);
-  width: calc(100% - 24px);
-  max-width: 456px;
-  box-sizing: border-box;
-  display: flex;
-  justify-content: space-around;
-  padding: 8px;
-  border: 1px solid rgba(203, 162, 234, 0.2);
-  border-radius: 22px;
-  background: rgba(16, 28, 41, 0.92);
-  backdrop-filter: blur(10px);
+.pie { margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.ayuda {
+  display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff; text-decoration: none;
 }
-.tab {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-width: 56px;
-  padding: 6px 8px;
-  border-radius: 14px;
-  color: var(--rb-gris-lunar);
-  font-size: 11px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.tab.activa {
-  background: var(--rb-boton-brillo);
-  color: var(--rb-medianoche);
-  box-shadow: 0 0 16px rgba(237, 158, 111, 0.4);
-}
+.ayuda-titulo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
+.ayuda-titulo mat-icon { color: var(--m-durazno); font-size: 20px; width: 20px; height: 20px; }
+.ayuda-texto { color: var(--m-niebla); font-weight: 600; font-size: 12px; line-height: 1.35; }
 
-/* ===== Chicas: en celular y tablet barra de abajo, en computadora barra lateral ===== */
-.lateral-chicas {
-  display: none;
+.perfil {
+  display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
 }
-@media (min-width: 1024px) {
-  .lateral-chicas {
-    display: flex;
+.perfil-link { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; color: #fff; text-decoration: none; }
+.perfil-datos { display: flex; flex-direction: column; min-width: 0; }
+.nombre { font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sub { color: var(--m-niebla); font-weight: 600; font-size: 12px; }
+.salir {
+  display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--m-niebla); cursor: pointer;
+}
+.salir:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+
+/* ===== Barra de arriba y pestañas (tablet y celular) ===== */
+.arriba, .pestanas { display: none; }
+
+@media (max-width: 1023px) {
+  .lateral { display: none; }
+
+  .arriba {
+    position: fixed; inset: 0 0 auto 0; z-index: 900;
+    display: flex; align-items: center; gap: 10px;
+    height: 64px; padding: 0 18px; box-sizing: border-box;
+    background: var(--m-noche);
   }
-  .abajo {
-    display: none;
+  .arriba .marca { flex: 1; flex-direction: row; align-items: center; gap: 10px; }
+  .arriba .logo { font-size: 22px; }
+  .arriba .rol { font-size: 10px; }
+  .campana {
+    position: relative; display: grid; place-items: center;
+    width: 40px; height: 40px; border-radius: 12px;
+    background: rgba(255, 255, 255, 0.12); color: #fff; text-decoration: none;
   }
+  .campana mat-icon { font-size: 20px; width: 20px; height: 20px; }
+  .punto { position: absolute; top: 7px; right: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--m-durazno); border: 2px solid #232052; }
+
+  .pestanas {
+    position: fixed; inset: auto 0 0 0; z-index: 900;
+    display: flex; justify-content: space-around; gap: 4px;
+    padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+    background: #fff; box-shadow: 0 -6px 24px rgba(29, 31, 90, 0.08);
+  }
+  .pestana {
+    flex: 1; max-width: 96px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 6px 4px; border-radius: 14px;
+    color: var(--m-gris); text-decoration: none; font-weight: 700; font-size: 11px;
+  }
+  .pestana mat-icon { font-size: 22px; width: 22px; height: 22px; }
+  .pestana.activa { background: var(--m-morado-suave); color: var(--m-morado); font-weight: 900; }
 }
 
-/* ===== Asistenta en celular y tablet: barra de arriba con ☰ ===== */
-.barra-arriba,
-.velo {
-  display: none;
+/* Tablet: barra más alta y aireada */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .arriba { height: 72px; padding: 0 32px; }
+}
+
+/* ===== Yady ===== */
+.yady-boton {
+  position: fixed; right: 32px; bottom: 32px; z-index: 950;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 20px 8px 8px; border: 0; border-radius: 99px;
+  background: var(--m-indigo); color: #fff; cursor: pointer;
+  font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px;
+  box-shadow: 0 10px 28px rgba(51, 26, 128, 0.3);
+}
+.yady-avatar {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, #73b8f5 0%, #9e73eb 55%, #f28c73 100%); font-size: 20px;
 }
 @media (max-width: 1023px) {
-  .barra-arriba {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 11;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 56px;
-    padding: 0 8px;
-    background: var(--rb-medianoche);
-    border-bottom: 1px solid rgba(159, 179, 209, 0.12);
-  }
-  .lateral:not(.lateral-chicas) {
-    top: 56px;
-    transform: translateX(-100%);
-    transition: transform 0.25s ease;
-  }
-  .lateral.abierta {
-    transform: none;
-    box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
-  }
-  .lateral:not(.lateral-chicas) .marca {
-    display: none;
-  }
-  .velo {
-    position: fixed;
-    inset: 56px 0 0 0;
-    z-index: 9;
-    display: block;
-    background: rgba(10, 16, 28, 0.6);
-  }
+  .yady-boton { right: 18px; bottom: calc(96px + env(safe-area-inset-bottom)); padding: 0; border: 3px solid #fff; }
+  .yady-boton .yady-avatar { width: 52px; height: 52px; font-size: 24px; }
+  .yady-texto { display: none; }
 }
 
-/* ===== Detalles del Figma: numeritos, tarjeta "App de las chicas" y barra de arriba ===== */
-.numerito {
-  margin-left: auto;
-  display: grid;
-  place-items: center;
-  min-width: 22px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 8px;
-  background: rgba(248, 113, 113, 0.18);
-  color: var(--rb-error);
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.tarjeta-app {
-  margin: 18px 2px 0;
-  padding: 14px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--rb-indigo), var(--rb-azul-estrella));
-  box-shadow: 0 0 22px rgba(40, 104, 198, 0.35);
-}
-.tarjeta-app p {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 4px;
-  font-weight: 800;
-}
-.tarjeta-app p mat-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-}
-.tarjeta-app small {
-  display: block;
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--rb-niebla);
-}
-.tarjeta-app button {
-  margin-top: 10px;
-  padding: 7px 14px;
-  border: 0;
-  border-radius: 10px;
-  background: #fff;
-  color: var(--rb-indigo);
-  font: 800 13px 'Nunito', sans-serif;
-  cursor: pointer;
-}
-.arriba-compu {
-  display: none;
-}
-@media (min-width: 1024px) {
-  .arriba-compu {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    box-sizing: border-box;
-    max-width: 1180px;
-    margin-left: calc(232px + max(0px, (100vw - 232px - 1180px) / 2));
-    padding: 20px 24px 0;
-  }
-  .buscador {
-    position: relative;
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 44px;
-    padding: 0 14px;
-    border-radius: 14px;
-    background: rgba(16, 28, 41, 0.7);
-    border: 1px solid rgba(159, 179, 209, 0.14);
-    color: var(--rb-gris-lunar);
-  }
-  .buscador input {
-    flex: 1;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    color: var(--rb-niebla);
-    font: 500 14px 'Nunito', sans-serif;
-  }
-  .resultados {
-    position: absolute;
-    top: 50px;
-    left: 0;
-    right: 0;
-    z-index: 20;
-    padding: 6px;
-    border-radius: 14px;
-    background: var(--rb-indigo-profundo);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-  }
-  .resultados button {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    padding: 10px 12px;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--rb-niebla);
-    font: 600 14px 'Nunito', sans-serif;
-    text-align: left;
-    cursor: pointer;
-  }
-  .resultados button:hover,
-  .resultados button.elegido {
-    background: rgba(203, 162, 234, 0.12);
-  }
-  .atajo {
-    flex-shrink: 0;
-    padding: 2px 8px;
-    border-radius: 6px;
-    border: 1px solid rgba(159, 179, 209, 0.25);
-    color: var(--rb-gris-lunar);
-    font: 600 11px 'JetBrains Mono', monospace;
-  }
-  .fecha-chip-viejo {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 44px;
-    padding: 0 14px;
-    border-radius: 14px;
-    background: rgba(16, 28, 41, 0.7);
-    border: 1px solid rgba(159, 179, 209, 0.14);
-    color: var(--rb-niebla);
-    font-weight: 700;
-    font-size: 14px;
-    text-transform: capitalize;
-    text-decoration: none;
-  }
-  .fecha-chip mat-icon {
-    font-size: 18px;
-    width: 18px;
-    height: 18px;
-    color: var(--rb-durazno);
-  }
-  .campana {
-    position: relative;
-    padding: 0 10px;
-  }
-  .campana .punto {
-    position: absolute;
-    top: 9px;
-    right: 9px;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--rb-error);
-    box-shadow: 0 0 8px var(--rb-error);
-  }
-}
-
-/* ===== Barra lateral igual al Figma (asistenta, delegada y chicas) ===== */
-.lateral {
-  width: 240px;
-  padding: 22px 16px;
-  background: rgba(16, 28, 41, 0.55);
-  backdrop-filter: blur(12px);
-  border-right: 1px solid rgba(159, 179, 209, 0.1);
-}
-.lateral .logo-casa {
-  font-size: 20px;
-  background: linear-gradient(135deg, var(--rb-azul-estrella), var(--rb-lavanda));
-}
-.lateral .marca-nombre {
-  font-size: 19px;
-}
-.lateral .grupo {
-  margin: 16px 12px 6px;
-  font-size: 11px;
-  letter-spacing: 0.5px;
-}
-.lateral .opcion {
-  padding: 11px 14px;
-  font-weight: 600;
-}
-.emoji {
-  width: 22px;
-  font-size: 17px;
-  line-height: 1;
-  text-align: center;
-}
-.numerito {
-  background: rgba(81, 47, 92, 0.9);
-  color: var(--rb-durazno);
-}
-.opcion.activa .numerito {
-  background: rgba(16, 28, 41, 0.25);
-  color: var(--rb-medianoche);
-}
-.numerito.amarillo {
-  background: rgba(250, 204, 21, 0.2);
-  color: var(--rb-atencion);
-}
-@media (min-width: 1024px) {
-  .arriba-compu {
-    margin-left: calc(240px + max(0px, (100vw - 240px - 1180px) / 2));
-    padding-top: 22px;
-  }
-  .buscador {
-    border-radius: 12px;
-    background: rgba(16, 28, 41, 0.6);
-  }
-  .chip-arriba {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 44px;
-    padding: 0 16px;
-    border-radius: 12px;
-    background: rgba(16, 28, 41, 0.6);
-    border: 1px solid rgba(159, 179, 209, 0.16);
-    color: var(--rb-niebla);
-    font: 700 14px 'Nunito', sans-serif;
-    text-transform: capitalize;
-    text-decoration: none;
-    cursor: pointer;
-  }
-  .chip-arriba .emoji {
-    width: auto;
-    font-size: 15px;
-  }
-  .yady {
-    padding: 0 14px 0 6px;
-    border: 1.5px solid transparent;
-    background:
-      linear-gradient(rgba(29, 31, 90, 0.95), rgba(29, 31, 90, 0.95)) padding-box,
-      var(--rb-boton-brillo) border-box;
-    box-shadow: 0 0 16px rgba(203, 162, 234, 0.3);
-  }
-  .yady-avatar {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: var(--rb-boton-brillo);
-    color: var(--rb-medianoche);
-    font-size: 14px;
-  }
-  .campana {
-    padding: 0 13px;
-  }
-}
-
-/* Yady: botón en la barra de arriba del celular (asistenta) */
-.yady-movil {
-  margin-left: auto;
-  width: 36px; height: 36px; border: none; border-radius: 50%;
-  background: var(--rb-boton-brillo); color: var(--rb-medianoche); font-size: 16px; cursor: pointer;
-}
-/* Yady: botón flotante de las chicas */
-.yady-flotante {
-  position: fixed; right: 18px; bottom: 84px; z-index: 50;
-  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
-  background: var(--rb-boton-brillo); color: var(--rb-medianoche); font-size: 22px; text-decoration: none;
-  box-shadow: 0 0 22px rgba(203, 162, 234, 0.55);
-}
-@media (min-width: 1024px) {
-  .yady-flotante { bottom: 24px; right: 24px; }
-}
-
-/* Chica y delegada en computadora: barra de arriba alineada con sus páginas */
-@media (min-width: 1024px) {
-  .arriba-chicas {
-    max-width: none;
-    margin-left: 240px;
-    padding: 22px max(40px, calc((100vw - 240px - 1240px) / 2)) 0;
-  }
-  .yady-flotante { display: none; }
-}
-.grupo-delegada { color: var(--rb-lavanda); }
-
-/* ===== Diseño del mockup (RedBeca_logos/mockups/app.html): va al final para ganar a lo anterior ===== */
-.lateral {
-  width: 250px;
-  padding: 24px 16px;
-  gap: 4px;
-  background: linear-gradient(180deg, #1d1f5a, #2d1f44);
-  border-right: 0;
-  color: var(--rb-niebla);
-  font-family: Nunito, sans-serif;
-}
-.marca { flex-direction: column; align-items: flex-start; gap: 0; margin-bottom: 20px; padding: 0 10px; }
-.logo-rb {
-  font: 700 26px 'Fraunces', serif;
-  background: linear-gradient(90deg, #91d2f4, #cba2ea 50%, #ed9e6f);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.logo-rb span { font-size: 17px; vertical-align: middle; }
-.rol-rb { margin-top: 4px; font-size: 10px; letter-spacing: 3px; font-weight: 800; color: #f2c38b; }
-.lateral .grupo { margin: 12px 12px 4px; font-size: 10px; letter-spacing: 2px; color: #9fb3d1; opacity: .8; }
-.lateral .opcion {
-  position: relative;
-  gap: 12px;
-  padding: 11px 12px;
-  border-radius: 14px;
-  font-weight: 700;
-  font-size: 15px;
-  color: #c5cde6;
-  box-shadow: none;
-}
-.lateral .opcion mat-icon { font-size: 21px; width: 21px; height: 21px; }
-.lateral .opcion:hover { background: rgba(203, 162, 234, .1); }
-.lateral .opcion.activa { background: rgba(203, 162, 234, .18); color: #fff; font-weight: 700; box-shadow: none; }
-.lateral .opcion.activa::before {
-  content: '';
-  position: absolute;
-  left: -16px;
-  top: 8px;
-  bottom: 8px;
-  width: 4px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #91d2f4, #cba2ea 50%, #ed9e6f);
-}
-.lateral .numerito { margin-left: auto; background: #ed9e6f; color: #1d1f5a; font-size: 11px; font-weight: 800; border-radius: 20px; padding: 2px 8px; }
-.lateral .pie {
-  margin-top: auto;
-  gap: 6px;
-  background: rgba(255, 255, 255, .07);
-  border-radius: 16px;
-  padding: 12px;
-}
-.lateral .avatar { width: 40px; height: 40px; font: 700 15px 'Fraunces', serif; color: #1d1f5a; background: linear-gradient(90deg, #91d2f4, #cba2ea 50%, #ed9e6f); flex: none; }
-.lateral .usuaria-nombre { color: #fff; font-weight: 800; }
-.lateral .usuaria-rol { color: #9fb3d1; }
-.lateral .pie a, .lateral .pie button { color: #c5cde6; }
-@media (min-width: 1024px) {
-  .chip-arriba {
-    background: #fff;
-    color: #5b5f86;
-    border: 0;
-    border-radius: 14px;
-    font-weight: 700;
-    box-shadow: 0 4px 14px rgba(63, 51, 129, .1);
-  }
-  .buscador { background: #fff; border-color: #ece6f6; color: #1d1f3a; box-shadow: 0 4px 14px rgba(63, 51, 129, .08); }
-  .buscador input { color: #1d1f3a; }
-}
-.lateral { overflow-x: hidden; }
-.lateral .pie { gap: 2px; }
-.lateral .usuaria { flex: 1; min-width: 0; }
-.lateral .usuaria > span:last-child { min-width: 0; overflow: hidden; }
-.lateral .usuaria-nombre, .lateral .usuaria-rol { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lateral .pie .mat-mdc-icon-button { width: 34px; height: 34px; padding: 5px; flex: none; }
-.lateral a.usuaria { color: inherit; text-decoration: none; border-radius: 12px; }
+.velo { position: fixed; inset: 0; z-index: 990; background: rgba(29, 31, 90, 0.18); }

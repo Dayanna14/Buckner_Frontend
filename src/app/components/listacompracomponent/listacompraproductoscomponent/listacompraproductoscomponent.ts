@@ -56,7 +56,7 @@ export class Listacompraproductoscomponent implements OnInit {
 
   ngOnInit(): void {
     this.form = this.fb.group({
-      productoIdProducto: ['', [Validators.required]],
+      idProducto: ['', [Validators.required]],
       cantidad: [null, [Validators.required, Validators.min(0)]],
       precioUnitario: [null, [Validators.min(0)]],
       estado: ['PENDIENTE', [Validators.required]],
@@ -90,8 +90,8 @@ export class Listacompraproductoscomponent implements OnInit {
     const v = this.form.value;
     const dto: ItemListaCompraInsertDTO = {
       idItem: 0,
-      listaIdLista: this.id,
-      productoIdProducto: Number(v.productoIdProducto),
+      idLista: this.id,
+      idProducto: Number(v.idProducto),
       cantidad: Number(v.cantidad ?? 0),
       precioUnitario: v.precioUnitario === null || v.precioUnitario === '' ? null : Number(v.precioUnitario),
       estado: v.estado ?? '',
@@ -101,7 +101,7 @@ export class Listacompraproductoscomponent implements OnInit {
       next: () => {
         this.guardando = false;
         this.notificar('Agregado correctamente', 'exito');
-        formDir.resetForm({ productoIdProducto: '', cantidad: null, precioUnitario: null, estado: 'PENDIENTE' });
+        formDir.resetForm({ idProducto: '', cantidad: null, precioUnitario: null, estado: 'PENDIENTE' });
         this.listar();
       },
       error: err => {

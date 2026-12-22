@@ -1,5 +1,5 @@
 import { UsersListDTO } from '../../models/UsersListDTO';
-import { Opcion } from '../../shared/crud/crud';
+import { Opcion } from '../crudcomponent/crudcomponent';
 
 // Estados del período (entidad PeriodoDelegada)
 export const ESTADOS_PERIODO: Opcion[] = [

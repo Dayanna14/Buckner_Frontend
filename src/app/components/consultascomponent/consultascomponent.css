@@ -1,0 +1,28 @@
+/* Consultas: piezas comunes en styles.css */
+.cap { text-transform:capitalize; }
+.barra-p { align-items:center; margin-bottom:var(--gap); }
+.rango { display:inline-flex; align-items:center; gap:6px; font:600 13px Nunito,sans-serif; color:var(--c-gris); margin-left:auto; }
+.rango input { padding:6px 8px; border:1px solid var(--c-borde); border-radius:8px; font:600 13px Nunito,sans-serif; color:var(--c-texto); background:#fff; }
+.ico.rojo { background:#fde4e1; color:#c0392b; }
+.enlace-f { text-decoration:none; color:inherit; }
+.enlace-f:hover { background:var(--c-morado-suave); }
+.flecha { color:var(--c-gris); }
+.barra-f { display:grid; grid-template-columns:minmax(90px,150px) 1fr auto; align-items:center; gap:10px; font:600 13px Nunito,sans-serif; color:var(--c-texto); }
+.barra-f .et { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.barra-f b { font-weight:800; white-space:nowrap; }
+.pista { height:10px; border-radius:6px; background:var(--c-fila); overflow:hidden; }
+.relleno { display:block; height:100%; border-radius:6px; background:var(--c-morado); }
+.relleno.rojo { background:#e07a6b; }
+.relleno.verde { background:#4caf87; }
+.var { margin-left:6px; font-size:12px; color:#2e9e6b; }
+.var.sube { color:#c0392b; }
+.tabla-w { overflow-x:auto; }
+.tabla { width:100%; border-collapse:collapse; font:600 13px Nunito,sans-serif; color:var(--c-texto); }
+.tabla th { text-align:left; font-weight:800; font-size:12px; color:var(--c-gris); text-transform:capitalize; padding:6px 8px; border-bottom:1px solid var(--c-borde); }
+.tabla td { padding:6px 8px; border-bottom:1px solid var(--c-fila); }
+.tabla tr.alto td:first-child { box-shadow:inset 3px 0 0 #e07a6b; }
+.tabla tr.bajo td:first-child { box-shadow:inset 3px 0 0 #91d2f4; }
+.leyenda { margin:0; display:flex; align-items:center; gap:6px; font:600 12px Nunito,sans-serif; color:var(--c-gris); }
+.pt { width:10px; height:10px; border-radius:3px; display:inline-block; margin-left:8px; }
+.pt.alto { background:#e07a6b; } .pt.bajo { background:#91d2f4; }
+@media (max-width:600px) { .rango { margin-left:0; } }

@@ -1,0 +1,36 @@
+<main class="pagina pagina-clara">
+  <a class="volver-pag" routerLink="/gastos"><mat-icon>chevron_left</mat-icon>Gastos y reportes</a>
+  <h1 class="titulo-pag">Todos los gastos</h1>
+  <p class="sub-pag"><span class="cap">{{ nombreMes(mes) }}</span> · {{ total | currency: 'PEN' : 'S/ ' : '1.2-2' }} en {{ activos === 1 ? '1 gasto' : activos + ' gastos' }}{{ filtrados.length > activos ? ' (' + (filtrados.length - activos === 1 ? '1 anulado' : (filtrados.length - activos) + ' anulados') + ')' : '' }}.</p>
+
+  <div class="filtros">
+    @for (m of meses; track m) { <button class="filtro cap" [class.activo]="mes === m" (click)="elegirMes(m)">{{ nombreMes(m) }}</button> }
+  </div>
+  <div class="filtros">
+    <button class="filtro" [class.activo]="categoria === null" (click)="categoria = null">Todas</button>
+    @for (c of categorias; track c.idCategoria) { <button class="filtro" [class.activo]="categoria === c.idCategoria" (click)="categoria = c.idCategoria">{{ c.nombre }}</button> }
+  </div>
+  <div class="filtros">
+    <button class="filtro" [class.activo]="responsable === null" (click)="responsable = null">Todas las responsables</button>
+    @for (r of responsables; track r.id) { <button class="filtro" [class.activo]="responsable === r.id" (click)="responsable = r.id">{{ r.apodo }}</button> }
+    <button class="filtro pend" [class.activo]="soloPendientes" (click)="soloPendientes = !soloPendientes"><mat-icon>pending_actions</mat-icon>Por revisar · {{ porRevisar }}</button>
+  </div>
+
+  <section class="tarj">
+    @for (g of filtrados; track g.idGasto) {
+      <a class="fila-m enlace-f" [class.anulado]="g.estado === 'ANULADO'" [routerLink]="['/gastos/detalle', g.idGasto]">
+        <span class="ico verde"><mat-icon>attach_money</mat-icon></span>
+        <span class="txt"><strong>{{ g.concepto }}</strong><small>{{ g.fecha | date: 'd MMM' }} · {{ nombres.get(g.idCategoria) ?? 'Otros' }}@if (g.apodoRegistradoPor) { · {{ g.apodoRegistradoPor }} }</small></span>
+        @if (g.estado === 'ANULADO') { <span class="chip-m rojo">Anulado</span> } @else if (pendiente(g)) { <span class="chip-m amarillo">Por revisar</span> } @else if (g.estado === 'CORREGIDO') { <span class="chip-m">Corregido</span> }
+        <strong class="monto">{{ g.monto | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong>
+      </a>
+    } @empty {
+      <p class="vacio-m">{{ cargando ? 'Cargando…' : 'No hay gastos en este mes.' }}</p>
+    }
+  </section>
+
+  <div class="botones-m pie">
+    <a class="btn-m" routerLink="/gastos/registrar"><mat-icon>add</mat-icon>Registrar gasto</a>
+    <button class="btn-m sec" (click)="descargar()" [disabled]="!filtrados.length"><mat-icon>download</mat-icon>Descargar Excel</button>
+  </div>
+</main>

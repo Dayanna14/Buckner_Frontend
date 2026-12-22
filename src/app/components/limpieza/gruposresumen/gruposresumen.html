@@ -1,62 +1,43 @@
-<main class="pagina">
-  <app-pestanas [pestanas]="pestanas"></app-pestanas>
-  <div class="top">
-    <div>
-      <h1>Grupos y actividades</h1>
-      <p>Quiénes forman cada grupo y qué zonas tienen este periodo.</p>
-    </div>
-  </div>
+<main class="pagina pagina-clara">
+  <a class="volver-pag" routerLink="/turnos"><mat-icon>arrow_back</mat-icon>Limpieza</a>
+  <h1 class="titulo-pag">Agrupación de {{ nombreMes(mes) }}</h1>
+  <p class="sub-pag">Quiénes limpian juntas y qué zonas les tocan. La app arma los grupos sola cada mes.</p>
 
   <div class="grupos">
     @for (t of tarjetas(); track t.g.idGrupo) {
-      <a class="grupo" [class]="'grupo ' + t.color" routerLink="/grupos/zonas">
-        <div class="g-cab">
-          <h2>{{ t.g.nombre }}</h2>
-          <span class="tag">ESFUERZO {{ t.esfuerzo }}</span>
-        </div>
-        <p class="rango">{{ rango(t.g) }}</p>
+      <a class="tarj grupo" routerLink="/grupos/zonas">
+        <div class="tarj-t"><span class="ico" [class.naranja]="$index % 3 === 1" [class.verde]="$index % 3 === 2"><mat-icon>groups</mat-icon></span><h2>{{ t.g.nombre }}</h2><span class="chip-m">Esfuerzo {{ t.esfuerzo }}</span></div>
+        <p class="detalle">{{ rango(t.g) }}</p>
         <div class="miembros">
           @for (m of t.miembros; track m.id) { <span class="av">{{ iniciales(m.apodo) }}</span> }
-          <b>{{ nombres(t.miembros) }}</b>
+          <strong>{{ nombres(t.miembros) }}</strong>
         </div>
         <div class="zonas">
-          @for (z of t.zonas; track z.idZona) { <span class="tag">{{ z.nombre }}</span> } @empty { <span class="sin">Sin zonas: agrégalas en "Zonas por grupo".</span> }
+          @for (z of t.zonas; track z.idZona) { <span class="chip-m morado">{{ z.nombre }}</span> } @empty { <span class="detalle">Sin zonas todavía.</span> }
         </div>
       </a>
+    } @empty {
+      <p class="vacio-m">{{ cargando() ? 'Cargando…' : 'Aún no hay grupos este mes.' }}</p>
     }
-    <a class="grupo nuevo" routerLink="/grupos/grupos" [queryParams]="{ nuevo: 1 }">
-      <mat-icon>group_add</mat-icon>
-      <b>Nuevo grupo</b>
-    </a>
+    <a class="tarj grupo nuevo" routerLink="/grupos/grupos" [queryParams]="{ nuevo: 1 }"><mat-icon>group_add</mat-icon><strong>Nuevo grupo</strong></a>
   </div>
 
-  <section class="c part">
-    <div class="c-cab">
-      <span class="ico ver"><mat-icon>volunteer_activism</mat-icon></span>
-      <div><h2>Participación en actividades</h2><p>Quién entra en cada rotación</p></div>
-    </div>
+  <section class="tarj">
+    <div class="tarj-t"><span class="ico verde"><mat-icon>volunteer_activism</mat-icon></span><h2>¿Quién entra en cada rotación?</h2></div>
     <div class="tabla">
-      <table>
-        <thead>
-          <tr><th scope="col">Usuaria</th>@for (a of actividades; track a) { <th scope="col" class="cen">{{ nombreAct[a] }}</th> }</tr>
-        </thead>
-        <tbody>
-          @for (u of filas(); track u.id) {
-            <tr>
-              <td><b>{{ u.apodo }}</b></td>
-              @for (a of actividades; track a) {
-                <td class="cen">
-                  <button type="button" class="sw" role="switch" [class.on]="participa(u, a)" [attr.aria-checked]="participa(u, a)"
-                    [attr.aria-label]="u.apodo + ' participa en ' + nombreAct[a]" [disabled]="guardando() === u.id + '-' + a" (click)="alternar(u, a)"></button>
-                </td>
-              }
-            </tr>
-          } @empty {
-            <tr><td colspan="5" class="vacio">{{ cargando() ? 'Cargando…' : 'No hay usuarias activas.' }}</td></tr>
+      <div class="fila cab"><span>Usuaria</span>@for (a of actividades; track a) { <span class="cen">{{ nombreAct[a] }}</span> }</div>
+      @for (u of filas(); track u.id) {
+        <div class="fila">
+          <span class="nom"><span class="av">{{ iniciales(u.apodo) }}</span>{{ u.apodo }}</span>
+          @for (a of actividades; track a) {
+            <span class="cen"><button type="button" class="sw" role="switch" [class.on]="participa(u, a)" [attr.aria-checked]="participa(u, a)"
+              [attr.aria-label]="u.apodo + ' participa en ' + nombreAct[a]" [disabled]="guardando() === u.id + '-' + a" (click)="alternar(u, a)"></button></span>
           }
-        </tbody>
-      </table>
+        </div>
+      } @empty {
+        <p class="vacio-m">{{ cargando() ? 'Cargando…' : 'No hay usuarias activas.' }}</p>
+      }
     </div>
-    <p class="ayuda-campo">Si una actividad está apagada, no se le generan turnos de ese tipo.</p>
+    <div class="nota-m gris"><mat-icon>info</mat-icon><span>Si una actividad está apagada, no se le generan turnos de ese tipo.</span></div>
   </section>
 </main>

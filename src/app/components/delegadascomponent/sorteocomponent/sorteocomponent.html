@@ -1,0 +1,58 @@
+<main class="pagina pagina-clara">
+  <a class="volver-pag" routerLink="/delegadas/resumen"><mat-icon>arrow_back</mat-icon>Delegadas</a>
+  <h1 class="titulo-pag">Sorteo de delegada</h1>
+  <p class="sub-pag">La app sortea entre las chicas que menos veces fueron delegadas. Tú decides si la aceptas.</p>
+
+  <div class="dos-col">
+    <div class="col">
+      <section class="tarj" [class.resalta]="pendiente()">
+        <div class="tarj-t"><span class="ico naranja"><mat-icon>casino</mat-icon></span><h2>{{ pendiente() ? 'Salió en el sorteo' : 'Sortear' }}</h2></div>
+        @if (pendiente(); as p) {
+          <div class="elegida">
+            <span class="avatar">{{ iniciales(p.apodoCandidata) }}</span>
+            <div><strong>{{ p.apodoCandidata }}</strong><small>Sorteada el {{ fecha(p.fechaPropuesta) }}</small></div>
+          </div>
+          @if (p.observacion) { <p class="cita">“{{ p.observacion }}”</p> }
+          <label class="campo-m"><span>Comentario (obligatorio si la rechazas)</span><textarea rows="2" maxlength="250" [(ngModel)]="motivo" placeholder="Ej.: Está en exámenes este mes."></textarea></label>
+          <div class="botones-m">
+            <button class="btn-m" [disabled]="guardando()" (click)="decidir('APROBADA')"><mat-icon>check_circle</mat-icon>Aprobar</button>
+            <button class="btn-m rojo" [disabled]="guardando()" (click)="decidir('RECHAZADA')"><mat-icon>block</mat-icon>Rechazar</button>
+            <button class="btn-m sec chico" [disabled]="guardando()" (click)="anular()">Anular sorteo</button>
+          </div>
+        } @else {
+          <p class="detalle">Entran {{ prioritarias() }} {{ prioritarias() === 1 ? 'chica' : 'chicas' }} al sorteo.</p>
+          <label class="campo-m"><span>Nota (opcional)</span><input maxlength="250" [(ngModel)]="nota" placeholder="Ej.: Delegada de febrero" /></label>
+          <button class="btn-m" [disabled]="sorteando() || !prioritarias()" (click)="sortear()"><mat-icon>casino</mat-icon>{{ sorteando() ? 'Sorteando…' : 'Sortear ahora' }}</button>
+        }
+      </section>
+
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico gris"><mat-icon>history</mat-icon></span><h2>Sorteos anteriores</h2></div>
+        @for (p of propuestas(); track p.idPropuesta) {
+          @if (p.estado !== 'PENDIENTE') {
+            <div class="fila-m">
+              <span class="txt"><strong>{{ p.apodoCandidata }}</strong><small>{{ fecha(p.fechaPropuesta) }}@if (p.decididoPor) { · decidió {{ p.decididoPor }} }@if (p.observacion) { · {{ p.observacion }} }</small></span>
+              <span class="chip-m" [class.verde]="p.estado === 'APROBADA'" [class.rojo]="p.estado === 'RECHAZADA'">{{ p.estado === 'APROBADA' ? 'Aprobada' : 'Rechazada' }}</span>
+            </div>
+          }
+        } @empty {
+          <p class="vacio-m">{{ cargando() ? 'Cargando…' : 'Todavía no hubo sorteos.' }}</p>
+        }
+      </section>
+    </div>
+
+    <section class="tarj">
+      <div class="tarj-t"><span class="ico verde"><mat-icon>groups</mat-icon></span><h2>Pueden ser delegadas</h2><span class="enl">{{ elegibles().length }}</span></div>
+      @for (e of elegibles(); track e.idUsuario) {
+        <div class="fila-m">
+          <span class="avatar chico">{{ iniciales(e.apodo) }}</span>
+          <span class="txt"><strong>{{ e.apodo }}</strong><small>{{ e.vecesDelegada === 0 ? 'Nunca fue delegada' : 'Fue delegada ' + e.vecesDelegada + (e.vecesDelegada === 1 ? ' vez' : ' veces') }}</small></span>
+          @if (e.prioritaria) { <span class="chip-m verde">Entra al sorteo</span> }
+        </div>
+      } @empty {
+        <p class="vacio-m">{{ cargando() ? 'Cargando…' : 'No hay chicas elegibles ahora.' }}</p>
+      }
+      <div class="nota-m gris"><mat-icon>info</mat-icon><span>Entran al sorteo las que menos veces fueron delegadas. El sorteo solo propone: la decisión es tuya.</span></div>
+    </section>
+  </div>
+</main>

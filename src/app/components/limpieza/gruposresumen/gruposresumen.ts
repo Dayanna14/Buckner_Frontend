@@ -2,7 +2,6 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
-import { Pestanascomponent, PESTANAS_GRUPOS } from '../../../shared/pestanas/pestanas';
 import { Grupolimpiezaservice } from '../../../services/grupolimpiezaservice';
 import { Grupozonaservice } from '../../../services/grupozonaservice';
 import { Zonasservice } from '../../../services/zonasservice';
@@ -16,18 +15,18 @@ import { ZonaDTO } from '../../../models/ZonaDTO';
 import { TurnoDTO } from '../../../models/TurnoDTO';
 import { ParticipacionActividadDTO } from '../../../models/ParticipacionActividadDTO';
 import { UsersListDTO } from '../../../models/UsersListDTO';
-import { ACTIVIDADES, NOMBRE_ACTIVIDAD, hoyISO, iniciales, textoError } from '../../../shared/usuarias-util';
-import { aISO, deISO, finDeMes, mesISO } from '../../../shared/limpieza-util';
-import { Ui } from '../../../shared/ui';
+import { ACTIVIDADES, NOMBRE_ACTIVIDAD, hoyISO, iniciales, textoError } from '../../usuarioscomponent/usuarias-util';
+import { aISO, deISO, finDeMes, mesISO, nombreMes } from '../limpieza-util';
+import { Ui } from '../../../services/uiservice';
 
 const COLORES = ['celeste', 'lavanda', 'durazno', 'oro', 'menta'];
 
 // Mockup 04_admin_10: Grupos y actividades
 @Component({
   selector: 'app-gruposresumen',
-  imports: [RouterLink, MatIconModule, Pestanascomponent],
+  imports: [RouterLink, MatIconModule],
   templateUrl: './gruposresumen.html',
-  styleUrls: ['../../../shared/modulo.css', './gruposresumen.css'],
+  styleUrl: './gruposresumen.css',
 })
 export class Gruposresumencomponent implements OnInit {
   private readonly gS = inject(Grupolimpiezaservice);
@@ -38,7 +37,7 @@ export class Gruposresumencomponent implements OnInit {
   private readonly uS = inject(Usersservice);
   private readonly rS = inject(Roleservice);
   private readonly ui = inject(Ui);
-  readonly pestanas = PESTANAS_GRUPOS;
+  readonly nombreMes = nombreMes;
   readonly actividades = ACTIVIDADES;
   readonly nombreAct = NOMBRE_ACTIVIDAD;
   readonly iniciales = iniciales;

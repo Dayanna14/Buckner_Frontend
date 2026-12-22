@@ -25,8 +25,8 @@ import { Induccioncomponent } from './components/induccioncomponent/induccioncom
 import { Induccionresumencomponent } from './components/induccioncomponent/induccionresumencomponent/induccionresumencomponent';
 import { Seguimientoscrudcomponent } from './components/induccioncomponent/seguimientoscrudcomponent/seguimientoscrudcomponent';
 import { Egresoscrudcomponent } from './components/induccioncomponent/egresoscrudcomponent/egresoscrudcomponent';
-import { Crudpaginacomponent } from './shared/crud/crudpagina';
-import { PESTANAS_ZONAS, PESTANAS_GRUPOS, PESTANAS_TURNOS } from './shared/pestanas/pestanas';
+import { Crudpaginacomponent } from './components/crudcomponent/crudpaginacomponent/crudpaginacomponent';
+import { PESTANAS_ZONAS, PESTANAS_GRUPOS, PESTANAS_TURNOS } from './components/pestanascomponent/pestanascomponent';
 import { configZonas, configItems, configCompatibilidad } from './components/limpieza/zonas.config';
 import { configGrupos, configGruposZonas, configParticipacion } from './components/limpieza/grupos.config';
 import { configTurnos, configExcepciones, configEntregas, configRevisiones, configHistorial } from './components/limpieza/turnos.config';
@@ -38,26 +38,17 @@ import { Misturnoscomponent } from './components/limpieza/misturnos/misturnos';
 import { Milimpiezacomponent } from './components/limpieza/milimpieza/milimpieza';
 import { Revisarentregacomponent } from './components/limpieza/revisarentrega/revisarentrega';
 import { Mihistorialcomponent } from './components/limpieza/mihistorial/mihistorial';
-import { Platocomponent } from './components/platocomponent/platocomponent';
-import { Platolistcomponent } from './components/platocomponent/platolistcomponent/platolistcomponent';
-import { Platoinsertcomponent } from './components/platocomponent/platoinsertcomponent/platoinsertcomponent';
-import { Platoupdatecomponent } from './components/platocomponent/platoupdatecomponent/platoupdatecomponent';
-import { Platorecetacomponent } from './components/platocomponent/platorecetacomponent/platorecetacomponent';
-import { Menumensualcomponent } from './components/menumensualcomponent/menumensualcomponent';
-import { Menumensuallistcomponent } from './components/menumensualcomponent/menumensuallistcomponent/menumensuallistcomponent';
-import { Menumensualinsertcomponent } from './components/menumensualcomponent/menumensualinsertcomponent/menumensualinsertcomponent';
-import { Menumensualupdatecomponent } from './components/menumensualcomponent/menumensualupdatecomponent/menumensualupdatecomponent';
-import { Menumensualdiascomponent } from './components/menumensualcomponent/menumensualdiascomponent/menumensualdiascomponent';
-import { Menumensualpanelcomponent } from './components/menumensualcomponent/menumensualpanelcomponent/menumensualpanelcomponent';
-import { Menumensualmescomponent } from './components/menumensualcomponent/menumensualmescomponent/menumensualmescomponent';
-import { Productocomponent } from './components/productocomponent/productocomponent';
-import { Productolistcomponent } from './components/productocomponent/productolistcomponent/productolistcomponent';
-import { Productoinsertcomponent } from './components/productocomponent/productoinsertcomponent/productoinsertcomponent';
-import { Productoupdatecomponent } from './components/productocomponent/productoupdatecomponent/productoupdatecomponent';
-import { Productobuscarcomponent } from './components/productocomponent/productobuscarcomponent/productobuscarcomponent';
-import { Productoporacabarsecomponent } from './components/productocomponent/productoporacabarsecomponent/productoporacabarsecomponent';
-import { Productopanelcomponent } from './components/productocomponent/productopanelcomponent/productopanelcomponent';
-import { Productoestadocomponent } from './components/productocomponent/productoestadocomponent/productoestadocomponent';
+import { PESTANAS_DESPENSA, PESTANAS_COCINA } from './components/pestanascomponent/pestanascomponent';
+import { configProductos, configProductosRestriccion, configInventarios, configDetalles, configMovimientos, configReportes } from './components/despensa/despensa.config';
+import { configPlatos, configVersiones, configIngredientes, configMenus, configPlatosMenu, configAprobaciones, configAtenciones } from './components/cocina/cocina.config';
+import { Productoscomponent } from './components/despensa/productos/productos';
+import { Inventariocomponent } from './components/despensa/inventario/inventario';
+import { Movimientoscomponent } from './components/despensa/movimientos/movimientos';
+import { Reportarcomponent } from './components/despensa/reportar/reportar';
+import { Platosrecetascomponent } from './components/cocina/platosrecetas/platosrecetas';
+import { Armarmenucomponent } from './components/cocina/armarmenu/armarmenu';
+import { Aprobarmenucomponent } from './components/cocina/aprobarmenu/aprobarmenu';
+import { Menusemanacomponent } from './components/cocina/menusemana/menusemana';
 import { Listacompracomponent } from './components/listacompracomponent/listacompracomponent';
 import { Listacompralistcomponent } from './components/listacompracomponent/listacompralistcomponent/listacompralistcomponent';
 import { Listacomprainsertcomponent } from './components/listacompracomponent/listacomprainsertcomponent/listacomprainsertcomponent';
@@ -83,7 +74,28 @@ import { Avisovercomponent } from './components/avisocomponent/avisovercomponent
 //   data: { roles: ['ADMIN', 'DELEGADA', 'USUARIA'] }  → todas
 //   data: { roles: ['ADMIN'] }                          → solo la asistenta
 import { Yadycomponent } from './components/yadycomponent/yadycomponent';
+import { Mascomponent } from './components/mascomponent/mascomponent';
+import { Configuracioncomponent } from './components/configuracioncomponent/configuracioncomponent';
 
+import { Gastocomponent } from './components/gastocomponent/gastocomponent';
+import { Gastoresumencomponent } from './components/gastocomponent/gastoresumencomponent/gastoresumencomponent';
+import { Gastoinsertcomponent } from './components/gastocomponent/gastoinsertcomponent/gastoinsertcomponent';
+import { Gastolistcomponent } from './components/gastocomponent/gastolistcomponent/gastolistcomponent';
+import { configCategorias } from './components/gastocomponent/gasto.config';
+
+import { Casoentregacomponent } from './components/limpieza/casoentrega/casoentrega';
+
+import { Turnoscasacomponent } from './components/limpieza/turnoscasa/turnoscasa';
+import { Cocinaresumencomponent } from './components/cocina/cocinaresumen/cocinaresumen';
+
+import { Sorteocomponent } from './components/delegadascomponent/sorteocomponent/sorteocomponent';
+import { Listacompragenerarcomponent } from './components/listacompracomponent/listacompragenerarcomponent/listacompragenerarcomponent';
+import { Listacomprarendicioncomponent } from './components/listacompracomponent/listacomprarendicioncomponent/listacomprarendicioncomponent';
+import { Listacomprarendicioneslistcomponent } from './components/listacompracomponent/listacomprarendicioneslistcomponent/listacomprarendicioneslistcomponent';
+import { Gastodetallecomponent } from './components/gastocomponent/gastodetallecomponent/gastodetallecomponent';
+import { Gastoreportecomponent } from './components/gastocomponent/gastoreportecomponent/gastoreportecomponent';
+import { Consultascomponent } from './components/consultascomponent/consultascomponent';
+import { Avisohistorialcomponent } from './components/avisocomponent/avisohistorialcomponent/avisohistorialcomponent';
 export const routes: Routes = [
   // ---------- General ----------
   { path: '', component: Bienvenidacomponent, title: 'RedBeca' },
@@ -94,8 +106,14 @@ export const routes: Routes = [
   { path: 'mi-contrasena', component: Micontrasenacomponent, canActivate: [authGuard], title: 'RedBeca | Cambiar contraseña' },
   { path: 'mi-perfil', component: Miperfilcomponent, canActivate: [authGuard], title: 'RedBeca | Mi perfil' },
   { path: 'inicio', component: Iniciocomponent, canActivate: [authGuard], title: 'RedBeca | Inicio' },
-  // Yady, la asistente con IA (chat de las chicas a pantalla completa)
+  // Yady, la asistente de la casa (chat de las chicas a pantalla completa)
   { path: 'yady', component: Yadycomponent, canActivate: [authGuard], title: 'RedBeca | Yady' },
+  // Administración: "Más" (tablet y celular) y Configuración (las listas de la app)
+  { path: 'mas', component: Mascomponent, canActivate: [authGuard, roleGuard], data: { roles: ['ADMIN'] }, title: 'RedBeca | Más' },
+  { path: 'consultas', component: Consultascomponent, canActivate: [authGuard, roleGuard], data: { roles: ['ADMIN'] }, title: 'RedBeca | Consultas' },
+  { path: 'configuracion', component: Configuracioncomponent, canActivate: [authGuard, roleGuard], data: { roles: ['ADMIN'] }, title: 'RedBeca | Configuración' },
+  // «¿Algo no está bien?» es un diálogo del menú; los pedidos los atiende la delegada en «Avisos y turnos»
+  { path: 'ayuda', redirectTo: () => inject(Loginservice).hasAnyRole(['DELEGADA']) ? '/avisos/listar' : '/inicio' },
 
   // ---------- Chicas ----------
   {
@@ -129,6 +147,7 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['ADMIN'] },
     children: [
+      { path: 'sorteo', component: Sorteocomponent, title: 'RedBeca | Sorteo de delegada' },
       { path: '', redirectTo: 'resumen', pathMatch: 'full' },
       { path: 'resumen', component: Periodosresumencomponent },
       { path: 'periodos', component: Periodoscrudcomponent },
@@ -193,7 +212,9 @@ export const routes: Routes = [
     data: { roles: ['ADMIN'] },
     children: [
       { path: '', redirectTo: 'resumen', pathMatch: 'full' },
-      { path: 'resumen', component: Turnosresumencomponent },
+      { path: 'resumen', component: Turnosresumencomponent, title: 'RedBeca | Limpieza' },
+      { path: 'caso/:id', component: Casoentregacomponent, title: 'RedBeca | Revisar el caso' },
+      { path: 'casa', component: Turnoscasacomponent, title: 'RedBeca | Turnos de la casa' },
       { path: 'turnos', component: Crudpaginacomponent, data: { pestanas: PESTANAS_TURNOS, config: configTurnos } },
       { path: 'cambios', component: Crudpaginacomponent, data: { pestanas: PESTANAS_TURNOS, config: configExcepciones } },
       { path: 'entregas', component: Crudpaginacomponent, data: { pestanas: PESTANAS_TURNOS, config: configEntregas } },
@@ -226,67 +247,61 @@ export const routes: Routes = [
       { path: 'editar/:id', redirectTo: ({ params }) => `/turnos/turnos?editar=${params['id']}` },
     ],
   },
-  // ---------- Platos ----------
-  {
-    path: 'platos',
-    title: 'RedBeca | Platos',
-    component: Platocomponent,
-    canActivate: [authGuard, roleGuard],
-    data: { roles: ['ADMIN', 'DELEGADA'] },
-    children: [
-      { path: '', redirectTo: 'listar', pathMatch: 'full' },
-      { path: 'listar', component: Platolistcomponent },
-      { path: 'insertar', component: Platoinsertcomponent },
-      { path: 'editar/:id', component: Platoupdatecomponent },
-      { path: 'receta/:id', component: Platorecetacomponent },
-    ],
-  },
-  // ---------- Menús del mes ----------
-  {
-    path: 'menus',
-    title: 'RedBeca | Menús del mes',
-    component: Menumensualcomponent,
-    canActivate: [authGuard, roleGuard],
-    data: { roles: ['ADMIN', 'DELEGADA', 'USUARIA'] },
-    children: [
-      { path: '', redirectTo: () => inject(Loginservice).hasAnyRole(['ADMIN']) ? 'panel' : 'mes', pathMatch: 'full' },
-      { path: 'mes', component: Menumensualmescomponent },
-      { path: 'listar', component: Menumensuallistcomponent,
-        canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
-      { path: 'insertar', component: Menumensualinsertcomponent,
-        canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
-      { path: 'editar/:id', component: Menumensualupdatecomponent,
-        canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
-      { path: 'dias/:id', component: Menumensualdiascomponent,
-        canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
-      { path: 'panel', component: Menumensualpanelcomponent,
-        canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
-    ],
-  },
-  // ---------- Despensa ----------
+  // ---------- Bloque 4 · Despensa (mockups 02_usuaria_10, 03_delegada_05 a 07 y módulos 05) ----------
   {
     path: 'despensa',
     title: 'RedBeca | Despensa',
-    component: Productocomponent,
-    canActivate: [authGuard, roleGuard],
-    data: { roles: ['ADMIN', 'DELEGADA', 'USUARIA'] },
+    component: Delegadascomponent,
+    canActivate: [authGuard],
     children: [
-      { path: '', redirectTo: () => inject(Loginservice).hasAnyRole(['ADMIN']) ? 'panel' : 'estado', pathMatch: 'full' },
-      { path: 'estado', component: Productoestadocomponent },
-      { path: 'listar', component: Productolistcomponent,
-        canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
-      { path: 'insertar', component: Productoinsertcomponent,
-        canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
-      { path: 'editar/:id', component: Productoupdatecomponent,
-        canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
-      { path: 'buscar', component: Productobuscarcomponent,
-        canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
-      { path: 'por-acabarse', component: Productoporacabarsecomponent,
-        canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
-      { path: 'panel', component: Productopanelcomponent,
-        canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
+      { path: '', redirectTo: () => inject(Loginservice).hasAnyRole(['ADMIN', 'DELEGADA']) ? 'inventario' : 'reportar', pathMatch: 'full' },
+      { path: 'reportar', component: Reportarcomponent, title: 'RedBeca | Reportar despensa' },
+      { path: 'inventario', component: Inventariocomponent, title: 'RedBeca | Inventario', canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
+      { path: 'productos', component: Productoscomponent, title: 'RedBeca | Productos', canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
+      { path: 'movimientos', component: Movimientoscomponent, title: 'RedBeca | Movimientos y reportes', canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
+      { path: 'tabla-productos', component: Crudpaginacomponent, canActivate: [roleGuard], data: { roles: ['ADMIN'], pestanas: PESTANAS_DESPENSA, config: configProductos } },
+      { path: 'no-apto', component: Crudpaginacomponent, canActivate: [roleGuard], data: { roles: ['ADMIN'], pestanas: PESTANAS_DESPENSA, config: configProductosRestriccion } },
+      { path: 'conteos', component: Crudpaginacomponent, canActivate: [roleGuard], data: { roles: ['ADMIN'], pestanas: PESTANAS_DESPENSA, config: configInventarios } },
+      { path: 'detalles', component: Crudpaginacomponent, canActivate: [roleGuard], data: { roles: ['ADMIN'], pestanas: PESTANAS_DESPENSA, config: configDetalles } },
+      { path: 'tabla-movimientos', component: Crudpaginacomponent, canActivate: [roleGuard], data: { roles: ['ADMIN'], pestanas: PESTANAS_DESPENSA, config: configMovimientos } },
+      { path: 'reportes', component: Crudpaginacomponent, canActivate: [roleGuard], data: { roles: ['ADMIN'], pestanas: PESTANAS_DESPENSA, config: configReportes } },
+      // rutas antiguas
+      { path: 'estado', redirectTo: 'reportar' },
+      { path: 'listar', redirectTo: 'productos' },
+      { path: 'buscar', redirectTo: 'productos' },
+      { path: 'insertar', redirectTo: () => '/despensa/productos?nuevo=1' },
+      { path: 'editar/:id', redirectTo: () => '/despensa/productos' },
+      { path: 'por-acabarse', redirectTo: 'inventario' },
+      { path: 'panel', redirectTo: 'inventario' },
     ],
   },
+  // ---------- Bloque 5 · Menú y cocina (mockups 02_usuaria_07, 03_delegada_02 a 04, 04_admin_04 y módulos 05) ----------
+  {
+    path: 'cocina',
+    title: 'RedBeca | Cocina',
+    component: Delegadascomponent,
+    canActivate: [authGuard],
+    children: [
+      { path: '', redirectTo: () => inject(Loginservice).hasAnyRole(['ADMIN']) ? 'resumen' : 'menu', pathMatch: 'full' },
+      { path: 'resumen', component: Cocinaresumencomponent, title: 'RedBeca | Cocina y compras', canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
+      { path: 'menu', component: Menusemanacomponent, title: 'RedBeca | Menú de la semana' },
+      { path: 'armar', component: Armarmenucomponent, title: 'RedBeca | Armar menú', canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
+      { path: 'platos', component: Platosrecetascomponent, title: 'RedBeca | Platos y recetas', canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
+      { path: 'aprobar', component: Aprobarmenucomponent, title: 'RedBeca | Aprobar menú', canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
+      { path: 'menus', component: Crudpaginacomponent, canActivate: [roleGuard], data: { roles: ['ADMIN'], pestanas: PESTANAS_COCINA, config: configMenus } },
+      { path: 'platos-menu', component: Crudpaginacomponent, canActivate: [roleGuard], data: { roles: ['ADMIN'], pestanas: PESTANAS_COCINA, config: configPlatosMenu } },
+      { path: 'aprobaciones', component: Crudpaginacomponent, canActivate: [roleGuard], data: { roles: ['ADMIN'], pestanas: PESTANAS_COCINA, config: configAprobaciones } },
+      { path: 'atenciones', component: Crudpaginacomponent, canActivate: [roleGuard], data: { roles: ['ADMIN'], pestanas: PESTANAS_COCINA, config: configAtenciones } },
+      { path: 'tabla-platos', component: Crudpaginacomponent, canActivate: [roleGuard], data: { roles: ['ADMIN'], pestanas: PESTANAS_COCINA, config: configPlatos } },
+      { path: 'versiones', component: Crudpaginacomponent, canActivate: [roleGuard], data: { roles: ['ADMIN'], pestanas: PESTANAS_COCINA, config: configVersiones } },
+      { path: 'ingredientes', component: Crudpaginacomponent, canActivate: [roleGuard], data: { roles: ['ADMIN'], pestanas: PESTANAS_COCINA, config: configIngredientes } },
+    ],
+  },
+  // rutas antiguas de platos y menús
+  { path: 'platos', pathMatch: 'prefix', redirectTo: '/cocina/platos' },
+  { path: 'menus/listar', redirectTo: '/cocina/armar' },
+  { path: 'menus/panel', redirectTo: '/cocina/aprobar' },
+  { path: 'menus', pathMatch: 'prefix', redirectTo: () => inject(Loginservice).hasAnyRole(['ADMIN']) ? '/cocina/aprobar' : '/cocina/menu' },
   // ---------- Compras ----------
   {
     path: 'compras',
@@ -298,6 +313,12 @@ export const routes: Routes = [
       { path: '', redirectTo: () => inject(Loginservice).hasAnyRole(['ADMIN']) ? 'panel' : 'semana', pathMatch: 'full' },
       { path: 'semana', component: Listacomprasemanacomponent },
       { path: 'listar', component: Listacompralistcomponent,
+        canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
+      { path: 'rendiciones', component: Listacomprarendicioneslistcomponent, title: 'RedBeca | Rendiciones',
+        canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
+      { path: 'rendicion/:id', component: Listacomprarendicioncomponent, title: 'RedBeca | Rendición',
+        canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
+      { path: 'generar', component: Listacompragenerarcomponent, title: 'RedBeca | Lista desde el menú',
         canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
       { path: 'insertar', component: Listacomprainsertcomponent,
         canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
@@ -331,6 +352,22 @@ export const routes: Routes = [
         canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
     ],
   },
+  // ---------- Gastos y reportes (administración) ----------
+  {
+    path: 'gastos',
+    title: 'RedBeca | Gastos y reportes',
+    component: Gastocomponent,
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['ADMIN'] },
+    children: [
+      { path: '', component: Gastoresumencomponent },
+      { path: 'registrar', component: Gastoinsertcomponent, title: 'RedBeca | Registrar gasto' },
+      { path: 'todos', component: Gastolistcomponent, title: 'RedBeca | Todos los gastos' },
+      { path: 'detalle/:id', component: Gastodetallecomponent, title: 'RedBeca | Gasto' },
+      { path: 'reporte/:id', component: Gastoreportecomponent, title: 'RedBeca | Reporte del mes' },
+      { path: 'categorias', component: Crudpaginacomponent, title: 'RedBeca | Categorías de gasto', data: { config: configCategorias } },
+    ],
+  },
   // ---------- Avisos ----------
   {
     path: 'avisos',
@@ -349,6 +386,8 @@ export const routes: Routes = [
         canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
       { path: 'panel', component: Avisopanelcomponent,
         canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
+      { path: 'buscar', component: Avisohistorialcomponent, title: 'RedBeca | Buscar avisos',
+        canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
     ],
   },
 

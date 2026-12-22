@@ -5,6 +5,8 @@
             <p class="subtitulo-principal">Las listas para el mercado y Makro, y quién va a comprar.</p>
         </div>
         <div class="botones">
+            <button mat-stroked-button routerLink="/compras/rendiciones"><mat-icon>payments</mat-icon> Rendiciones</button>
+            <button mat-stroked-button routerLink="/compras/generar"><mat-icon>auto_awesome</mat-icon> Desde el menú</button>
             <button mat-flat-button class="btn-registrar" routerLink="/compras/insertar"><mat-icon>add</mat-icon> Registrar lista de compras</button>
         </div>
     </div>
@@ -24,7 +26,7 @@
 
             <ng-container matColumnDef="c3">
                 <th mat-header-cell *matHeaderCellDef> Encargada </th>
-                <td mat-cell *matCellDef="let element"> <span class="fuerte">{{ element.usuarioApodo }}</span> </td>
+                <td mat-cell *matCellDef="let element"> <span class="fuerte">{{ element.apodoUsuario }}</span> </td>
             </ng-container>
 
             <ng-container matColumnDef="c4">

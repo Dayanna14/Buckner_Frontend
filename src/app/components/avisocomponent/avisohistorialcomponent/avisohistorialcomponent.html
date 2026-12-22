@@ -1,0 +1,37 @@
+<main class="pagina pagina-clara">
+  <a class="volver-pag" [routerLink]="volver"><mat-icon>chevron_left</mat-icon>Avisos</a>
+  <h1 class="titulo-pag">Buscar avisos</h1>
+  <p class="sub-pag">Por fechas y por quién los publicó. Toca un aviso para ver si lo editaron o retiraron.</p>
+
+  <section class="tarj busca">
+    <label class="campo-m"><span>Desde</span><input type="date" [(ngModel)]="inicio" /></label>
+    <label class="campo-m"><span>Hasta</span><input type="date" [(ngModel)]="fin" /></label>
+    <label class="campo-m"><span>Publicó</span>
+      <select [(ngModel)]="idAutora"><option [ngValue]="null">Cualquiera</option>@for (u of autoras; track u.id) { <option [ngValue]="u.id">{{ u.apodo || u.username }}</option> }</select>
+    </label>
+    @if (esAdmin) { <label class="chk"><input type="checkbox" [(ngModel)]="retirados" />Incluir retirados</label> }
+    <button class="btn-m" (click)="buscar()"><mat-icon>search</mat-icon>Buscar</button>
+  </section>
+
+  <section class="tarj">
+    @for (a of avisos; track a.idAviso) {
+      <button class="fila-m aviso" [class.retirado]="!a.activo" (click)="verCambios(a)">
+        <span class="ico" [class.naranja]="a.tipo === 'URGENTE'" [class.gris]="a.tipo !== 'URGENTE'"><mat-icon>campaign</mat-icon></span>
+        <span class="txt"><strong>{{ a.titulo }}</strong><small>{{ fecha(a.fechaPublicacion) }} · {{ a.apodoUsuario }}</small></span>
+        @if (!a.activo) { <span class="chip-m rojo">Retirado</span> }
+        <mat-icon class="flecha">{{ abierto === a.idAviso ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </button>
+      @if (abierto === a.idAviso) {
+        <div class="detalle">
+          <p class="msg">{{ a.mensaje }}</p>
+          @for (h of cambios; track h.idHistorialAviso) {
+            <div class="cambio"><b>{{ textoAccion(h.accion) }} · {{ h.apodoUsuario }}</b> <small>{{ fecha(h.fecha) }}</small>
+              @if (h.tituloAnterior || h.mensajeAnterior) { <p>Antes: «{{ h.tituloAnterior }}» {{ h.mensajeAnterior }}</p> }</div>
+          } @empty { <p class="sin">Nunca se editó ni se retiró.</p> }
+        </div>
+      }
+    } @empty {
+      <p class="vacio-m">{{ cargando ? 'Buscando…' : 'No hay avisos con esos datos.' }}</p>
+    }
+  </section>
+</main>

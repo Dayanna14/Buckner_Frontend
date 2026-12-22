@@ -1,0 +1,178 @@
+@if (config.volver) { <a class="volver" [routerLink]="config.volver.ruta"><mat-icon>chevron_left</mat-icon>{{ config.volver.texto }}</a> }
+<div class="top">
+  <div>
+    <h1>{{ config.titulo }}</h1>
+    <p>{{ config.subtitulo }}</p>
+  </div>
+</div>
+
+<div class="cuerpo" [class.con-panel]="panelAbierto">
+  <div class="izq">
+  <div class="buscar">
+    <label class="bus">
+      <span class="bus-l">Buscar</span>
+      <input type="search" placeholder="Escribe para buscar…" [value]="texto()" (input)="buscar($any($event.target).value)" aria-label="Buscar" />
+    </label>
+    @if (config.puedeCrear !== false) {
+      <button type="button" class="btn" (click)="nuevo()"><mat-icon>add</mat-icon>{{ config.nuevoTexto }}</button>
+    }
+  </div>
+  @if (config.filtros?.length) {
+    <div class="barra">
+      <button type="button" class="chip" [class.on]="!hayFiltro()" (click)="limpiarFiltros()">Todos</button>
+      @for (f of config.filtros ?? []; track f.texto; let i = $index) {
+        <label class="desp" [class.on]="valoresFiltro()[i] !== undefined && valoresFiltro()[i] !== ''">
+          <span class="oculto">{{ f.texto }}</span>
+          <select [value]="valoresFiltro()[i] ?? ''" (change)="filtrar(i, $any($event.target).value)" [attr.aria-label]="f.texto">
+            <option value="">{{ f.texto }}</option>
+            @for (o of f.opciones(); track o.valor) { <option [value]="o.valor">{{ o.texto }}</option> }
+          </select>
+          <mat-icon>expand_more</mat-icon>
+        </label>
+      }
+    </div>
+  }
+  <section class="c lista" aria-live="polite">
+    @for (f of enPagina(); track f[config.idCampo]) {
+      <div class="fila-c" [class.sel]="seleccion()?.[config.idCampo] === f[config.idCampo]">
+        <button type="button" class="fila-ver" (click)="ver(f)">
+          <span class="ico"><mat-icon>{{ config.icono ?? 'description' }}</mat-icon></span>
+          <span class="txt"><strong>{{ titulo(f) }}</strong>@if (detalle(f)) {<small>{{ detalle(f) }}</small>}</span>
+          @for (c of columnasChip; track c.campo) {
+            @if (c.tipo === 'si-no') {
+              <span class="tag" [class.t-ok]="valorColumna(f, c)" [class.t-mal]="!valorColumna(f, c)">{{ c.titulo }}: {{ valorColumna(f, c) ? 'Sí' : 'No' }}</span>
+            } @else if (valorColumna(f, c)) {
+              <span [class]="'tag ' + (c.chip ? c.chip(f) : 't-rev')">{{ valorColumna(f, c) }}</span>
+            }
+          }
+        </button>
+        <div class="acc">
+          @if (config.puedeEditar !== false) {
+            <button type="button" class="a-edi" (click)="editar(f)"><mat-icon>edit</mat-icon>Editar</button>
+          }
+          @if (config.eliminar) {
+            <button type="button" class="a-eli" (click)="eliminar(f)"><mat-icon>delete</mat-icon>{{ config.textoEliminar?.boton ?? 'Quitar' }}</button>
+          }
+        </div>
+      </div>
+    } @empty {
+      <p class="vacio">@if (cargando()) { Cargando… } @else if (hayFiltro()) { No hay registros con ese filtro. } @else { Todavía no hay registros. }</p>
+    }
+
+    <div class="pie">
+      <span>{{ enPagina().length }} de {{ filtradas().length }} registros</span>
+      @if (totalPaginas() > 1) {
+        <nav class="pags" aria-label="Páginas">
+          <button type="button" (click)="irPagina(pagina() - 1)" [disabled]="pagina() === 0" aria-label="Página anterior"><mat-icon>chevron_left</mat-icon></button>
+          @for (p of paginas(); track p) {
+            <button type="button" [class.on]="p === pagina()" (click)="irPagina(p)" [attr.aria-current]="p === pagina() ? 'page' : null">{{ p + 1 }}</button>
+          }
+          <button type="button" (click)="irPagina(pagina() + 1)" [disabled]="pagina() >= totalPaginas() - 1" aria-label="Página siguiente"><mat-icon>chevron_right</mat-icon></button>
+        </nav>
+      }
+    </div>
+  </section>
+  <div class="nota gris"><mat-icon>schedule</mat-icon>{{ config.nota ?? 'Cada cambio queda registrado con la fecha y quién lo hizo.' }}</div>
+  <!-- Contenido extra de la pantalla (ej. gráfico "Periodos por delegada") -->
+  <ng-content></ng-content>
+  </div>
+
+  @if (panelAbierto) {
+    <aside class="c panel" [attr.aria-label]="modo() === 'nuevo' ? config.nuevoTexto : 'Detalle'">
+      <div class="p-cab">
+        <span class="ico"><mat-icon>{{ modo() === 'nuevo' ? 'add' : modo() === 'ver' ? 'visibility' : 'edit' }}</mat-icon></span>
+        <div>
+          <h2>{{ modo() === 'nuevo' ? config.nuevoTexto : (modo() === 'ver' ? 'Ver ' : 'Editar ') + config.nombre }}</h2>
+          @if (seleccion() && config.subtituloPanel) { <p>{{ config.subtituloPanel(seleccion()) }}</p> }
+        </div>
+        <button type="button" class="x" (click)="cerrar()" aria-label="Cerrar"><mat-icon>close</mat-icon></button>
+      </div>
+
+      @if (modo() === 'ver') {
+        <dl class="ver">
+          @for (c of camposVer(); track c.campo) {
+            <div [class.completo]="c.completo"><dt>{{ c.label }}</dt><dd>{{ textoVer(c, seleccion()) }}</dd></div>
+          }
+        </dl>
+        <div class="botones">
+          @if (config.eliminar) { <button type="button" class="btn mal-borde" (click)="eliminar(seleccion())"><mat-icon>delete</mat-icon>{{ config.textoEliminar?.boton ?? 'Eliminar' }}</button> }
+          @if (config.puedeEditar !== false) { <button type="button" class="btn" (click)="editar(seleccion())"><mat-icon>edit</mat-icon>Editar</button> }
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+          <div class="campos">
+            @for (c of camposVisibles(); track c.campo) {
+              <div class="campo" [class.completo]="c.completo || c.tipo === 'area'">
+                <label class="l" [for]="'f-' + c.campo">{{ c.label }}@if (c.requerido) {<span class="req" aria-hidden="true"> *</span>}</label>
+                @switch (c.tipo) {
+                  @case ('area') {
+                    <textarea class="in" [id]="'f-' + c.campo" [formControlName]="c.campo" [class.mal]="mal(c.campo)" rows="3" [attr.maxlength]="c.max ?? null"></textarea>
+                  }
+                  @case ('select') {
+                    <select class="in" [id]="'f-' + c.campo" [formControlName]="c.campo" [class.mal]="mal(c.campo)">
+                      <option [ngValue]="null" disabled>Elige…</option>
+                      @for (o of c.opciones?.() ?? []; track o.valor) { <option [ngValue]="o.valor">{{ o.texto }}</option> }
+                    </select>
+                  }
+                  @case ('si-no') {
+                    <div class="sino">
+                      <button type="button" class="sw" role="switch" [id]="'f-' + c.campo" [class.on]="form.get(c.campo)?.value" [attr.aria-checked]="!!form.get(c.campo)?.value" [disabled]="form.get(c.campo)?.disabled" (click)="cambiarSiNo(c.campo)"></button>
+                      <span>{{ form.get(c.campo)?.value ? 'Sí' : 'No' }}</span>
+                    </div>
+                  }
+                  @case ('clave') {
+                    <div class="fila">
+                      <input class="in" [id]="'f-' + c.campo" [type]="visibles[c.campo] ? 'text' : 'password'" [formControlName]="c.campo" [class.mal]="mal(c.campo)" autocomplete="new-password" />
+                      <button type="button" class="ib" (click)="visibles[c.campo] = !visibles[c.campo]" [attr.aria-label]="visibles[c.campo] ? 'Ocultar' : 'Mostrar'"><mat-icon>{{ visibles[c.campo] ? 'visibility_off' : 'visibility' }}</mat-icon></button>
+                      @if (c.generar) { <button type="button" class="ib" (click)="generar(c)" matTooltip="Proponer una" aria-label="Proponer una contraseña"><mat-icon>autorenew</mat-icon></button> }
+                    </div>
+                  }
+                  @case ('fecha') {
+                    <input class="in" type="date" [id]="'f-' + c.campo" [formControlName]="c.campo" [class.mal]="mal(c.campo)" />
+                  }
+                  @case ('numero') {
+                    <input class="in" type="number" step="any" [id]="'f-' + c.campo" [formControlName]="c.campo" [class.mal]="mal(c.campo)" />
+                  }
+                  @case ('correo') {
+                    <input class="in" type="email" [id]="'f-' + c.campo" [formControlName]="c.campo" [class.mal]="mal(c.campo)" autocomplete="off" [attr.maxlength]="c.max ?? null" />
+                  }
+                  @default {
+                    <input class="in" type="text" [id]="'f-' + c.campo" [formControlName]="c.campo" [class.mal]="mal(c.campo)" autocomplete="off" [attr.maxlength]="c.max ?? null" [attr.list]="c.sugerencias ? 'l-' + c.campo : null" />
+                    @if (c.sugerencias) { <datalist [id]="'l-' + c.campo">@for (s of c.sugerencias; track s) { <option [value]="s"></option> }</datalist> }
+                  }
+                }
+                @if (mal(c.campo)) {
+                  <div class="err"><mat-icon>error</mat-icon>{{ mensaje(c) }}</div>
+                } @else if (c.ayuda) {
+                  <div class="ayuda-campo">{{ c.ayuda }}</div>
+                } @else if (c.max && (c.tipo === 'area' || c.tipo === 'texto') && largo(c.campo) > c.max * 0.7) {
+                  <div class="ayuda-campo">{{ largo(c.campo) }} / {{ c.max }}</div>
+                }
+              </div>
+            }
+          </div>
+          @if (errorGeneral()) { <div class="nota mal" role="alert"><mat-icon>error</mat-icon>{{ errorGeneral() }}</div> }
+          <div class="botones">
+            @if (modo() === 'editar' && config.eliminar) {
+              <button type="button" class="btn mal-borde" (click)="eliminar(seleccion())"><mat-icon>delete</mat-icon>{{ config.textoEliminar?.boton ?? 'Eliminar' }}</button>
+            }
+            <button type="button" class="btn sec" (click)="cerrar()">Cancelar</button>
+            <button type="submit" class="btn principal" [disabled]="guardando()"><mat-icon>save</mat-icon>{{ guardando() ? 'Guardando…' : (modo() === 'nuevo' ? 'Registrar' : 'Guardar cambios') }}</button>
+          </div>
+        </form>
+      }
+    </aside>
+  }
+</div>
+
+<ng-template #dialogEliminar>
+  <div class="dlg">
+    <span class="grande"><mat-icon>delete_forever</mat-icon></span>
+    <h2>{{ config.textoEliminar?.titulo ?? '¿Eliminar este registro?' }}</h2>
+    <p>{{ config.textoEliminar?.detalle ?? 'Se quitará de la lista. Si otros datos dependen de él, el sistema no te dejará eliminarlo y te dirá por qué.' }}</p>
+    <div class="pie">
+      <button type="button" class="btn sec" [mat-dialog-close]="false">Cancelar</button>
+      <button type="button" class="btn mal" [mat-dialog-close]="true"><mat-icon>delete</mat-icon>{{ config.textoEliminar?.boton ? 'Sí, ' + config.textoEliminar!.boton.toLowerCase() : 'Sí, eliminar' }}</button>
+    </div>
+  </div>
+</ng-template>

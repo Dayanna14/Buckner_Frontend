@@ -2,7 +2,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AvisoListDTO } from '../../../models/AvisoListDTO';
 import { AvisoInsertDTO } from '../../../models/AvisoInsertDTO';
@@ -11,6 +11,9 @@ import { UsersListDTO } from '../../../models/UsersListDTO';
 import { Avisoservice } from '../../../services/avisoservice';
 import { Avisolecturaservice } from '../../../services/avisolecturaservice';
 import { Usersservice } from '../../../services/usersservice';
+import { Roleservice } from '../../../services/roleservice';
+import { RoleListDTO } from '../../../models/RoleListDTO';
+import { conRoles } from '../../usuarioscomponent/usuarias-util';
 import { Whatsappservice } from '../../../services/whatsappservice';
 
 // Un aviso importante empieza con ❗ (así no hay que cambiar la base de datos)
@@ -42,6 +45,7 @@ export class Avisopanelcomponent implements OnInit {
     private aS: Avisoservice,
     private lS: Avisolecturaservice,
     private uS: Usersservice,
+    private roS: Roleservice,
     private snackBar: MatSnackBar,
     private cdr: ChangeDetectorRef,
     private wS: Whatsappservice,
@@ -61,9 +65,10 @@ export class Avisopanelcomponent implements OnInit {
   }
 
   cargar(): void {
-    forkJoin({ avisos: this.aS.list(), lecturas: this.lS.list(), usuarios: this.uS.list() }).subscribe({
-      next: ({ avisos, lecturas, usuarios }) => {
-        this.avisos = [...avisos].sort((a, b) => b.fecha.localeCompare(a.fecha));
+    forkJoin({ avisos: this.aS.list(), lecturas: this.lS.list(), us: this.uS.list(), roles: this.roS.list().pipe(catchError(() => of([] as RoleListDTO[]))) }).subscribe({
+      next: ({ avisos, lecturas, us, roles }) => {
+        const usuarios = conRoles(us, roles);
+        this.avisos = [...avisos].sort((a, b) => b.fechaPublicacion.localeCompare(a.fechaPublicacion));
         this.lecturas = lecturas;
         this.chicas = usuarios.filter((u) => u.enabled && (u.roles.includes('USUARIA') || u.roles.includes('DELEGADA')));
         this.delegadas = new Set(usuarios.filter((u) => u.roles.includes('DELEGADA')).map((u) => u.id));
@@ -80,20 +85,20 @@ export class Avisopanelcomponent implements OnInit {
 
   get visibles(): AvisoListDTO[] {
     if (this.filtro === 'importantes') return this.avisos.filter((a) => this.esImportante(a));
-    if (this.filtro === 'mios') return this.avisos.filter((a) => a.autorId === this.miId);
+    if (this.filtro === 'mios') return this.avisos.filter((a) => a.idUsuario === this.miId);
     return this.avisos;
   }
 
-  esImportante(a: AvisoListDTO): boolean { return a.texto.startsWith(MARCA.trim()); }
-  limpio(a: AvisoListDTO): string { return a.texto.replace(MARCA.trim(), '').trim(); }
+  esImportante(a: AvisoListDTO): boolean { return a.tipo === 'URGENTE' || a.mensaje.startsWith(MARCA.trim()); }
+  limpio(a: AvisoListDTO): string { return a.mensaje.replace(MARCA.trim(), '').trim(); }
 
   leyeron(a: AvisoListDTO): UsersListDTO[] {
-    const ids = new Set(this.lecturas.filter((l) => l.avisoIdAviso === a.idAviso).map((l) => l.usuarioId));
+    const ids = new Set(this.lecturas.filter((l) => l.idAviso === a.idAviso).map((l) => l.idUsuario));
     return this.chicas.filter((c) => ids.has(c.id));
   }
   faltan(a: AvisoListDTO): string[] {
     const ids = new Set(this.leyeron(a).map((c) => c.id));
-    return this.chicas.filter((c) => !ids.has(c.id) && c.id !== a.autorId).map((c) => c.apodo);
+    return this.chicas.filter((c) => !ids.has(c.id) && c.id !== a.idUsuario).map((c) => c.apodo);
   }
 
   esHoy(fecha: string): boolean { return new Date(fecha).toDateString() === this.hoy; }
@@ -103,9 +108,12 @@ export class Avisopanelcomponent implements OnInit {
     if (!texto || this.publicando || this.miId === null) return;
     const dto: AvisoInsertDTO = {
       idAviso: 0,
-      autorId: this.miId,
-      texto: (this.importante ? MARCA : '') + texto,
-      fecha: this.ahora(),
+      idUsuario: this.miId,
+      titulo: texto.slice(0, 60),
+      mensaje: texto,
+      tipo: this.importante ? 'URGENTE' : 'INFORMATIVO',
+      activo: true,
+      fechaPublicacion: this.ahora(),
     };
     this.publicando = true;
     this.aS.insert(dto).subscribe({

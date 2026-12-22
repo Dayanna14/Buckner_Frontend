@@ -9,7 +9,7 @@ import { Loginservice } from '../../services/loginservice';
   selector: 'app-logincomponent',
   imports: [ReactiveFormsModule, MatIconModule, RouterLink],
   templateUrl: './logincomponent.html',
-  styleUrl: '../../shared/acceso.css',
+  styleUrl: './logincomponent.css',
 })
 export class Logincomponent {
   private readonly fb = inject(FormBuilder);

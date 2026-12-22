@@ -1,0 +1,79 @@
+<main class="pagina">
+  <app-pestanas [pestanas]="pestanas"></app-pestanas>
+  <div class="top">
+    <div>
+      <h1>Aprobar menú</h1>
+      @if (menu(); as m) { <p>Semana {{ semana(m) }} · enviado por {{ m.apodoGeneradoPor }}</p> } @else { <p>Aquí llegan los menús que arma la delegada.</p> }
+    </div>
+  </div>
+
+  @if (porDecidir().length > 1) {
+    <div class="fil menus" aria-label="Menús por decidir">
+      @for (m of porDecidir(); track m.idMenuSemanal) { <button type="button" [class.on]="m === menu()" (click)="elegir(m)">Semana {{ semana(m) }} · {{ textoMenu(m.estado) }}</button> }
+    </div>
+  }
+
+  @if (menu()) {
+    <section class="c">
+      <div class="sem">
+        <span class="esq"></span>
+        @for (d of dias(); track d.fecha) { <span class="dia">{{ diaCorto(d.fecha) }}</span> }
+        <span class="fila-t">Almuerzo</span>
+        @for (d of dias(); track d.fecha) {
+          @if (d.pm) {
+            <div class="celda">{{ d.pm.nombrePlato }}<small>{{ d.pm.tipoProteina }}</small>
+              @for (g of d.atendidas; track g.clave) { <span class="tag t-ok">{{ g.descripcion.toUpperCase() }}</span> }
+              @for (g of d.pendientes; track g.clave) { <span class="tag t-mal">{{ g.descripcion.toUpperCase() }}</span> }
+            </div>
+          } @else { <div class="celda vacia">Sin plato</div> }
+        }
+      </div>
+      @if (pendientes()) { <p class="nota mal"><mat-icon>warning</mat-icon>Hay {{ pendientes() }} restricción(es) sin atender.</p> }
+      @else if (atenciones().length) { <p class="nota bien"><mat-icon>check_circle</mat-icon>Las restricciones de la casa están atendidas.</p> }
+      @else { <p class="nota bien"><mat-icon>check_circle</mat-icon>Ningún plato choca con las restricciones de la casa.</p> }
+    </section>
+  }
+
+  <div class="rej abajo">
+    <div class="col">
+      @if (atenciones().length) {
+        <section class="c">
+          <h2 class="tit">Cómo se atienden</h2>
+          @for (a of atenciones(); track a.dia + a.descripcion) {
+            <div class="fila"><span class="ico ver"><mat-icon>no_food</mat-icon></span><span class="tx"><b>{{ a.plato }} · {{ diaCorto(a.dia) }}</b><small>{{ a.descripcion }}: {{ a.alternativa }}</small></span></div>
+          }
+        </section>
+      }
+      <section class="c">
+        <h2 class="tit">Decisiones anteriores</h2>
+        @for (h of historial(); track h.a.idAprobacion) {
+          <div class="fila">
+            <span class="tx"><b>{{ h.m ? 'Semana ' + semana(h.m) : 'Menú' }}</b><small>{{ h.a.apodoRegistradoPor }} · {{ diaMes(h.a.fecha) }}@if (h.a.observacion) { · {{ h.a.observacion }} }</small></span>
+            <span class="tag" [class.t-ok]="h.a.estado === 'APROBADO'" [class.t-mal]="h.a.estado !== 'APROBADO'">{{ h.a.estado }}</span>
+          </div>
+        } @empty { <p class="vacio">{{ cargando() ? 'Cargando…' : 'Todavía no hay decisiones.' }}</p> }
+      </section>
+    </div>
+
+    <section class="c">
+      <h2 class="tit">Tu decisión</h2>
+      @if (menu(); as m) {
+        <div class="pasos">
+          @for (p of pasos; track p; let i = $index) {
+            <div class="paso" [class.hecho]="i < paso()" [class.actual]="i === paso()"><span class="bol"><mat-icon>{{ i < paso() ? 'check' : iconosPaso[i] }}</mat-icon></span>{{ p }}</div>
+          }
+        </div>
+        <div class="campo obs">
+          <label class="l" for="ap-o">Observación (obligatoria solo si lo devuelves)</label>
+          <textarea id="ap-o" class="in" rows="3" maxlength="300" [(ngModel)]="observacion" placeholder="Ej.: Cambia el pescado del jueves."></textarea>
+          @if (error()) { <div class="err"><mat-icon>error</mat-icon>{{ error() }}</div> }
+        </div>
+        <button type="button" class="btn ancho verde" (click)="aprobar(true)" [disabled]="ocupado()"><mat-icon>check</mat-icon>{{ m.estado === 'APROBADO' ? 'Publicar ahora' : 'Aprobar y publicar' }}</button>
+        @if (m.estado === 'PROPUESTO') { <button type="button" class="btn sec ancho" (click)="aprobar(false)" [disabled]="ocupado()"><mat-icon>schedule</mat-icon>Solo aprobar (se publica 2 días antes)</button> }
+        <button type="button" class="btn sec ancho" (click)="devolver()" [disabled]="ocupado()"><mat-icon>undo</mat-icon>Devolver con observaciones</button>
+      } @else {
+        <p class="vacio">{{ cargando() ? 'Cargando…' : 'No hay menús por aprobar.' }}</p>
+      }
+    </section>
+  </div>
+</main>

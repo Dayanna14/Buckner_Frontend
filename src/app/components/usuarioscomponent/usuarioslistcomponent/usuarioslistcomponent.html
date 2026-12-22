@@ -1,80 +1,38 @@
-<main class="pagina" [class.con-barra-abajo]="!esAdmin">
-  <app-pestanas [pestanas]="pestanas"></app-pestanas>
-  <div class="top">
-    <div>
-      <h1>Usuarias</h1>
-      <p>Crea cuentas, asigna roles y restablece contraseñas.</p>
-    </div>
+<main class="pagina pagina-clara">
+  <h1 class="titulo-pag">Usuarias</h1>
+  <p class="sub-pag">Las chicas de la casa. Toca a una para ver o cambiar todo lo suyo.</p>
+
+  <div class="buscar">
+    <label class="campo-m"><span>Buscar</span><input type="search" placeholder="Nombre o zona…" (input)="buscar($any($event.target).value)" /></label>
+    <label class="campo-m rol"><span>Rol</span>
+      <select (change)="filtrarRol($any($event.target).value)">
+        <option value="">Todos</option><option value="USUARIA">Usuaria</option><option value="DELEGADA">Delegada</option><option value="ADMIN">Administración</option>
+      </select>
+    </label>
+    <a class="btn-m" routerLink="/chicas/usuarias" [queryParams]="{ nuevo: 1 }"><mat-icon>add</mat-icon>Agregar usuaria</a>
+  </div>
+  <div class="filtros">
+    @for (f of filtros; track f.clave) {
+      <button class="filtro" [class.activo]="filtro === f.clave" (click)="filtrar(f.clave)">{{ f.texto }} ({{ cantidad(f.clave) }})</button>
+    }
   </div>
 
-  <div class="c">
-    <div class="barra">
-      <label class="bus">
-        <mat-icon>search</mat-icon>
-        <input type="search" placeholder="Buscar por nombre o usuario…" aria-label="Buscar usuaria" (input)="buscar($any($event.target).value)" />
-      </label>
-      <div class="filtros" role="tablist" aria-label="Filtrar usuarias">
-        @for (f of filtros; track f.clave) {
-          <button type="button" role="tab" [class.on]="filtro === f.clave" [attr.aria-selected]="filtro === f.clave" (click)="filtrar(f.clave)">
-            {{ f.texto }}@if (filtro === f.clave) { ({{ cantidad(f.clave) }}) }
-          </button>
-        }
+  <section class="tarj">
+    @for (u of dataSource.data; track u.id) {
+      <div class="fila-m usuaria" [class.baja]="!u.enabled">
+        <a class="abrir" [routerLink]="['/chicas/ficha', u.id]">
+          <span class="avatar">{{ iniciales(u.apodo || u.username) }}</span>
+          <span class="txt"><strong>{{ u.apodo || u.username }}</strong>
+            <small><span class="chip-m" [class.naranja]="u.roles.includes('DELEGADA')" [class.morado]="!u.roles.includes('DELEGADA')">{{ u.roles.includes('DELEGADA') ? 'Delegada' : 'Usuaria' }}</span>{{ zonas.get(u.id) ?? '' }}</small></span>
+          <span class="chip-m" [class]="'chip-m ' + estado(u).color">{{ estado(u).texto }}</span>
+          <mat-icon class="flecha">chevron_right</mat-icon>
+        </a>
+        <button class="mas" [matMenuTriggerFor]="mas" [matMenuTriggerData]="{ u: u }" aria-label="Más opciones"><mat-icon>more_vert</mat-icon></button>
       </div>
-      <a class="btn" routerLink="/chicas/usuarias" [queryParams]="{ nuevo: 1 }"><mat-icon>person_add</mat-icon>Nueva usuaria</a>
-    </div>
-
-    <div class="tabla">
-      <table mat-table [dataSource]="dataSource">
-        <ng-container matColumnDef="usuaria">
-          <th mat-header-cell *matHeaderCellDef>Usuaria</th>
-          <td mat-cell *matCellDef="let u">
-            <div class="persona">
-              <span class="av" [style.background]="color(u.id)">{{ iniciales(u.apodo) }}</span>
-              <div><b>{{ u.apodo }}</b><small>{{ u.username }}</small></div>
-            </div>
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="rol">
-          <th mat-header-cell *matHeaderCellDef>Rol</th>
-          <td mat-cell *matCellDef="let u">
-            @for (r of u.roles; track r) { <span class="tag" [class.t-rev]="r === 'DELEGADA'" [class.t-pro]="r === 'USUARIA'" [class.t-osc]="r === 'ADMIN'">{{ r === 'ADMIN' ? 'ADMINISTRATIVO' : r }}</span> }
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="ingreso">
-          <th mat-header-cell *matHeaderCellDef>Ingreso</th>
-          <td mat-cell *matCellDef="let u">{{ u.fechaIngreso ? (u.fechaIngreso | date: 'dd/MM/yyyy') : '—' }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="estado">
-          <th mat-header-cell *matHeaderCellDef>Estado</th>
-          <td mat-cell *matCellDef="let u">
-            <span class="tag" [class.t-ok]="u.enabled" [class.t-mal]="!u.enabled">{{ u.enabled ? 'ACTIVA' : 'DE BAJA' }}</span>
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="acciones">
-          <th mat-header-cell *matHeaderCellDef></th>
-          <td mat-cell *matCellDef="let u">
-            <div class="acc">
-              <a [routerLink]="['/chicas/ficha', u.id]" matTooltip="Ver ficha" aria-label="Ver ficha"><mat-icon>visibility</mat-icon></a>
-              <a routerLink="/chicas/usuarias" [queryParams]="{ editar: u.id }" matTooltip="Editar" aria-label="Editar"><mat-icon>edit</mat-icon></a>
-              <button type="button" (click)="restablecer(u)" [disabled]="!u.enabled" matTooltip="Restablecer contraseña" aria-label="Restablecer contraseña"><mat-icon>lock_reset</mat-icon></button>
-              <button type="button" [matMenuTriggerFor]="mas" [matMenuTriggerData]="{ u: u }" matTooltip="Más opciones" aria-label="Más opciones" class="tenue"><mat-icon>more_vert</mat-icon></button>
-            </div>
-          </td>
-        </ng-container>
-
-        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-        <tr class="mat-row" *matNoDataRow>
-          <td class="vacio" [attr.colspan]="displayedColumns.length">{{ cargando ? 'Cargando usuarias…' : 'No hay usuarias con ese filtro.' }}</td>
-        </tr>
-      </table>
-    </div>
-    <mat-paginator [pageSizeOptions]="[10, 20]" showFirstLastButtons></mat-paginator>
-  </div>
+    } @empty {
+      <p class="vacio-m">{{ cargando ? 'Cargando…' : 'No hay usuarias con ese filtro.' }}</p>
+    }
+  </section>
 </main>
 
 <mat-menu #mas="matMenu">

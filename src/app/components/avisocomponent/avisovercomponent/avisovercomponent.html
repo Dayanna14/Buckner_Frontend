@@ -1,38 +1,50 @@
-<main class="pagina-movil avisos-ver">
-  <header class="cabecera">
-    <div>
-      <p class="sobre">Lo que todas deben saber</p>
-      <h1>Avisos</h1>
-    </div>
-    @if (nuevos.size) { <span class="chip etiqueta-chica">{{ nuevos.size }} nuevo{{ nuevos.size > 1 ? 's' : '' }}</span> }
-  </header>
+<main class="pagina pagina-clara">
+  <h1 class="titulo-pag">Avisos</h1>
+  <p class="sub-pag">Lo que publica la casa y lo que te llega a ti.</p>
 
-  @if (puedePublicar) {
-    <a class="btn-brillo publicar" routerLink="/avisos/insertar"><mat-icon>add</mat-icon> Nuevo aviso</a>
-  }
+  <div class="filtros">
+    <button class="filtro" [class.activo]="filtro === 'TODOS'" (click)="filtro = 'TODOS'">Todos</button>
+    <button class="filtro" [class.activo]="filtro === 'SIN_LEER'" (click)="filtro = 'SIN_LEER'">Sin leer ({{ nuevos.size }})</button>
+    <button class="filtro" [class.activo]="filtro === 'REUNION'" (click)="filtro = 'REUNION'">Reuniones</button>
+    <button class="filtro" [class.activo]="filtro === 'URGENTE'" (click)="filtro = 'URGENTE'">Urgentes</button>
+  </div>
 
-  @if (cargando) {
-    <app-cargando [grilla]="true" [cantidad]="3" />
-  }
-
-  <div class="lista">
-    @for (a of avisos; track a.idAviso) {
-      <article class="tarjeta aviso" [class.nuevo]="nuevos.has(a.idAviso)">
-        <header>
-          <span class="mini">{{ a.autorApodo.charAt(0) }}</span>
-          <div class="texto"><strong>{{ a.autorApodo }}</strong><small>{{ a.fecha | date: "d MMM · HH:mm" }}</small></div>
-          @if (nuevos.has(a.idAviso)) { <span class="chip">Nuevo</span> }
-        </header>
-        <p>{{ a.texto }}</p>
-        @if (totalChicas) {
-          <div class="barra"><span [style.width.%]="(lecturas.get(a.idAviso) ?? 0) / totalChicas * 100"></span></div>
-          <small class="leido"><mat-icon>visibility</mat-icon> Leído por {{ lecturas.get(a.idAviso) ?? 0 }} de {{ totalChicas }}</small>
+  <div class="dos-col">
+    <section class="tarj">
+      <div class="tarj-t"><span class="ico amarillo"><mat-icon>campaign</mat-icon></span><h2>De la casa</h2></div>
+      @if (cargando) {
+        <p class="vacio-m">Cargando avisos…</p>
+      } @else {
+        @for (a of filtrados; track a.idAviso) {
+          <article class="aviso" [class.nuevo]="nuevos.has(a.idAviso)">
+            <div class="aviso-cab">
+              <span class="chip-m" [class]="'chip-m ' + color(a.tipo)">{{ nombreTipo(a.tipo) }}</span>
+              @if (nuevos.has(a.idAviso)) { <span class="chip-m naranja">Nuevo</span> }
+              <small>{{ a.apodoUsuario }} · {{ a.fechaPublicacion | date: 'd MMM' }}</small>
+            </div>
+            <strong>{{ a.titulo }}</strong>
+            <p>{{ a.mensaje }}</p>
+            @if (nuevos.has(a.idAviso)) {
+              <button class="btn-m suave chico entendido" (click)="entendido(a)"><mat-icon>check_circle</mat-icon>Entendido</button>
+            }
+          </article>
+        } @empty {
+          <p class="vacio-m">{{ filtro === 'SIN_LEER' ? 'Ya leíste todos los avisos.' : 'No hay avisos por ahora.' }}</p>
         }
-      </article>
-    } @empty {
-      @if (!cargando) {
-        <div class="tarjeta vacio"><mat-icon>campaign</mat-icon><p>No hay avisos por ahora.</p></div>
       }
-    }
+    </section>
+
+    <section class="tarj">
+      <div class="tarj-t"><span class="ico"><mat-icon>notifications</mat-icon></span><h2>Para ti</h2></div>
+      @for (n of paraTi; track n.idNotificacion) {
+        <button class="fila-m blanca para-ti" [class.leida]="n.leida" (click)="leer(n)">
+          <span class="ico" [class.verde]="n.tipo === 'BOLETA'" [class.gris]="n.leida"><mat-icon>{{ icono(n.tipo) }}</mat-icon></span>
+          <span class="txt"><strong>{{ n.mensaje }}</strong><small>{{ n.fecha | date: "EEEE d 'de' MMMM" }}</small></span>
+          @if (!n.leida) { <span class="punto" aria-label="Sin leer"></span> }
+        </button>
+      } @empty {
+        <p class="vacio-m">No tienes nada nuevo.</p>
+      }
+    </section>
   </div>
 </main>

@@ -1,14 +1,14 @@
 export class ComprobanteInsertDTO {
-  idComprobante: number = 0;
-  listaIdLista: number = 0;
-  usuarioId: number = 0;
+  idComprobante: number | null = null;
+  fecha: string = '';
   serie: string = '';
   numero: string = '';
-  fecha: string = ''; // "AAAA-MM-DD"
-  montoRecibido: number | null = null;
   total: number = 0;
+  montoRecibido: number | null = null;
+  vueltoRecibido: number | null = null;
   fotoUrl: string | null = null;
   leidoPorIa: boolean = false;
-  confirmadoPorId: number | null = null;
-  vueltoRecibido: boolean = false;
+  idLista: number | null = null;
+  idUsuario: number = 0;
+  idConfirmadoPor: number | null = null;
 }

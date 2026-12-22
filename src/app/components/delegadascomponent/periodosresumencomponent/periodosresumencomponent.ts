@@ -1,16 +1,16 @@
 import { Component, OnInit, TemplateRef, ViewChild, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { Pestanascomponent, PESTANAS_DELEGADAS } from '../../../shared/pestanas/pestanas';
+import { Pestanascomponent, PESTANAS_DELEGADAS } from '../../pestanascomponent/pestanascomponent';
 import { Periodoservice } from '../../../services/periodoservice';
 import { Usersservice } from '../../../services/usersservice';
 import { PeriodoDelegadaDTO } from '../../../models/PeriodoDelegadaDTO';
 import { UsersListDTO } from '../../../models/UsersListDTO';
-import { apodoDe, fechaCorta, hoyISO, iniciales, opcionesUsuarias, textoError, yoDe } from '../../../shared/usuarias-util';
+import { apodoDe, fechaCorta, hoyISO, iniciales, opcionesUsuarias, textoError, yoDe } from '../../usuarioscomponent/usuarias-util';
 import { chipPeriodo, validarPeriodo } from '../periodos-reglas';
 
 // Mockup 04_admin_11: Periodos de delegada (resumen)
@@ -18,9 +18,10 @@ import { chipPeriodo, validarPeriodo } from '../periodos-reglas';
   selector: 'app-periodosresumencomponent',
   imports: [RouterLink, ReactiveFormsModule, MatIconModule, MatDialogModule, MatSnackBarModule, Pestanascomponent],
   templateUrl: './periodosresumencomponent.html',
-  styleUrls: ['../../../shared/modulo.css', '../periodos.css', './periodosresumencomponent.css'],
+  styleUrl: './periodosresumencomponent.css',
 })
 export class Periodosresumencomponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
   private readonly pS = inject(Periodoservice);
   private readonly uS = inject(Usersservice);
   private readonly dialog = inject(MatDialog);
@@ -60,6 +61,9 @@ export class Periodosresumencomponent implements OnInit {
   });
 
   ngOnInit(): void {
+    // Viene del sorteo: deja elegida a la candidata aprobada
+    const c = Number(this.route.snapshot.queryParamMap.get('candidata'));
+    if (c) this.form.controls.idUsuario.setValue(c);
     this.cargar();
   }
 

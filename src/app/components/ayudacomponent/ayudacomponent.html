@@ -1,0 +1,55 @@
+<div class="pagina-clara ayuda">
+  @if (paso === 1) {
+    <header class="cab"><span class="ico naranja"><mat-icon>help</mat-icon></span>
+      <div><h2>¿Qué pasó?</h2><p>Elige lo más parecido. Te decimos quién te ayuda.</p></div></header>
+    @for (o of opciones; track o.clave) {
+      <button class="opcion" (click)="elegir(o)">
+        <span class="ico"><mat-icon>{{ o.icono }}</mat-icon></span>
+        <span class="txt"><strong>{{ o.titulo }}</strong><small>{{ o.detalle }}</small>
+          <span class="chip-m" [class.verde]="o.quien === 'TU'" [class.amarillo]="chip(o) === 'Administración'" [class.morado]="chip(o) === 'Delegada'">{{ chip(o) }}</span></span>
+        <mat-icon class="flecha">chevron_right</mat-icon>
+      </button>
+    }
+    <button class="enlace" (click)="cerrar()">Cerrar</button>
+  }
+
+  @if (paso === 2) {
+    <header class="cab"><span class="ico verde"><mat-icon>edit</mat-icon></span>
+      <div><h2>Esto lo puedes arreglar tú</h2><p>Mientras no esté aceptado, puedes cambiarlo. Elige qué quieres corregir:</p></div></header>
+    @for (a of arreglos; track a.link) {
+      <button class="opcion" (click)="ir(a.link)">
+        <span class="ico verde"><mat-icon>{{ a.icono }}</mat-icon></span>
+        <span class="txt"><strong>{{ a.titulo }}</strong><small>{{ a.detalle }}</small></span>
+        <span class="editar">Editar</span>
+      </button>
+    }
+    <div class="nota-m gris"><mat-icon>warning</mat-icon><span>¿Ya fue aceptado y no puedes cambiarlo? Avísale a {{ soyDelegada ? 'la administración' : 'la delegada' }}.</span></div>
+    <button class="btn-m sec" (click)="avisarDesdeArreglos()"><mat-icon>notifications</mat-icon>Avisar a {{ soyDelegada ? 'la administración' : 'la delegada' }}</button>
+    <button class="enlace" (click)="paso = 1">Volver</button>
+  }
+
+  @if (paso === 3 && motivo) {
+    <header class="cab"><span class="ico"><mat-icon>{{ motivo.icono }}</mat-icon></span>
+      <div><h2>{{ motivo.titulo }}</h2><p>Se lo enviaremos a {{ destino }}.</p></div></header>
+    @if (!vaAlAdmin) {
+      <div class="para">
+        @for (d of delegadas; track d.id) { <span class="avatar">{{ iniciales(d.apodo) }}</span> }
+        <span class="txt"><strong>{{ destino }} · delegada</strong><small>Suele responder el mismo día</small></span>
+      </div>
+    }
+    @if (enviado) {
+      <div class="nota-m verde"><mat-icon>check_circle</mat-icon><span>Listo. Te avisamos cuando responda.{{ vaAlAdmin ? '' : ' Si en 2 días no lo resuelve, le llega a la administración.' }}</span></div>
+      <button class="btn-m" (click)="cerrar()">Entendido</button>
+    } @else {
+      @if (motivo.clave === 'TURNO') {
+        <label class="campo-m"><span>¿Qué turno?</span><input [(ngModel)]="turno" maxlength="80" placeholder="Compras · semana del 18 de enero" /></label>
+      }
+      <label class="campo-m"><span>Cuéntale qué pasa</span><textarea [(ngModel)]="texto" rows="3" maxlength="400" placeholder="Escribe con tus palabras…"></textarea></label>
+      @if (!soyDelegada && motivo.quien === 'DELEGADA' && delegadas.length) {
+        <label class="check"><input type="checkbox" [(ngModel)]="alAdmin" /><span>Prefiero que lo vea la administración</span></label>
+      }
+      <button class="btn-m" [disabled]="!texto.trim() || enviando" (click)="enviar()"><mat-icon>check_circle</mat-icon>{{ enviando ? 'Enviando…' : 'Enviar a ' + destino }}</button>
+      <button class="enlace" (click)="paso = 1">Volver</button>
+    }
+  }
+</div>

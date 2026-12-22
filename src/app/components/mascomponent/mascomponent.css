@@ -1,0 +1,28 @@
+/* Listas con filas tocables (Más y Configuración), estilo del mockup claro */
+.cab { margin-bottom: 22px; }
+.cab h1 { font-size: 32px; }
+.sub { margin: 6px 0 0; color: var(--c-gris); font-weight: 600; font-size: 14px; }
+.grupos { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; }
+.lista { display: flex; flex-direction: column; padding: 8px; }
+.lista h2 { margin: 10px 12px 6px; font-size: 18px; }
+.fila {
+  display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px;
+  color: var(--c-texto); text-decoration: none;
+}
+.fila + .fila { border-top: 1px solid var(--c-borde); }
+.fila:hover { background: var(--c-morado-suave); }
+.fila:focus-visible { outline: 2px solid var(--c-morado); outline-offset: 2px; }
+.icono { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--c-morado-suave); color: var(--c-morado); }
+.datos { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.titulo { font-weight: 800; font-size: 15px; }
+.detalle { color: var(--c-gris); font-weight: 600; font-size: 13px; }
+.flecha { color: var(--c-morado); }
+.salir {
+  margin-top: 18px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 14px; border: 1.5px solid var(--c-borde); border-radius: 16px; background: #fff;
+  color: #c2413b; font: 800 15px 'Nunito', sans-serif; cursor: pointer;
+}
+
+/* «¿Algo no está bien?» */
+.ayuda { display:flex; align-items:center; gap:12px; width:100%; margin-top:16px; padding:14px 16px; border:1.5px solid #f3d9c4; border-radius:18px; background:#fff4ea; text-align:left; cursor:pointer; font:inherit; color:#1d1f5a; }
+.ayuda .icono { background:#fff; color:#d97833; }

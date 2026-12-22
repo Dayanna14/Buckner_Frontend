@@ -20,29 +20,29 @@
       <h2>Datos</h2>
         <div class="campos">
         <div class="campo">
-        <label class="etiqueta" for="listaIdLista">Lista de compras *</label>
+        <label class="etiqueta" for="idLista">Lista de compras *</label>
         <mat-form-field appearance="outline">
           <mat-icon matPrefix>shopping_cart</mat-icon>
-          <mat-select formControlName="listaIdLista" placeholder="Elige una opción">
+          <mat-select formControlName="idLista" placeholder="Elige una opción">
             @for (x of listaListacompra; track x.idLista) {
               <mat-option [value]="x.idLista">{{ x.tipo + ' · ' + x.fecha }}</mat-option>
             }
           </mat-select>
-          @if (form.get('listaIdLista')?.hasError('required')) {
+          @if (form.get('idLista')?.hasError('required')) {
             <mat-error>Campo obligatorio</mat-error>
           }
         </mat-form-field>
         </div>
         <div class="campo">
-        <label class="etiqueta" for="usuarioId">Quién compró *</label>
+        <label class="etiqueta" for="idUsuario">Quién compró *</label>
         <mat-form-field appearance="outline">
           <mat-icon matPrefix>person</mat-icon>
-          <mat-select formControlName="usuarioId" placeholder="Elige una opción">
+          <mat-select formControlName="idUsuario" placeholder="Elige una opción">
             @for (x of listaUsuarias; track x.id) {
               <mat-option [value]="x.id">{{ x.apodo }}</mat-option>
             }
           </mat-select>
-          @if (form.get('usuarioId')?.hasError('required')) {
+          @if (form.get('idUsuario')?.hasError('required')) {
             <mat-error>Campo obligatorio</mat-error>
           }
         </mat-form-field>
@@ -112,7 +112,7 @@
         </div>
         <div class="interruptores">
           <mat-slide-toggle formControlName="leidoPorIa">Leída por Yady</mat-slide-toggle>
-          <mat-slide-toggle formControlName="confirmadoPorId">La confirmo yo</mat-slide-toggle>
+          <mat-slide-toggle formControlName="idConfirmadoPor">La confirmo yo</mat-slide-toggle>
           <mat-slide-toggle formControlName="vueltoRecibido">Vuelto recibido</mat-slide-toggle>
         </div>
 

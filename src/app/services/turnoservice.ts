@@ -5,6 +5,7 @@ import { environment } from '../../environments/environment';
 import { TurnoInsertDTO } from '../models/TurnoInsertDTO';
 import { TurnoListDTO } from '../models/TurnoListDTO';
 
+import { campo, filtrar, unoDe } from './consultas-front';
 @Injectable({
   providedIn: 'root',
 })
@@ -37,18 +38,18 @@ export class Turnoservice {
 
   // Turnos de una chica
   misTurnos(idUsuario: number): Observable<TurnoListDTO[]> {
-    return this.http.get<TurnoListDTO[]>(`${this.apiURL}/mis-turnos/${idUsuario}`);
+    return this.http.get<TurnoListDTO[]>(`${this.apiURL}/usuario/${idUsuario}`);
   }
 
   // Turnos de un día (fecha "AAAA-MM-DD")
   turnosDelDia(fecha: string): Observable<TurnoListDTO[]> {
-    const params = new HttpParams().set('fecha', fecha);
-    return this.http.get<TurnoListDTO[]>(`${this.apiURL}/dia`, { params });
+    const params = new HttpParams().set('inicio', fecha).set('fin', fecha);
+    return this.http.get<TurnoListDTO[]>(`${this.apiURL}/fechas`, { params });
   }
 
   // Turnos por tipo entre dos fechas
   buscarPorTipoYRango(tipo: string, inicio: string, fin: string): Observable<TurnoListDTO[]> {
-    const params = new HttpParams().set('tipo', tipo).set('inicio', inicio).set('fin', fin);
-    return this.http.get<TurnoListDTO[]>(`${this.apiURL}/buscar`, { params });
+    const params = new HttpParams().set('inicio', inicio).set('fin', fin);
+    return filtrar(this.http.get<TurnoListDTO[]>(`${this.apiURL}/fechas`, { params }), (t) => String(campo(t, 'tipoActividad')) === tipo);
   }
 }

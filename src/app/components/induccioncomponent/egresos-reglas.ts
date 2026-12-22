@@ -1,4 +1,4 @@
-import { Opcion } from '../../shared/crud/crud';
+import { Opcion } from '../crudcomponent/crudcomponent';
 
 // Estados del egreso (entidad Egreso): PROGRAMADO → CONFIRMADO → EJECUTADO
 export const ESTADOS_EGRESO: Opcion[] = [

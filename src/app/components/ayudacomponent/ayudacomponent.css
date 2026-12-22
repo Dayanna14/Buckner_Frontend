@@ -1,0 +1,20 @@
+/* Diálogo «¿Algo no está bien?»: piezas comunes en styles.css */
+.ayuda { display:flex; flex-direction:column; gap:12px; padding:24px; max-height:85vh; overflow:auto; box-sizing:border-box; }
+.cab { display:flex; gap:12px; align-items:flex-start; margin-bottom:4px; }
+.cab h2 { font:700 22px Fraunces,serif; margin:0; color:var(--c-texto); }
+.cab p { margin:2px 0 0; font:600 13px Nunito,sans-serif; color:var(--c-gris); }
+.opcion { display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:#fff; border:1px solid var(--c-borde); border-radius:var(--r-fila); padding:12px 14px; cursor:pointer; font:inherit; color:var(--c-texto); }
+.opcion:hover, .opcion:focus-visible { border:1.5px solid var(--c-morado); background:var(--c-fila); outline:none; }
+.opcion .txt { flex:1; display:flex; flex-direction:column; align-items:flex-start; gap:3px; }
+.opcion strong { font:800 15px Nunito,sans-serif; }
+.opcion small { font:600 12.5px Nunito,sans-serif; color:var(--c-gris); }
+.flecha { color:var(--c-gris); }
+.editar { font:800 13px Nunito,sans-serif; color:var(--c-morado); }
+.enlace { align-self:center; background:none; border:0; font:800 14px Nunito,sans-serif; color:var(--c-gris); cursor:pointer; padding:6px 12px; }
+.para { display:flex; align-items:center; gap:10px; background:var(--c-morado-suave); border-radius:var(--r-fila); padding:10px 14px; }
+.para .txt { display:flex; flex-direction:column; }
+.para strong { font:800 14px Nunito,sans-serif; color:var(--c-texto); }
+.para small { font:600 12px Nunito,sans-serif; color:var(--c-gris); }
+.avatar { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,#91d2f4,#cba2ea,#ed9e6f); display:grid; place-items:center; font:700 12px Fraunces,serif; color:var(--c-texto); flex:none; margin-right:-4px; }
+.check { display:flex; align-items:center; gap:10px; background:var(--c-fila); border:1px solid var(--c-borde); border-radius:var(--r-fila); padding:10px 14px; font:800 14px Nunito,sans-serif; color:var(--c-texto); cursor:pointer; }
+.check input { width:18px; height:18px; accent-color:var(--c-morado); }

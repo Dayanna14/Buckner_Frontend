@@ -1,4 +1,6 @@
-import { forkJoin, Observable } from 'rxjs';
+import { catchError, forkJoin, Observable, of } from 'rxjs';
+import { Turnoservice } from '../../../services/turnoservice';
+import { Entregalimpiezaservice } from '../../../services/entregalimpiezaservice';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Roleservice } from '../../../services/roleservice';
@@ -11,34 +13,37 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { RouterLink } from '@angular/router';
-import { DatePipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { UsersListDTO } from '../../../models/UsersListDTO';
 import { Usersservice } from '../../../services/usersservice';
 import { Loginservice } from '../../../services/loginservice';
-import { Pestanascomponent, PESTANAS_USUARIAS } from '../../../shared/pestanas/pestanas';
+
+type Filtro = 'todas' | 'aldia' | 'necesitan' | 'egresar' | 'baja';
 
 @Component({
   selector: 'app-usuarioslistcomponent',
-  imports: [MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, MatDialogModule, MatSnackBarModule, RouterLink, DatePipe, MatSlideToggleModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatMenuModule, MatTooltipModule, Pestanascomponent],
+  imports: [MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, MatDialogModule, MatSnackBarModule, RouterLink, MatSlideToggleModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatMenuModule, MatTooltipModule],
   templateUrl: './usuarioslistcomponent.html',
   styleUrl: './usuarioslistcomponent.css',
 })
 export class Usuarioslistcomponent implements OnInit {
-  readonly pestanas = PESTANAS_USUARIAS;
   dataSource = new MatTableDataSource<UsersListDTO>();
   displayedColumns: string[] = ['usuaria', 'rol', 'ingreso', 'estado', 'acciones'];
   cargando = true;
   todas: UsersListDTO[] = [];
-  filtro: 'todas' | 'activas' | 'delegada' | 'baja' = 'todas';
+  filtro: Filtro = 'todas';
+  zonas = new Map<number, string>();
+  necesita = new Map<number, string>();
   texto = '';
-  readonly filtros = [
-    { clave: 'todas' as const, texto: 'Todas' },
-    { clave: 'activas' as const, texto: 'Activas' },
-    { clave: 'delegada' as const, texto: 'Delegada' },
-    { clave: 'baja' as const, texto: 'De baja' },
+  rol: string = '';
+  readonly filtros: { clave: Filtro; texto: string }[] = [
+    { clave: 'todas', texto: 'Todas' },
+    { clave: 'aldia', texto: 'Al día' },
+    { clave: 'necesitan', texto: 'Necesitan algo' },
+    { clave: 'egresar', texto: 'Por egresar' },
+    { clave: 'baja', texto: 'De baja' },
   ];
   private readonly colores = ['#cba2ea', '#91d2f4', '#ed9e6f', '#f2c38b', '#2fb37f', '#9fb3d1'];
 
@@ -53,6 +58,8 @@ export class Usuarioslistcomponent implements OnInit {
     private xS: Usersservice,
     private loginService: Loginservice,
     private rS: Roleservice,
+    private tS: Turnoservice,
+    private eS: Entregalimpiezaservice,
     private dialog: MatDialog,
     private snackBar: MatSnackBar,
     private cdr: ChangeDetectorRef,
@@ -70,9 +77,21 @@ export class Usuarioslistcomponent implements OnInit {
   listar(): void {
     // Las usuarias y sus roles vienen de dos endpoints: /api/users y /api/roles
     this.cargando = true;
-    forkJoin({ usuarias: this.xS.list(), roles: this.rS.list() }).subscribe({
-      next: ({ usuarias, roles }) => {
-        this.todas = usuarias.map(u => ({ ...u, roles: roles.filter(r => r.userId === u.id).map(r => r.rol) }));
+    const mes = new Date().toISOString().slice(0, 7);
+    forkJoin({
+      usuarias: this.xS.list(), roles: this.rS.list(),
+      turnos: this.tS.list().pipe(catchError(() => of([]))),
+      entregas: this.eS.list().pipe(catchError(() => of([]))),
+    }).subscribe({
+      next: ({ usuarias, roles, turnos, entregas }) => {
+        const admins = roles.filter(r => r.rol === 'ADMIN').map(r => r.userId);
+        this.todas = usuarias.filter(u => !admins.includes(u.id)).map(u => ({ ...u, roles: roles.filter(r => r.userId === u.id).map(r => r.rol) }));
+        // Zona de limpieza de este mes y si algo de su limpieza quedó por corregir
+        this.zonas = new Map(turnos.filter(t => t.zonaNombre && t.fechaInicio <= `${mes}-31` && t.fechaFin >= `${mes}-01`).map(t => [t.usuarioId, ' ' + t.zonaNombre!]));
+        const turnoDe = new Map(turnos.map(t => [t.idTurno, t.usuarioId]));
+        this.necesita = new Map();
+        entregas.filter(e => (e.fecha ?? '').startsWith(mes) && (e.estado === 'OBSERVADA' || e.estado === 'RECHAZADA'))
+          .forEach(e => { const id = turnoDe.get(e.turnoIdTurno); if (id) this.necesita.set(id, 'Limpieza por corregir'); });
         this.cargando = false;
         this.aplicar();
         this.dataSource.paginator = this.paginator;
@@ -87,26 +106,48 @@ export class Usuarioslistcomponent implements OnInit {
     this.aplicar();
   }
 
-  filtrar(clave: 'todas' | 'activas' | 'delegada' | 'baja'): void {
+  // RF-08: también por rol
+  filtrarRol(rol: string): void {
+    this.rol = rol;
+    this.aplicar();
+  }
+
+  filtrar(clave: Filtro): void {
     this.filtro = clave;
     this.aplicar();
   }
 
-  cantidad(clave: 'todas' | 'activas' | 'delegada' | 'baja'): number {
+  cantidad(clave: Filtro): number {
     return this.todas.filter(u => this.cumple(u, clave)).length;
   }
 
   private cumple(u: UsersListDTO, clave: string): boolean {
-    if (clave === 'activas') return u.enabled;
-    if (clave === 'delegada') return u.roles.includes('DELEGADA');
     if (clave === 'baja') return !u.enabled;
+    if (!u.enabled) return false;
+    const e = this.estado(u).clave;
+    if (clave === 'aldia') return e === 'aldia';
+    if (clave === 'necesitan') return e === 'necesita' || e === 'induccion';
+    if (clave === 'egresar') return e === 'egresa';
     return true;
+  }
+
+  // Lo que se muestra a la derecha de cada chica
+  estado(u: UsersListDTO): { clave: string; texto: string; color: string } {
+    if (!u.enabled) return { clave: 'baja', texto: 'De baja', color: '' };
+    if (u.fechaEgreso) {
+      const dias = Math.round((new Date(u.fechaEgreso + 'T00:00:00').getTime() - Date.now()) / 864e5);
+      if (dias >= 0 && dias <= 30) return { clave: 'egresa', texto: `Egresa en ${dias} días`, color: 'rojo' };
+    }
+    if (this.necesita.has(u.id)) return { clave: 'necesita', texto: this.necesita.get(u.id)!, color: 'amarillo' };
+    if (!u.induccionCompleta) return { clave: 'induccion', texto: 'En inducción', color: '' };
+    return { clave: 'aldia', texto: 'Al día', color: 'verde' };
   }
 
   private aplicar(): void {
     this.dataSource.data = this.todas.filter(u =>
       this.cumple(u, this.filtro) &&
-      (!this.texto || u.apodo?.toLowerCase().includes(this.texto) || u.username?.toLowerCase().includes(this.texto)));
+      (!this.rol || (u.roles ?? []).includes(this.rol)) &&
+      (!this.texto || u.apodo?.toLowerCase().includes(this.texto) || u.username?.toLowerCase().includes(this.texto) || (this.zonas.get(u.id) ?? '').toLowerCase().includes(this.texto)));
     this.paginator?.firstPage();
   }
 

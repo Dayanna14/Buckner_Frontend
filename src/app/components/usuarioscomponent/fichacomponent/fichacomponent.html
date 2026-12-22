@@ -1,151 +1,110 @@
-<main class="pagina">
-  <a class="volver" routerLink="/chicas/listar"><mat-icon>arrow_back</mat-icon>Usuarias</a>
+<main class="pagina pagina-clara">
+  <a class="volver-pag" routerLink="/chicas/listar"><mat-icon>arrow_back</mat-icon>Usuarias</a>
 
   @if (cargando() && !u()) {
-    <p class="vacio">Cargando ficha…</p>
+    <p class="vacio-m">Cargando ficha…</p>
   } @else if (noExiste()) {
-    <div class="c vacio">
-      <p>No existe esa usuaria.</p>
-      <a class="btn sec" routerLink="/chicas/listar">Volver a Usuarias</a>
+    <div class="tarj">
+      <p class="vacio-m">No existe esa usuaria.</p>
+      <a class="btn-m sec" routerLink="/chicas/listar">Volver a Usuarias</a>
     </div>
   } @else if (u(); as u) {
-    <div class="top">
+    <div class="cabeza">
+      <span class="avatar">{{ iniciales(u.apodo || u.username) }}</span>
       <div>
-        <h1>{{ u.apodo }}</h1>
-        <p>{{ u.username }} · ingresó el {{ fechaLarga(u.fechaIngreso) }}</p>
+        <h1 class="titulo-pag">{{ u.apodo }}</h1>
+        <p class="sub-pag">Ingresó el {{ fechaLarga(u.fechaIngreso) }}
+          @for (r of roles(); track r.id) { <span class="chip-m" [class.naranja]="r.rol === 'DELEGADA'" [class.morado]="r.rol === 'USUARIA'">{{ r.rol === 'ADMIN' ? 'Administración' : (r.rol === 'DELEGADA' ? 'Delegada' : 'Usuaria') }}</span> }
+          @if (!u.enabled) { <span class="chip-m">De baja</span> }
+        </p>
+      </div>
+      <div class="botones-m">
+        <button type="button" class="btn-m sec chico" (click)="editar()"><mat-icon>edit</mat-icon>Editar datos</button>
+        <button type="button" class="btn-m sec chico" (click)="restablecer()"><mat-icon>{{ u.enabled ? 'lock_reset' : 'person' }}</mat-icon>{{ u.enabled ? 'Nueva contraseña' : 'Activar' }}</button>
       </div>
     </div>
 
-    <div class="rejilla">
-      <!-- Datos -->
-      <section class="c">
-        <div class="c-cab">
-          <span class="ico"><mat-icon>badge</mat-icon></span>
-          <h2>Datos</h2>
-          <button type="button" class="enlace" (click)="editar()">Editar</button>
-        </div>
-        <dl class="datos">
-          <div><dt>Usuario</dt><dd>{{ u.username }}</dd></div>
-          <div><dt>Apodo</dt><dd>{{ u.apodo }}</dd></div>
-          <div><dt>Correo</dt><dd [title]="u.email">{{ enmascarar(u.email) }}</dd></div>
-          <div><dt>Fecha de ingreso</dt><dd>{{ fechaCorta(u.fechaIngreso) }}</dd></div>
-          @if (u.fechaEgreso) { <div><dt>Fecha de egreso</dt><dd>{{ fechaCorta(u.fechaEgreso) }}</dd></div> }
-          <div><dt>Cuenta</dt><dd><span class="tag" [class.t-ok]="u.enabled" [class.t-mal]="!u.enabled">{{ u.enabled ? 'Habilitada' : 'De baja' }}</span></dd></div>
-        </dl>
-        <div class="dos">
-          <button type="button" class="btn sec" (click)="restablecer()"><mat-icon>{{ u.enabled ? 'lock_reset' : 'person' }}</mat-icon>{{ u.enabled ? 'Restablecer' : 'Activar' }}</button>
-          @if (u.enabled) { <button type="button" class="btn mal-borde" (click)="darDeBaja()"><mat-icon>person_off</mat-icon>Dar de baja</button> }
-        </div>
-      </section>
+    <div class="dos-col">
+      <div class="col">
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico"><mat-icon>badge</mat-icon></span><h2>Datos personales</h2><button type="button" class="enl" (click)="editar()">Editar</button></div>
+          <div class="datos">
+            <div><small>Usuario</small><strong>{{ u.username }}</strong></div>
+            <div><small>Apodo</small><strong>{{ u.apodo }}</strong></div>
+            <div><small>Correo</small><strong [title]="u.email">{{ enmascarar(u.email) }}</strong></div>
+            <div><small>Ingreso</small><strong>{{ fechaCorta(u.fechaIngreso) }}</strong></div>
+          </div>
+        </section>
 
-      <!-- Roles y cargos -->
-      <section class="c">
-        <div class="c-cab">
-          <span class="ico cel"><mat-icon>workspace_premium</mat-icon></span>
-          <h2>Roles y cargos</h2>
-        </div>
-        <div class="chips">
-          @for (r of roles(); track r.id) {
-            <span class="tag" [class.t-osc]="r.rol === 'ADMIN'" [class.t-rev]="r.rol === 'DELEGADA'" [class.t-pro]="r.rol === 'USUARIA'">
-              {{ r.rol === 'ADMIN' ? 'ADMINISTRATIVO' : r.rol }}
-              <button type="button" class="quitar" (click)="quitarRol(r)" [attr.aria-label]="'Quitar rol ' + r.rol"><mat-icon>close</mat-icon></button>
-            </span>
-          }
-          @if (rolesQueFaltan().length) {
-            <button type="button" class="mas-rol" (click)="agregarRol()"><mat-icon>add</mat-icon>ROL</button>
-          }
-        </div>
-        <ul class="lista">
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico naranja"><mat-icon>workspace_premium</mat-icon></span><h2>Rol y cargos</h2></div>
+          <div class="chips">
+            @for (r of roles(); track r.id) {
+              <span class="chip-m" [class.naranja]="r.rol === 'DELEGADA'" [class.morado]="r.rol === 'USUARIA'">
+                {{ r.rol === 'ADMIN' ? 'Administración' : (r.rol === 'DELEGADA' ? 'Delegada' : 'Usuaria') }}
+                <button type="button" class="quitar" (click)="quitarRol(r)" [attr.aria-label]="'Quitar rol ' + r.rol"><mat-icon>close</mat-icon></button>
+              </span>
+            }
+            @if (rolesQueFaltan().length) { <button type="button" class="filtro" (click)="agregarRol()"><mat-icon>add</mat-icon>Rol</button> }
+          </div>
           @for (c of cargos(); track c.idCargo) {
-            <li>
-              <span class="ico cel peq"><mat-icon>star</mat-icon></span>
-              <div>
-                <b>{{ c.nombreCargo }}</b>
-                <small>Cargo institucional · desde {{ fechaCorta(c.fechaInicio) }}@if (c.fechaFin) { hasta {{ fechaCorta(c.fechaFin) }} }@if (!cargoVigente(c)) { · no vigente }</small>
-              </div>
-              <button type="button" class="ib-mini" (click)="quitarCargo(c)" matTooltip="Eliminar cargo" aria-label="Eliminar cargo"><mat-icon>delete</mat-icon></button>
-            </li>
-          } @empty {
-            <li class="sin">Sin cargos institucionales.</li>
+            <div class="fila-m">
+              <span class="ico naranja"><mat-icon>star</mat-icon></span>
+              <span class="txt"><strong>{{ c.nombreCargo }}</strong><small>Desde {{ fechaCorta(c.fechaInicio) }}@if (c.fechaFin) { hasta {{ fechaCorta(c.fechaFin) }} }@if (!cargoVigente(c)) { · no vigente }</small></span>
+              <button type="button" class="btn-m rojo chico" (click)="quitarCargo(c)" aria-label="Quitar cargo"><mat-icon>delete</mat-icon></button>
+            </div>
           }
-        </ul>
-        <button type="button" class="btn sec ancho" (click)="asignarCargo()"><mat-icon>add</mat-icon>Asignar cargo</button>
-      </section>
+          <button type="button" class="btn-m suave chico" (click)="asignarCargo()"><mat-icon>add</mat-icon>Asignar cargo</button>
+        </section>
 
-      <!-- Restricciones -->
-      <section class="c">
-        <div class="c-cab">
-          <span class="ico dur"><mat-icon>no_food</mat-icon></span>
-          <h2>Restricciones</h2>
-        </div>
-        <ul class="lista">
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico amarillo"><mat-icon>no_food</mat-icon></span><h2>Restricciones de comida</h2></div>
           @for (r of restricciones(); track r.idRestriccion) {
-            <li>
-              <span class="ico dur peq"><mat-icon>warning</mat-icon></span>
-              <div>
-                <b>{{ r.descripcion }}</b>
-                @if (r.observaciones) { <small>{{ r.observaciones }}</small> }
-              </div>
-              <button type="button" class="tag boton" [class.t-ok]="r.activa" [class.t-rev]="!r.activa" [disabled]="ocupado() === 'r' + r.idRestriccion"
-                      (click)="cambiarRestriccion(r)" [matTooltip]="r.activa ? 'Desactivar' : 'Activar'">{{ r.activa ? 'ACTIVA' : 'INACTIVA' }}</button>
-            </li>
+            <div class="fila-m">
+              <span class="txt"><strong>{{ r.descripcion }}</strong>@if (r.observaciones) { <small>{{ r.observaciones }}</small> }</span>
+              <button type="button" class="chip-m boton" [class.verde]="r.activa" [disabled]="ocupado() === 'r' + r.idRestriccion" (click)="cambiarRestriccion(r)" [matTooltip]="r.activa ? 'Desactivar' : 'Activar'">{{ r.activa ? 'Activa' : 'Inactiva' }}</button>
+            </div>
           } @empty {
-            <li class="sin">Sin restricciones alimentarias.</li>
+            <p class="vacio-m">Sin restricciones.</p>
           }
-        </ul>
-        <button type="button" class="btn sec ancho" (click)="registrarRestriccion()"><mat-icon>add</mat-icon>Registrar restricción</button>
-      </section>
-    </div>
+          <button type="button" class="btn-m suave chico" (click)="registrarRestriccion()"><mat-icon>add</mat-icon>Registrar restricción</button>
+        </section>
+      </div>
 
-    <div class="rejilla dos-col">
-      <!-- Actividades -->
-      <section class="c">
-        <div class="c-cab">
-          <span class="ico ver"><mat-icon>volunteer_activism</mat-icon></span>
-          <h2>Actividades en las que participa</h2>
-        </div>
-        <div class="acts">
+      <div class="col">
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico verde"><mat-icon>school</mat-icon></span><h2>Inducción</h2><a class="enl" routerLink="/induccion/seguimientos" [queryParams]="{ nuevo: 1, usuaria: id }">Registrar</a></div>
+          <p class="detalle">@if (u.induccionCompleta) { Completa@if (u.fechaInduccion) { el {{ fechaCorta(u.fechaInduccion) }} } } @else { {{ avanceInduccion() }} de {{ pasos }} actividades }</p>
+          @if (!u.induccionCompleta) { <div class="avance"><span [style.width.%]="avanceInduccion() / pasos * 100"></span></div> }
+          @for (s of seguimientos().slice(-3); track s.idSeguimiento) {
+            <div class="paso"><mat-icon>check_circle</mat-icon><span><strong>{{ s.actividad }}</strong><small>{{ fechaCorta(s.fecha) }}@if (s.apodoRegistradoPor) { · {{ s.apodoRegistradoPor }} }</small></span></div>
+          }
+        </section>
+
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico"><mat-icon>volunteer_activism</mat-icon></span><h2>Participa en</h2></div>
           @for (t of tipos; track t) {
-            <div class="act" [class.on]="actividad(t)?.activa">
+            <div class="act">
               <span>{{ nombreActividad[t] }}</span>
               <button type="button" class="sw" role="switch" [class.on]="actividad(t)?.activa" [attr.aria-checked]="!!actividad(t)?.activa"
                       [attr.aria-label]="nombreActividad[t]" [disabled]="ocupado() === t || !u.enabled" (click)="cambiarActividad(t)"></button>
             </div>
           }
-        </div>
-        <p class="ayuda-campo">Si una actividad está apagada, no se le generan turnos de ese tipo.</p>
-      </section>
+        </section>
 
-      <!-- Inducción -->
-      <section class="c">
-        <div class="c-cab">
-          <span class="ico oro"><mat-icon>school</mat-icon></span>
-          <div>
-            <h2>Seguimiento de inducción</h2>
-            <p>
-              @if (u.induccionCompleta) { Inducción completa@if (u.fechaInduccion) { el {{ fechaCorta(u.fechaInduccion) }} } }
-              @else { {{ avanceInduccion() }} de {{ pasos }} actividades }
-            </p>
-          </div>
-          <a class="enlace" routerLink="/induccion/seguimientos" [queryParams]="{ nuevo: 1 }">Registrar</a>
-        </div>
-        @if (!u.induccionCompleta) {
-          <div class="barra-av"><span [style.width.%]="avanceInduccion() / pasos * 100"></span></div>
-        }
-        <ul class="lista">
-          @for (s of seguimientos(); track s.idSeguimiento) {
-            <li>
-              <span class="ico oro peq"><mat-icon>event_note</mat-icon></span>
-              <div>
-                <b>{{ s.actividad }}</b>
-                <small>{{ fechaCorta(s.fecha) }}@if (s.apodoRegistradoPor) { · registró {{ s.apodoRegistradoPor }} }@if (s.observacion) { · "{{ s.observacion }}" }</small>
-              </div>
-            </li>
-          } @empty {
-            <li class="sin">Todavía no hay actividades de inducción.</li>
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico rojo"><mat-icon>logout</mat-icon></span><h2>Egreso</h2></div>
+          @if (u.fechaEgreso) {
+            <div class="fila-m" [class.resalta]="diasEgreso(u.fechaEgreso) <= 30">
+              <span class="txt"><strong>{{ fechaLarga(u.fechaEgreso) }}</strong><small>{{ diasEgreso(u.fechaEgreso) >= 0 ? 'Faltan ' + diasEgreso(u.fechaEgreso) + ' días' : 'Ya egresó' }}</small></span>
+              <button type="button" class="btn-m suave chico" (click)="editar()">Cambiar</button>
+            </div>
+          } @else {
+            <p class="detalle">Sin fecha de egreso. Ponla en «Editar datos» cuando la sepas.</p>
           }
-        </ul>
-      </section>
+          @if (u.enabled) { <button type="button" class="btn-m rojo chico" (click)="darDeBaja()"><mat-icon>person_off</mat-icon>Dar de baja</button> }
+        </section>
+      </div>
     </div>
   }
 </main>

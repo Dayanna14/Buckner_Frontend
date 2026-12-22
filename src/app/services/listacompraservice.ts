@@ -3,8 +3,10 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ListaCompraInsertDTO } from '../models/ListaCompraInsertDTO';
+import { CalculoCompraDTO } from '../models/CalculoCompraDTO';
 import { ListaCompraListDTO } from '../models/ListaCompraListDTO';
 
+import { campo, filtrar, unoDe } from './consultas-front';
 @Injectable({
   providedIn: 'root',
 })
@@ -37,6 +39,17 @@ export class Listacompraservice {
 
   // Listas por tipo (semanal, mensual...)
   listarPorTipo(tipo: string): Observable<ListaCompraListDTO[]> {
-    return this.http.get<ListaCompraListDTO[]>(`${this.apiURL}/tipo/${tipo}`);
+    return filtrar(this.list(), (l) => String(campo(l, 'tipo')) === tipo);
+  }
+
+  // RF-75 a RF-77: lista semanal desde el menú aprobado, por número de residentes y descontando la despensa
+  generar(idMenuSemanal: number, personas: number | null): Observable<ListaCompraListDTO> {
+    const params: Record<string, number> = personas ? { idMenuSemanal, personas } : { idMenuSemanal };
+    return this.http.post<ListaCompraListDTO>(`${this.apiURL}/generar`, null, { params });
+  }
+
+  calculo(idMenuSemanal: number, personas: number | null): Observable<CalculoCompraDTO[]> {
+    const params: Record<string, number> = personas ? { idMenuSemanal, personas } : { idMenuSemanal };
+    return this.http.get<CalculoCompraDTO[]>(`${this.apiURL}/calculo`, { params });
   }
 }

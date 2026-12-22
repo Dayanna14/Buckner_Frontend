@@ -1,0 +1,46 @@
+<main class="pagina pagina-clara">
+  <a class="volver-pag" routerLink="/cocina"><mat-icon>arrow_back</mat-icon>Cocina y compras</a>
+  <h1 class="titulo-pag">Turnos de la casa</h1>
+  <p class="sub-pag">Cocina, compras y basura. La app los reparte sola cada lunes.</p>
+
+  <div class="barra">
+    <div class="semana">
+      <button type="button" (click)="mover(-1)" aria-label="Semana anterior"><mat-icon>chevron_left</mat-icon></button>
+      <strong>{{ titulo }}</strong>
+      <button type="button" (click)="mover(1)" aria-label="Semana siguiente"><mat-icon>chevron_right</mat-icon></button>
+    </div>
+    <div class="filtros">
+      @for (f of filtros; track f) {
+        <button class="filtro" [class.activo]="filtro === f" (click)="filtrar(f)">{{ f === 'TODOS' ? 'Todos' : nombreAct[f] }}</button>
+      }
+    </div>
+  </div>
+
+  <section class="tarj">
+    @if (cargando) {
+      <p class="vacio-m">Cargando…</p>
+    } @else if (vacia) {
+      <div class="vacio-m">
+        <p>No hay turnos esta semana.</p>
+        <button class="btn-m chico" [disabled]="generando" (click)="generar()"><mat-icon>play_arrow</mat-icon>{{ generando ? 'Generando…' : 'Generarlos ahora' }}</button>
+      </div>
+    } @else {
+      @for (d of dias; track d.fecha) {
+        <div class="dia">
+          <span class="nombre">{{ nombreDia(d.fecha) }}</span>
+          <div class="turnos">
+            @for (t of d.turnos; track t.idTurno) {
+              <span class="turno"><span class="chip-m" [class.naranja]="t.tipoActividad === 'COMPRAS'" [class.verde]="t.tipoActividad === 'COCINA'" [class.morado]="t.tipoActividad === 'BASURA'">{{ nombreAct[t.tipoActividad] || t.tipoActividad }}</span>{{ apodo(t.idUsuario) }}
+                @if (t.estado === 'CUMPLIDO') { <mat-icon class="ok" title="Cumplido">check_circle</mat-icon> }
+                @else if (t.fechaProgramada <= hoy && t.tipoActividad !== 'COCINA') { <button type="button" class="cumplir" (click)="cumplido(t)" title="Marcar como cumplido">Cumplido</button> }
+              </span>
+            } @empty {
+              <span class="libre">Libre</span>
+            }
+          </div>
+        </div>
+      }
+    }
+  </section>
+  <div class="nota-m gris"><mat-icon>info</mat-icon><span>Si alguien necesita cambiar su turno, lo arregla con la delegada.</span></div>
+</main>

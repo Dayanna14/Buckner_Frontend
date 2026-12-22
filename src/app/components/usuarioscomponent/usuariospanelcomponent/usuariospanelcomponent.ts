@@ -2,12 +2,15 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { UsersListDTO } from '../../../models/UsersListDTO';
 import { UsersInsertDTO } from '../../../models/UsersInsertDTO';
 import { TurnoListDTO } from '../../../models/TurnoListDTO';
 import { Usersservice } from '../../../services/usersservice';
+import { Roleservice } from '../../../services/roleservice';
+import { RoleListDTO } from '../../../models/RoleListDTO';
+import { conRoles } from '../usuarias-util';
 import { Turnoservice } from '../../../services/turnoservice';
 
 interface Chica {
@@ -32,6 +35,7 @@ export class Usuariospanelcomponent implements OnInit {
 
   constructor(
     private uS: Usersservice,
+    private roS: Roleservice,
     private tS: Turnoservice,
     private fb: FormBuilder,
     private snackBar: MatSnackBar,
@@ -53,8 +57,9 @@ export class Usuariospanelcomponent implements OnInit {
 
   cargar(): void {
     const hoy = this.iso(new Date());
-    forkJoin({ usuarios: this.uS.list(), turnos: this.tS.list() }).subscribe({
-      next: ({ usuarios, turnos }) => {
+    forkJoin({ us: this.uS.list(), roles: this.roS.list().pipe(catchError(() => of([] as RoleListDTO[]))), turnos: this.tS.list() }).subscribe({
+      next: ({ us, roles, turnos }) => {
+        const usuarios = conRoles(us, roles);
         this.chicas = usuarios
           .filter((u) => u.roles.includes('USUARIA') || u.roles.includes('DELEGADA'))
           .map((u) => {

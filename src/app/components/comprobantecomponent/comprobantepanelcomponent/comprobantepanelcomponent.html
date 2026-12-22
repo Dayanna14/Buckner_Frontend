@@ -35,7 +35,7 @@
           <button type="button" class="fila" [class.activa]="c.idComprobante === elegido?.idComprobante" (click)="elegido = c">
             <span class="pa-ico">🧾</span>
             <span class="nombre"><b>{{ lugar(c) }}</b><small>{{ c.fecha | date: "d MMM" }} · {{ c.serie ? c.serie + '-' + c.numero : 'sin serie' }}</small></span>
-            <span class="quien"><span class="pa-ava">{{ c.usuarioApodo.charAt(0) }}</span>{{ c.usuarioApodo }}</span>
+            <span class="quien"><span class="pa-ava">{{ c.apodoUsuario.charAt(0) }}</span>{{ c.apodoUsuario }}</span>
             <span class="mono monto">S/ {{ c.total | number: '1.2-2' }}</span>
             <span class="pa-chip" [class]="c.leidoPorIa ? 'ok' : 'aviso'">{{ c.leidoPorIa ? 'Leída' : 'Revisar' }}</span>
           </button>
@@ -52,7 +52,7 @@
           } @else {
             <div class="foto">🧾 Sin foto de la factura</div>
           }
-          <p class="de">{{ lugar(c) }} · {{ c.fecha | date: "d MMM" }} · {{ c.usuarioApodo }}</p>
+          <p class="de">{{ lugar(c) }} · {{ c.fecha | date: "d MMM" }} · {{ c.apodoUsuario }}</p>
           @if (detalle.length) {
             <ul class="lineas">
               @for (l of detalle; track l.nombre) { <li><span>{{ l.nombre }}</span><b class="mono">S/ {{ l.monto | number: '1.2-2' }}</b></li> }
@@ -61,10 +61,15 @@
           <p class="total"><span>Total</span><b class="mono">S/ {{ c.total | number: '1.2-2' }}</b></p>
           <p class="total"><span>Pagado</span><b class="mono">S/ {{ (c.montoRecibido ?? c.total) | number: '1.2-2' }}</b></p>
           <p class="total"><span>Vuelto</span><b class="mono celeste">S/ {{ vuelto(c) | number: '1.2-2' }}</b></p>
-          @if (vuelto(c) > 0 && !c.vueltoRecibido) {
+          @if (vuelto(c) > 0 && c.vueltoRecibido == null) {
             <button type="button" class="pa-btn-brillo ancho" (click)="recibiVuelto()">Recibí el vuelto</button>
-          } @else if (c.vueltoRecibido) {
+          } @else if (c.vueltoRecibido != null) {
             <span class="pa-chip ok listo">Vuelto recibido ✓</span>
+          }
+          @if (!c.idConfirmadoPor && !(vuelto(c) > 0 && c.vueltoRecibido == null)) {
+            <button type="button" class="pa-btn-brillo ancho" (click)="confirmar()">Confirmar boleta</button>
+          } @else if (c.idConfirmadoPor) {
+            <span class="pa-chip ok listo">Confirmada{{ c.apodoConfirmadoPor ? ' por ' + c.apodoConfirmadoPor : '' }} ✓</span>
           }
         } @else {
           <h2>Detalle</h2>

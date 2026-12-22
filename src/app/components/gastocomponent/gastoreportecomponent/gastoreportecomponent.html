@@ -1,0 +1,55 @@
+<main class="pagina pagina-clara">
+  <a class="volver-pag" routerLink="/gastos"><mat-icon>chevron_left</mat-icon>Gastos y reportes</a>
+  <h1 class="titulo-pag">Reporte de {{ reporte() ? nombreMes(reporte()!.mes) : '…' }}</h1>
+  <p class="sub-pag">Versión {{ reporte()?.version }} · armado por {{ reporte()?.apodoGeneradoPor }}</p>
+
+  <div class="stats-r">
+    <div class="st"><small>Total del mes</small><strong>{{ soles(reporte()?.totalGastos) }}</strong></div>
+    <div class="st"><small>Mes anterior</small><strong>{{ anterior() ? soles(anterior()!.totalGastos) : '—' }}</strong>
+      @if (variacion() !== null) { <span class="var" [class.sube]="variacion()! > 0">{{ variacion()! > 0 ? '+' : '' }}{{ variacion() }} %</span> }</div>
+    <div class="st"><small>Por revisar</small><strong>{{ pendientes().length }}</strong></div>
+    <div class="st"><small>Estado</small><strong>{{ aprobado() ? 'Aprobado' : 'Borrador' }}</strong></div>
+  </div>
+
+  @if (totalDesactualizado()) {
+    <div class="nota-m"><mat-icon>sync_problem</mat-icon>
+      <span>Los gastos del mes cambiaron: ahora suman {{ soles(totalActual()) }}.</span>
+      <button class="btn-m chico" [disabled]="guardando()" (click)="actualizarTotal()">Actualizar total</button>
+    </div>
+  }
+
+  <div class="dos-col">
+    <section class="tarj">
+      <div class="tarj-t"><span class="ico naranja"><mat-icon>pending_actions</mat-icon></span><h2>Gastos por revisar</h2></div>
+      @for (g of pendientes(); track g.idGasto) {
+        <a class="fila-m enlace-f" [routerLink]="['/gastos/detalle', g.idGasto]">
+          <span class="txt"><strong>{{ g.concepto }}</strong><small>{{ g.fecha }} · {{ g.idComprobante ? 'boleta sin confirmar' : 'sin boleta ni justificación autorizada' }}</small></span>
+          <span class="monto">{{ soles(g.monto) }}</span>
+        </a>
+      } @empty { <p class="vacio-m">Todo revisado: se puede aprobar.</p> }
+    </section>
+
+    <div class="col">
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico verde"><mat-icon>task_alt</mat-icon></span><h2>Aprobar</h2></div>
+        @if (aprobado()) {
+          <div class="nota-m verde"><mat-icon>verified</mat-icon><span>Este reporte ya está aprobado. Para corregir un gasto del mes, primero obsérvalo.</span></div>
+        }
+        <label class="campo-m"><span>Observación (obligatoria si lo observas)</span><textarea rows="2" maxlength="250" [ngModel]="observacion()" (ngModelChange)="observacion.set($event)"></textarea></label>
+        <div class="botones-m">
+          @if (!aprobado()) { <button class="btn-m" [disabled]="guardando() || pendientes().length > 0 || totalDesactualizado()" (click)="decidir('APROBADO')"><mat-icon>check_circle</mat-icon>Aprobar</button> }
+          <button class="btn-m rojo" [disabled]="guardando()" (click)="decidir('OBSERVADO')"><mat-icon>report</mat-icon>Observar</button>
+        </div>
+        @if (!aprobado() && pendientes().length) { <p class="aviso">Para aprobarlo, primero revisa {{ pendientes().length === 1 ? 'el gasto pendiente' : 'los ' + pendientes().length + ' gastos pendientes' }}.</p> }
+      </section>
+
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico gris"><mat-icon>history</mat-icon></span><h2>Revisiones</h2></div>
+        @for (a of aprobaciones(); track a.idAprobacionReporte) {
+          <div class="fila-m"><span class="txt"><strong>{{ a.estado === 'APROBADO' ? 'Aprobó' : 'Observó' }} · {{ a.apodoAprobadoPor }}</strong><small>{{ fecha(a.fecha) }}@if (a.observacion) { · {{ a.observacion }} }</small></span>
+            <span class="chip-m" [class.verde]="a.estado === 'APROBADO'" [class.rojo]="a.estado !== 'APROBADO'">{{ a.estado === 'APROBADO' ? 'Aprobado' : 'Observado' }}</span></div>
+        } @empty { <p class="vacio-m">Todavía nadie lo revisó.</p> }
+      </section>
+    </div>
+  </div>
+</main>

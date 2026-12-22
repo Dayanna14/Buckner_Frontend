@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ComprobanteInsertDTO } from '../models/ComprobanteInsertDTO';
 import { ComprobanteListDTO } from '../models/ComprobanteListDTO';
 
+import { campo, filtrar, unoDe } from './consultas-front';
 @Injectable({
   providedIn: 'root',
 })
@@ -22,7 +23,7 @@ export class Comprobanteservice {
   }
 
   listId(id: number): Observable<ComprobanteListDTO> {
-    return this.http.get<ComprobanteListDTO>(`${this.apiURL}/${id}`);
+    return unoDe(this.list(), 'idComprobante', id);
   }
 
   update(obj: ComprobanteInsertDTO): Observable<ComprobanteListDTO> {
@@ -37,12 +38,15 @@ export class Comprobanteservice {
 
   // Evita subir dos veces la misma factura
   existeFactura(serie: string, numero: string): Observable<boolean> {
-    const params = new HttpParams().set('serie', serie).set('numero', numero);
-    return this.http.get<boolean>(`${this.apiURL}/existe`, { params });
+    return this.list().pipe(map((l) => l.some((c) => String(campo(c, 'serie')).trim().toUpperCase() === serie.trim().toUpperCase() && String(campo(c, 'numero')).trim() === numero.trim())));
   }
 
   // Facturas con vuelto por recibir
   vueltosPendientes(): Observable<ComprobanteListDTO[]> {
-    return this.http.get<ComprobanteListDTO[]>(`${this.apiURL}/vueltos-pendientes`);
+    // Pagó con más de lo que costó y todavía no registra el vuelto
+    return filtrar(this.list(), (c) => {
+      const recibido = campo(c, 'montoRecibido');
+      return recibido != null && Number(recibido) > Number(campo(c, 'total') ?? 0) && campo(c, 'vueltoRecibido') == null;
+    });
   }
 }

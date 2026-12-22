@@ -1,0 +1,94 @@
+<main class="pagina">
+  @if (esAdmin) { <app-pestanas [pestanas]="pestanas"></app-pestanas> }
+  <div class="top">
+    <div>
+      <h1>Movimientos y reportes</h1>
+      <p>Registra lo que entra y sale de la despensa.</p>
+    </div>
+  </div>
+
+  <div class="rej mitad">
+    <section class="c">
+      <h2 class="tit">Registrar movimiento</h2>
+      <label class="l">Tipo</label>
+      <div class="tipos" role="radiogroup" aria-label="Tipo de movimiento">
+        @for (t of tipos; track t.valor) {
+          <button type="button" class="tipo" [class]="'tipo ' + t.clase" [class.on]="tipo() === t.valor" role="radio" [attr.aria-checked]="tipo() === t.valor" (click)="tipo.set(t.valor)">
+            <mat-icon>{{ t.icono }}</mat-icon>{{ t.texto }}
+          </button>
+        }
+      </div>
+      <div class="campo">
+        <label class="l" for="mv-prod">Producto</label>
+        <select id="mv-prod" class="in" [(ngModel)]="idProducto" [class.mal]="errores['producto']">
+          <option [ngValue]="null">Elige un producto…</option>
+          @for (p of activos(); track p.idProducto) { <option [ngValue]="p.idProducto">{{ p.nombre }} ({{ cant(p.stockEstimado, p.unidad) }})</option> }
+        </select>
+        @if (errores['producto']) { <div class="err"><mat-icon>error</mat-icon>{{ errores['producto'] }}</div> }
+      </div>
+      <div class="campo">
+        <label class="l" for="mv-cant">{{ tipo() === 'AJUSTE' ? '¿Cuánto hay ahora?' : 'Cantidad' }}</label>
+        <div class="con-unidad">
+          <input id="mv-cant" class="in" type="number" step="any" min="0" [(ngModel)]="cantidad" [class.mal]="errores['cantidad']" />
+          <span class="u">{{ producto(idProducto)?.unidad ?? '' }}</span>
+        </div>
+        @if (errores['cantidad']) { <div class="err"><mat-icon>error</mat-icon>{{ errores['cantidad'] }}</div> } @else { <div class="ayuda-campo">{{ ayudaTipo() }}</div> }
+      </div>
+      <div class="campo">
+        <label class="l" for="mv-obs">Observación</label>
+        <input id="mv-obs" class="in" [(ngModel)]="observacion" maxlength="300" placeholder="Ej.: Compra de la semana" [class.mal]="errores['observacion']" />
+        @if (errores['observacion']) { <div class="err"><mat-icon>error</mat-icon>{{ errores['observacion'] }}</div> }
+      </div>
+      <button type="button" class="btn ancho" (click)="guardar()" [disabled]="guardando()"><mat-icon>save</mat-icon>{{ guardando() ? 'Guardando…' : 'Guardar movimiento' }}</button>
+    </section>
+
+    <div class="col">
+      <section class="c rep">
+        <div class="c-cab">
+          <span class="ico oro"><mat-icon>assignment_late</mat-icon></span>
+          <div><h2>Reportes de la casa</h2><p>Enviados por las usuarias@if (pendientes()) { · {{ pendientes() }} por atender }</p></div>
+        </div>
+        @for (x of reportesVista(); track x.r.idReporte) {
+          <div class="fila" [class.apagado]="x.resuelto">
+            <span class="tx"><b>{{ x.r.nombreProducto }}</b><small>{{ x.r.apodoUsuario }} · {{ fecha(x.r.fecha) }}</small></span>
+            @if (x.resuelto) {
+              <span class="tag t-ok">RESUELTO</span>
+              <button type="button" class="ib" (click)="avisarResuelto(x.r)" matTooltip="Avisarle que ya se repuso" aria-label="Avisar a la usuaria"><mat-icon>notifications</mat-icon></button>
+            } @else {
+              <span class="tag" [class]="'tag ' + tipoRep(x.r.tipo).clase">{{ tipoRep(x.r.tipo).texto }}</span>
+              <button type="button" class="btn sec mini" (click)="desdeReporte(x.r)">Registrar ingreso</button>
+            }
+            <button type="button" class="ib mal" (click)="eliminarReporte(x.r)" matTooltip="Borrar reporte" aria-label="Borrar reporte"><mat-icon>delete</mat-icon></button>
+          </div>
+        } @empty {
+          <p class="vacio">{{ cargando() ? 'Cargando…' : 'No hay reportes. Cuando alguien avise que algo se acabó, saldrá aquí.' }}</p>
+        }
+      </section>
+
+      <section class="c">
+        <h2 class="tit">Últimos movimientos</h2>
+        <div class="tabla-c">
+          <table class="tabla">
+            <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Quién</th></tr></thead>
+            <tbody>
+              @for (m of enPagina(); track m.idMovimiento) {
+                <tr [attr.title]="m.observacion ?? null">
+                  <td>{{ fecha(m.fecha) }}</td>
+                  <td>{{ producto(m.idProducto)?.nombre ?? '—' }}</td>
+                  <td><span class="tag" [class]="'tag ' + tipoMov(m.tipo).clase">{{ m.tipo }}</span></td>
+                  <td>{{ signo(m) }}{{ cant(m.cantidad, producto(m.idProducto)?.unidad) }}</td>
+                  <td>{{ m.apodoUsuario }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="vacio">{{ cargando() ? 'Cargando…' : 'Todavía no hay movimientos.' }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (totalPaginas() > 1) {
+          <div class="paginas">@for (n of paginas(); track n) { <button type="button" [class.on]="n === pagina()" (click)="pagina.set(n)">{{ n + 1 }}</button> }</div>
+        }
+      </section>
+    </div>
+  </div>
+</main>

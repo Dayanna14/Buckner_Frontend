@@ -1,0 +1,9 @@
+/* Sorteo de delegada: piezas comunes en styles.css */
+.tarj.resalta { border:1.5px solid var(--c-naranja); }
+.elegida { display:flex; align-items:center; gap:14px; }
+.elegida strong { display:block; font:700 22px Fraunces,serif; color:var(--c-texto); }
+.elegida small, .detalle { font:600 13px Nunito,sans-serif; color:var(--c-gris); margin:0; }
+.avatar { width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,#91d2f4,#cba2ea,#ed9e6f); display:grid; place-items:center; font:700 18px Fraunces,serif; color:var(--c-texto); flex:none; }
+.avatar.chico { width:34px; height:34px; font-size:12px; }
+.cita { margin:0; font:600 14px Nunito,sans-serif; color:#3f3a6b; background:var(--c-fila); border-radius:var(--r-fila); padding:10px 14px; }
+.tarj > .btn-m { align-self:flex-start; }

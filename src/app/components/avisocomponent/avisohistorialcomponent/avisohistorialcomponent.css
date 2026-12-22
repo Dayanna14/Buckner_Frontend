@@ -1,0 +1,13 @@
+/* Buscar avisos: piezas comunes en styles.css */
+.busca { flex-direction:row; flex-wrap:wrap; align-items:flex-end; gap:12px; margin-bottom:var(--gap); }
+.busca .campo-m { flex:1; min-width:150px; }
+.chk { display:flex; align-items:center; gap:6px; font:700 13px Nunito,sans-serif; color:var(--c-texto); padding-bottom:10px; }
+.aviso { width:100%; text-align:left; font:inherit; cursor:pointer; border:0; }
+.aviso.retirado .txt strong { color:var(--c-gris); }
+.flecha { color:var(--c-gris); }
+.detalle { margin:-4px 0 6px 50px; padding:10px 14px; border-left:3px solid var(--c-borde); display:flex; flex-direction:column; gap:8px; }
+.msg { margin:0; font:600 14px Nunito,sans-serif; color:var(--c-texto); white-space:pre-line; }
+.cambio { font:600 13px Nunito,sans-serif; color:var(--c-texto); }
+.cambio small, .sin { color:var(--c-gris); font:600 12px Nunito,sans-serif; margin:0; }
+.cambio p { margin:4px 0 0; color:var(--c-gris); }
+@media (max-width:600px) { .detalle { margin-left:0; } }

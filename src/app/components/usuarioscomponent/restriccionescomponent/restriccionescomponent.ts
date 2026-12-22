@@ -1,11 +1,11 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { forkJoin, map } from 'rxjs';
-import { Crudcomponent, ConfigCrud } from '../../../shared/crud/crud';
-import { Pestanascomponent, PESTANAS_USUARIAS } from '../../../shared/pestanas/pestanas';
+import { Crudcomponent, ConfigCrud } from '../../crudcomponent/crudcomponent';
+import { Pestanascomponent, PESTANAS_USUARIAS } from '../../pestanascomponent/pestanascomponent';
 import { Restriccionservice } from '../../../services/restriccionservice';
 import { Usersservice } from '../../../services/usersservice';
 import { UsersListDTO } from '../../../models/UsersListDTO';
-import { apodoDe, opcionesUsuarias } from '../../../shared/usuarias-util';
+import { apodoDe, opcionesUsuarias } from '../usuarias-util';
 
 // Mockup 05_modulo_04: Restricciones alimentarias · /api/restricciones
 @Component({
@@ -22,6 +22,8 @@ export class Restriccionescomponent implements OnInit {
 
   ngOnInit(): void {
     this.config.set({
+      volver: { texto: 'Configuración', ruta: '/configuracion' },
+      icono: 'no_food',
       titulo: 'Restricciones alimentarias',
       subtitulo: 'Alergias, intolerancias y dietas que se cuidan al armar el menú.',
       nuevoTexto: 'Nueva restricción',

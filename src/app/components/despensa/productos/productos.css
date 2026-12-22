@@ -1,0 +1,205 @@
+/* ===== Estilos base (modulo) ===== */
+/* Estilos comunes de las pantallas de módulo (mockups 05_modulo_* y 04_admin_*).
+   Se usa en la tabla CRUD, las fichas y los resúmenes: así todas se ven igual. */
+:host, .dlg {
+  --ind:#1d1f5a; --ind2:#3f3381; --tx:#1d1f3a; --tx2:#5b5f86; --linea:#ece6f6; --suave:#f6f2fb;
+  --brillo:linear-gradient(90deg,#91d2f4,#cba2ea 50%,#ed9e6f); --bad:#e0584f;
+  font-family:Nunito,sans-serif; color:var(--tx); display:block;
+}
+.top { display:flex; align-items:flex-start; gap:16px; margin:6px 0 24px; }
+.top h1 { font:700 34px Fraunces,serif; color:var(--ind); margin:0; line-height:1.15; }
+.top p { margin:6px 0 0; color:var(--tx2); font-size:16px; }
+.top .der { margin-left:auto; display:flex; gap:12px; align-items:center; }
+.c { background:#fff; border-radius:24px; padding:22px; box-shadow:0 8px 24px rgba(63,51,129,.08); min-width:0; }
+.c h2 { font:700 22px Fraunces,serif; color:var(--ind); margin:0; }
+.c-cab { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+.c-cab p { margin:2px 0 0; color:var(--tx2); font-size:14px; }
+.c-cab .enlace { margin-left:auto; }
+.ico { width:42px; height:42px; border-radius:13px; display:grid; place-items:center; flex:none; background:#f1eafb; color:var(--ind2); }
+.ico mat-icon { font-size:22px; width:22px; height:22px; }
+.ico.dur { background:#fdeee4; color:#c5703b; } .ico.cel { background:#e6f4fc; color:#1f6f9b; }
+.ico.ver { background:#dff7ec; color:#13795b; } .ico.oro { background:#fff4d6; color:#9a6b00; } .ico.mal { background:#fdeeea; color:var(--bad); }
+.enlace { border:0; background:none; font:800 14px Nunito,sans-serif; color:var(--ind); cursor:pointer; text-decoration:none; padding:4px; }
+.enlace:hover { text-decoration:underline; }
+.btn { border:0; border-radius:16px; padding:13px 22px; font:800 15px Nunito,sans-serif; display:inline-flex; gap:8px; align-items:center; justify-content:center; cursor:pointer; background:var(--brillo); color:#1d1f5a; box-shadow:0 10px 24px rgba(203,162,234,.45); text-decoration:none; white-space:nowrap; }
+.btn[disabled] { opacity:.45; box-shadow:none; cursor:not-allowed; }
+.btn.sec { background:#fff; border:1.5px solid #ddd6ee; box-shadow:none; color:var(--ind); }
+.btn.mal { background:var(--bad); color:#fff; box-shadow:none; }
+.btn.mal-borde { background:#fff; border:1.5px solid #f3c9c4; color:var(--bad); box-shadow:none; }
+.btn.verde { background:#2fb37f; color:#fff; box-shadow:none; }
+.btn.ancho { width:100%; }
+.tag { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:800; padding:5px 10px; border-radius:20px; letter-spacing:.3px; white-space:nowrap; }
+.t-ok { background:#dff7ec; color:#13795b; } .t-mal { background:#fdeeea; color:#a3352d; } .t-pen { background:#fff4d6; color:#8a5a00; }
+.t-rev { background:#efe7fb; color:#5b3f8f; } .t-pro { background:#e6f4fc; color:#1f6f9b; } .t-osc { background:#1d1f5a; color:#fff; }
+.t-dur { background:#fdeee4; color:#b0592a; }
+.vacio { padding:24px; text-align:center; color:var(--tx2); }
+.av { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font:700 14px Fraunces,serif; color:#1d1f5a; flex:none; background:linear-gradient(135deg,#91d2f4,#cba2ea 55%,#ed9e6f); }
+/* Interruptor (mismo que Mi perfil) */
+.sw { width:48px; height:28px; border-radius:20px; border:0; background:#e4def0; position:relative; cursor:pointer; flex:none; transition:background .2s; padding:0; }
+.sw::after { content:''; position:absolute; top:4px; left:4px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 2px 4px rgba(0,0,0,.15); transition:left .2s; }
+.sw.on { background:#2fb37f; } .sw.on::after { left:24px; }
+.sw[disabled] { opacity:.5; cursor:not-allowed; }
+/* Campos */
+label.l { display:block; font-weight:800; font-size:14px; color:var(--ind); margin:0 0 6px; }
+.in { width:100%; box-sizing:border-box; border:1.5px solid #e4def0; border-radius:14px; padding:12px 14px; font:15px Nunito,sans-serif; background:#faf8ff; color:var(--tx); outline:none; }
+textarea.in { resize:vertical; min-height:72px; }
+select.in { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235b5f86' stroke-width='2' fill='none'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:36px; }
+.in:focus { border-color:var(--ind2); box-shadow:0 0 0 4px rgba(63,51,129,.12); background-color:#fff; }
+.in.mal { border-color:#e0584f; }
+.in[disabled] { opacity:.6; }
+.err { color:#c2413a; font-size:13px; margin-top:6px; display:flex; gap:4px; align-items:center; }
+.err mat-icon { font-size:16px; width:16px; height:16px; }
+.ayuda-campo { color:var(--tx2); font-size:13px; margin-top:6px; }
+.nota { display:flex; gap:8px; align-items:flex-start; background:#f1eafb; color:#4a3a7a; border-radius:14px; padding:12px 14px; font-size:13px; line-height:1.45; }
+.nota.oro { background:#fff4d6; color:#7a5300; }
+.nota.mal { background:#fdeeea; color:#a3352d; }
+.nota mat-icon { font-size:18px; width:18px; height:18px; flex:none; }
+/* Diálogos */
+.dlg { padding:30px; width:100%; box-sizing:border-box; text-align:center; }
+.dlg .grande { width:64px; height:64px; border-radius:20px; display:grid; place-items:center; margin:0 auto 14px; background:#fdeeea; color:var(--bad); }
+.dlg .grande mat-icon { font-size:30px; width:30px; height:30px; }
+.dlg h2 { font:700 26px Fraunces,serif; color:var(--ind); margin:0 0 8px; }
+.dlg p { color:var(--tx2); line-height:1.5; margin:0; }
+.dlg .pie { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:22px; }
+.dlg.izq { text-align:left; }
+@media (max-width:900px) { .top { flex-wrap:wrap; } .top h1 { font-size:28px; } .top .der { margin-left:0; } }
+
+/* ===== Estilos base (paneles) ===== */
+/* Pantallas de despensa y cocina (bloques 4 y 5): rejillas, tablas, filtros, tarjetas de números,
+   botones de tipo, la semana del menú y el paso a paso. Se usa junto con modulo.css. */
+.rej { display:grid; grid-template-columns:1.45fr 1fr; gap:20px; align-items:start; }
+.rej.mitad { grid-template-columns:1fr 1fr; }
+.rej.izq-angosta { grid-template-columns:minmax(300px, .8fr) 1.3fr; }
+.col { display:flex; flex-direction:column; gap:20px; min-width:0; }
+
+/* Filtros tipo chip (Todos · Abarrotes · Lácteos…) */
+.fil { display:flex; gap:4px; flex-wrap:wrap; align-items:center; }
+.fil button { border:0; background:none; padding:8px 14px; border-radius:20px; font:800 13px Nunito,sans-serif; color:var(--ind); cursor:pointer; }
+.fil button:hover { background:#f4effb; }
+.fil button.on { background:var(--ind); color:#fff; }
+.barra { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+.barra .in { flex:1; min-width:180px; }
+.barra .der { margin-left:auto; display:flex; gap:10px; flex-wrap:wrap; }
+.btn.chico { padding:10px 16px; font-size:14px; border-radius:14px; }
+
+/* Tablas */
+.tabla-c { overflow-x:auto; }
+.tabla { width:100%; border-collapse:collapse; }
+.tabla th { text-align:left; font-size:12px; font-weight:800; color:var(--ind); padding:10px 12px; border-bottom:1.5px solid var(--linea); white-space:nowrap; }
+.tabla td { padding:12px; border-bottom:1px solid var(--linea); font-size:14.5px; vertical-align:middle; }
+.tabla tr.clic { cursor:pointer; }
+.tabla tr.clic:hover td, .tabla tr.on td { background:#f8f5fc; }
+.tabla .der-t { text-align:right; }
+.tabla .tag { margin-left:6px; }
+.apagado { opacity:.5; }
+.paginas { display:flex; gap:6px; justify-content:flex-end; margin-top:12px; }
+.paginas button { width:34px; height:34px; border-radius:10px; border:0; background:#f4effb; color:var(--ind); font-weight:800; cursor:pointer; }
+.paginas button.on { background:var(--ind); color:#fff; }
+
+/* Botoncitos de ícono */
+.ib { width:34px; height:34px; border-radius:10px; border:0; background:transparent; color:#5b3f8f; display:inline-grid; place-items:center; cursor:pointer; }
+.ib:hover { background:#ece6f6; }
+.ib.mal { color:var(--bad); }
+.ib mat-icon { font-size:19px; width:19px; height:19px; }
+.ib[disabled] { opacity:.35; cursor:not-allowed; }
+
+/* Números arriba (48 productos · 4 por agotarse…) */
+.stats { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:16px; margin-bottom:20px; }
+.stat { border-radius:22px; padding:20px 22px; background:#fff; box-shadow:0 8px 24px rgba(63,51,129,.08); }
+.stat b { display:block; font:700 32px Fraunces,serif; color:var(--ind); line-height:1.1; }
+.stat span { font-size:13px; font-weight:700; color:var(--tx2); }
+.stat.dur { background:#fdf0e6; } .stat.dur b { color:#c5703b; }
+.stat.cel { background:#e6f4fc; } .stat.cel b { color:#1f6f9b; }
+.stat.lil { background:#f1e6fb; } .stat.lil b { color:#7b4bb0; }
+
+/* Botones grandes para elegir el tipo (INGRESO · SALIDA · AJUSTE / AGOTADO · POR AGOTARSE…) */
+.tipos { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; margin-bottom:16px; }
+.tipos.cuatro { grid-template-columns:repeat(4, minmax(0,1fr)); }
+.tipo { border:2px solid transparent; border-radius:18px; padding:16px 6px; display:flex; flex-direction:column; align-items:center; gap:8px; font:800 12.5px Nunito,sans-serif; cursor:pointer; }
+.tipo mat-icon { font-size:24px; width:24px; height:24px; }
+.tipo.on { border-color:currentColor; box-shadow:0 6px 14px rgba(63,51,129,.12); }
+.campo { margin-bottom:14px; }
+.con-unidad { position:relative; }
+.con-unidad .u { position:absolute; right:14px; top:50%; transform:translateY(-50%); color:var(--tx2); font-weight:700; font-size:14px; pointer-events:none; }
+
+/* Barrita de cuánto queda */
+.queda { display:flex; align-items:center; gap:10px; min-width:160px; }
+.barrita { height:8px; border-radius:8px; background:#fbe9dd; overflow:hidden; flex:1; }
+.barrita i { display:block; height:100%; border-radius:8px; background:var(--brillo); }
+.barrita.bajo i { background:#e0584f; }
+
+/* Filas de lista (reportes, restricciones…) */
+.fila { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--linea); }
+.fila:last-child { border-bottom:0; }
+.fila .tx { flex:1; min-width:0; }
+.fila .tx b { display:block; font-size:15.5px; color:var(--ind); }
+.fila .tx small { display:block; font-size:12.5px; color:var(--tx2); margin-top:2px; }
+
+/* Diálogos con formulario */
+.d-cab { display:flex; gap:14px; align-items:center; margin-bottom:18px; text-align:left; }
+.d-cab h2 { margin:0; font-size:22px; }
+.d-cab p { margin:2px 0 0; font-size:14px; }
+.d-cab .cerrar { margin-left:auto; }
+.campos { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; text-align:left; }
+.campos .completo { grid-column:1 / -1; }
+
+/* La semana del menú (solo almuerzo) */
+.sem { display:grid; grid-template-columns:96px repeat(7, minmax(0,1fr)); gap:8px; align-items:stretch; }
+.sem .dia { text-align:center; font-weight:700; font-size:13px; color:var(--tx2); padding-bottom:2px; }
+.sem .dia.hoy { color:var(--ind); font-weight:900; }
+.sem .fila-t { font-weight:800; font-size:13px; color:var(--ind); align-self:center; }
+.celda { min-height:64px; border-radius:14px; background:#fdeee4; color:var(--ind); font:800 13px Nunito,sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8px 6px; text-align:center; border:2px solid transparent; position:relative; line-height:1.25; }
+button.celda { cursor:pointer; }
+button.celda:hover { border-color:#e8c4a8; }
+.celda.vacia { background:none; border:2px dashed #ddd6ee; color:#9a93b8; }
+.celda.vacia:hover { border-color:#b9aedb; color:var(--ind); }
+.celda.on { border-color:var(--ind); }
+.celda small { font-weight:700; font-size:11px; color:var(--tx2); }
+.celda .alerta { position:absolute; top:4px; right:4px; color:#e0584f; font-size:17px; width:17px; height:17px; }
+.celda .tag { font-size:9.5px; padding:3px 7px; }
+
+/* Paso a paso (Borrador → Enviado → Aprobado → Publicado) */
+.pasos { display:flex; align-items:flex-start; flex:1; min-width:280px; }
+.paso { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; position:relative; font-size:12.5px; font-weight:700; color:var(--tx2); }
+.paso::before { content:''; position:absolute; top:16px; left:-50%; width:100%; height:2px; background:#e4def0; z-index:0; }
+.paso:first-child::before { display:none; }
+.paso .bol { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:#ece6f6; color:#9a93b8; z-index:1; }
+.paso .bol mat-icon { font-size:18px; width:18px; height:18px; }
+.paso.hecho .bol { background:#2fb37f; color:#fff; }
+.paso.hecho::before, .paso.actual::before { background:#2fb37f; }
+.paso.actual .bol { background:var(--ind); color:#fff; box-shadow:0 0 0 5px #e4def4; }
+.paso.actual { color:var(--ind); }
+
+@media (max-width:1050px) {
+  .rej, .rej.mitad, .rej.izq-angosta { grid-template-columns:1fr; }
+  .stats { grid-template-columns:repeat(2, minmax(0,1fr)); }
+}
+@media (max-width:700px) {
+  .sem { grid-template-columns:repeat(7, minmax(84px,1fr)); overflow-x:auto; }
+  .sem .fila-t, .sem .esq { display:none; }
+  .tipos.cuatro { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .campos { grid-template-columns:1fr; }
+}
+
+/* ===== Estilos de esta pantalla ===== */
+/* Mockup 03_delegada_05 */
+.nom { font-weight:700; color:var(--ind); }
+.cab-p { display:flex; align-items:center; gap:14px; }
+.grande-i { width:52px; height:52px; border-radius:16px; }
+.nom-p h2 { margin:0; font-size:24px; }
+.nom-p p { margin:2px 0 0; color:var(--tx2); font-size:14px; }
+.stock { display:flex; align-items:center; gap:8px; margin:14px 0 4px; padding:10px 14px; border-radius:14px; background:#eef8f3; color:#13795b; font-size:14px; }
+.stock.bajo { background:#fdeeea; color:#a3352d; }
+.stock mat-icon { font-size:18px; width:18px; height:18px; }
+h3 { font:700 18px Fraunces,serif; color:var(--ind); margin:18px 0 6px; padding-bottom:10px; border-bottom:1px solid var(--linea); }
+.vacio.chico { padding:12px 0; text-align:left; }
+.vinc { display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; }
+.vinc .in { flex:1; min-width:180px; }
+.act { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:18px; padding-top:16px; border-top:1px solid var(--linea); }
+.act b { display:block; color:var(--ind); font-size:15.5px; }
+.act small { color:var(--tx2); font-size:12.5px; }
+.pie-p { display:flex; gap:12px; margin-top:12px; }
+.enlace.rojo { color:var(--bad); }
+.cod { display:flex; gap:8px; }
+.cod .in { flex:1; }
+.nota { margin-top:12px; }

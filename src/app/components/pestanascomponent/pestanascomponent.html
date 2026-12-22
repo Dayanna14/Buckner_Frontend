@@ -1,0 +1,8 @@
+<nav class="pest" aria-label="Pestañas de la sección">
+  @for (p of pestanas; track p.ruta) {
+    <a [routerLink]="p.ruta" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: false }" #rla="routerLinkActive" [attr.aria-current]="rla.isActive ? 'page' : null">
+      <mat-icon>{{ p.icono }}</mat-icon>{{ p.texto }}
+    </a>
+  }
+</nav>
+  

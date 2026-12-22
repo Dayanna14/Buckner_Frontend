@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ParticipacionActividadDTO } from '../models/ParticipacionActividadDTO';
 
+import { campo, filtrar, unoDe } from './consultas-front';
 @Injectable({
   providedIn: 'root',
 })
@@ -21,7 +22,7 @@ export class Participacionservice {
   }
 
   listId(id: number): Observable<ParticipacionActividadDTO> {
-    return this.http.get<ParticipacionActividadDTO>(`${this.apiURL}/${id}`);
+    return unoDe(this.list(), 'idParticipacion', id);
   }
 
   update(obj: ParticipacionActividadDTO): Observable<ParticipacionActividadDTO> {

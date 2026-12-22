@@ -1,0 +1,4 @@
+<main class="pagina pagina-clara">
+  @if (pestanas.length && !config()?.volver) { <app-pestanas [pestanas]="pestanas"></app-pestanas> }
+  @if (config(); as c) { <app-crud [config]="c"></app-crud> }
+</main>

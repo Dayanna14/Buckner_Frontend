@@ -1,0 +1,36 @@
+<main class="pagina pagina-clara">
+  <a class="volver-pag" routerLink="/gastos"><mat-icon>chevron_left</mat-icon>Gastos y reportes</a>
+  <h1 class="titulo-pag">Registrar un gasto</h1>
+  <p class="sub-pag">Lo que se pagó con dinero de la casa.</p>
+
+  <form class="dos-col" [formGroup]="form" (ngSubmit)="registrar()">
+    <section class="tarj">
+      <div class="tarj-t"><span class="ico verde"><mat-icon>attach_money</mat-icon></span><h2>El gasto</h2></div>
+      <label class="campo-m"><span>Monto (S/)</span><input type="number" step="0.01" min="0" formControlName="monto" placeholder="0.00" /></label>
+      <div class="campo-m"><span>Categoría</span>
+        <div class="opciones">
+          @for (c of categorias; track c.idCategoria) {
+            <button type="button" class="filtro" [class.activo]="form.value.idCategoria === c.idCategoria" (click)="form.patchValue({ idCategoria: c.idCategoria })">{{ c.nombre }}</button>
+          } @empty { <small class="nada">No hay categorías. Agrégalas en Configuración.</small> }
+        </div>
+      </div>
+      <label class="campo-m"><span>Fecha</span><input type="date" formControlName="fecha" /></label>
+      <label class="campo-m"><span>Descripción</span><input formControlName="concepto" maxlength="150" placeholder="Tendedero nuevo para la lavandería" /></label>
+    </section>
+
+    <div class="col">
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico"><mat-icon>photo_camera</mat-icon></span><h2>Foto de la boleta</h2></div>
+        @if (cloud.configurado) {
+          <app-subirfotocomponent carpeta="gastos" [url]="form.value.fotoUrl" (urlChange)="form.patchValue({ fotoUrl: $event })" />
+        } @else {
+          <label class="campo-m"><span>Link de la foto (opcional)</span><input formControlName="fotoUrl" placeholder="https://…" /></label>
+        }
+      </section>
+      <div class="botones-m">
+        <button type="submit" class="btn-m" [disabled]="guardando"><mat-icon>check_circle</mat-icon>{{ guardando ? 'Guardando…' : 'Guardar gasto' }}</button>
+        <a class="btn-m sec" routerLink="/gastos">Cancelar</a>
+      </div>
+    </div>
+  </form>
+</main>

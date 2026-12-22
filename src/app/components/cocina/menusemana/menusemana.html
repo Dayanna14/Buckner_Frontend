@@ -1,0 +1,56 @@
+<main class="pagina">
+  <div class="top">
+    <div>
+      <h1>Menú de la semana</h1>
+      <div class="sem-nav">
+        <button type="button" class="ib" (click)="mover(-1)" aria-label="Semana anterior"><mat-icon>chevron_left</mat-icon></button>
+        <span>Semana {{ semana() }}@if (aprobadoEl()) { · aprobado {{ aprobadoEl() }} }</span>
+        <button type="button" class="ib" (click)="mover(1)" aria-label="Semana siguiente"><mat-icon>chevron_right</mat-icon></button>
+      </div>
+    </div>
+  </div>
+
+  @if (!menu()) {
+    <section class="c"><p class="vacio">{{ cargando() ? 'Cargando…' : 'El menú de esta semana todavía no está publicado.' }}</p></section>
+  } @else {
+    <div class="fil dias" aria-label="Día">
+      @for (d of dias(); track d.fecha) { <button type="button" [class.on]="d.fecha === sel().fecha" (click)="fechaSel.set(d.fecha)">{{ d.fecha === hoy ? 'Hoy' : diaCorto(d.fecha) }}</button> }
+    </div>
+
+    <section class="c hoy-c">
+      @if (sel().pm; as pm) {
+        <span class="ico dur grande-i"><mat-icon>{{ icono(pm.tipoProteina) }}</mat-icon></span>
+        <div class="tx">
+          <small class="cuando">Almuerzo · {{ diaLargo(sel().fecha) }}</small>
+          <h2>{{ pm.nombrePlato }}</h2>
+          <p>Proteína: {{ pm.tipoProteina }}</p>
+          @if (ingredientes()) { <p>Lleva: {{ ingredientes() }}</p> }
+        </div>
+      } @else { <p class="vacio">No hay almuerzo programado para el {{ diaLargo(sel().fecha) }}.</p> }
+    </section>
+
+    <section class="c abajo">
+      <h2 class="tit">Toda la semana</h2>
+      <div class="sem">
+        <span class="esq"></span>
+        @for (d of dias(); track d.fecha) { <span class="dia" [class.hoy]="d.fecha === hoy">{{ diaCorto(d.fecha) }}</span> }
+        <span class="fila-t">Almuerzo</span>
+        @for (d of dias(); track d.fecha) {
+          <button type="button" class="celda" [class.vacia]="!d.pm" [class.on]="d.fecha === sel().fecha" (click)="fechaSel.set(d.fecha)">{{ d.pm?.nombrePlato ?? '—' }}</button>
+        }
+      </div>
+    </section>
+  }
+
+  @for (r of misRestricciones(); track r.descripcion) {
+    <section class="c mia abajo">
+      <span class="ico ver"><mat-icon>no_food</mat-icon></span>
+      <div class="tx">
+        <b>Tu restricción: {{ r.descripcion }}</b>
+        @for (p of r.platos; track p.fecha) { <small>{{ diaCorto(p.fecha) }} · {{ p.plato }}: {{ p.alternativa || 'aún sin alternativa, avísale a la delegada.' }}</small> }
+        @empty { <small>{{ menu() ? 'Ningún plato de esta semana te afecta.' : 'Se toma en cuenta al armar el menú.' }}</small> }
+      </div>
+      @if (r.platos.length) { <span class="tag" [class.t-ok]="!r.pendiente" [class.t-pen]="r.pendiente">{{ r.pendiente ? 'PENDIENTE' : 'ATENDIDA' }}</span> }
+    </section>
+  }
+</main>

@@ -1,11 +1,11 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { forkJoin, map, throwError } from 'rxjs';
-import { Crudcomponent, ConfigCrud } from '../../../shared/crud/crud';
-import { Pestanascomponent, PESTANAS_USUARIAS } from '../../../shared/pestanas/pestanas';
+import { Crudcomponent, ConfigCrud } from '../../crudcomponent/crudcomponent';
+import { Pestanascomponent, PESTANAS_USUARIAS } from '../../pestanascomponent/pestanascomponent';
 import { Roleservice } from '../../../services/roleservice';
 import { Usersservice } from '../../../services/usersservice';
 import { UsersListDTO } from '../../../models/UsersListDTO';
-import { apodoDe, opcionesUsuarias, yoDe } from '../../../shared/usuarias-util';
+import { apodoDe, opcionesUsuarias, yoDe } from '../usuarias-util';
 
 const ROLES = [
   { valor: 'USUARIA', texto: 'Usuaria' },

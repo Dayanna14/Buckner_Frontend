@@ -1,0 +1,3 @@
+/* Registrar gasto: piezas comunes en styles.css */
+.opciones { display:flex; flex-wrap:wrap; gap:8px; }
+.nada { font:600 13px Nunito,sans-serif; color:var(--c-gris); }

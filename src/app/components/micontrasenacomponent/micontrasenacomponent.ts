@@ -24,7 +24,7 @@ function reglas(grupo: AbstractControl): ValidationErrors | null {
   selector: 'app-micontrasenacomponent',
   imports: [ReactiveFormsModule, RouterLink, MatIconModule, MatSnackBarModule],
   templateUrl: './micontrasenacomponent.html',
-  styleUrl: '../../shared/acceso.css',
+  styleUrl: './micontrasenacomponent.css',
 })
 export class Micontrasenacomponent {
   private readonly fb = inject(FormBuilder);

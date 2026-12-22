@@ -107,6 +107,13 @@ export class Loginservice {
     return this.getRoles().some((role) => allowed.has(normalize(role)));
   }
 
+  // Rol principal para armar el menú: ADMIN manda sobre DELEGADA, y DELEGADA sobre USUARIA
+  rol(): 'ADMIN' | 'DELEGADA' | 'USUARIA' {
+    if (this.hasAnyRole(['ADMIN'])) return 'ADMIN';
+    if (this.hasAnyRole(['DELEGADA'])) return 'DELEGADA';
+    return 'USUARIA';
+  }
+
   logout(): void {
     if (this.isBrowser) {
       sessionStorage.removeItem('token');

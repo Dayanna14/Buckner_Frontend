@@ -1,17 +1,16 @@
 export class ComprobanteListDTO {
   idComprobante: number = 0;
-  listaIdLista: number = 0;
-  listaTipo: string = '';
-  usuarioId: number = 0;
-  usuarioApodo: string = '';
+  fecha: string = '';
   serie: string = '';
   numero: string = '';
-  fecha: string = ''; // "AAAA-MM-DD"
-  montoRecibido: number | null = null;
   total: number = 0;
+  montoRecibido: number | null = null;
+  vueltoRecibido: number | null = null;
   fotoUrl: string | null = null;
   leidoPorIa: boolean = false;
-  confirmadoPorId: number | null = null;
-  confirmadoPorApodo: string | null = null;
-  vueltoRecibido: boolean = false;
+  idLista: number | null = null;
+  idUsuario: number = 0;
+  idConfirmadoPor: number | null = null;
+  apodoUsuario: string = '';
+  apodoConfirmadoPor: string | null = null;
 }

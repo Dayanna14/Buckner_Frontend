@@ -1,0 +1,10 @@
+<div class="dlg">
+  <span class="grande" [class.mal]="d.peligro"><mat-icon>{{ d.peligro ? 'delete' : 'help' }}</mat-icon></span>
+  <h2>{{ d.titulo }}</h2>
+  <p>{{ d.detalle }}</p>
+  <div class="pie">
+    <button type="button" class="btn sec" [mat-dialog-close]="false">Cancelar</button>
+    <button type="button" class="btn" [class.mal]="d.peligro" [mat-dialog-close]="true">{{ d.boton }}</button>
+  </div>
+</div>
+  

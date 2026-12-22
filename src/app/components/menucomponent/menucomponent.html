@@ -1,147 +1,84 @@
-@if (esAdmin) {
-  <!-- ===== Panel de la asistenta (igual al Figma): barra lateral + barra de arriba ===== -->
-  <!-- Celular y tablet: la barra lateral se abre con ☰ -->
-  <header class="barra-arriba">
-    <button mat-icon-button aria-label="Abrir menú" (click)="menuAbierto = !menuAbierto"><mat-icon>{{ menuAbierto ? 'close' : 'menu' }}</mat-icon></button>
-    <span class="marca-nombre">Red✦Beca</span>
-    <button type="button" class="yady-movil" (click)="yadyAbierta = !yadyAbierta" aria-label="Abrir Yady">✦</button>
-  </header>
-  @if (menuAbierto) {
-    <div class="velo" (click)="menuAbierto = false"></div>
-  }
+<!-- ===== Laptop: menú lateral ===== -->
+<nav class="lateral" aria-label="Menú principal">
+  <a class="marca" routerLink="/inicio" aria-label="RedBeca, ir al inicio">
+    <span class="logo">{{ t.marca.red }}<span class="estrella" aria-hidden="true">✦</span>{{ t.marca.beca }}</span>
+    <span class="rol">{{ rolTexto }}</span>
+  </a>
 
-  <!-- Barra de arriba (computadora): buscador, fecha, Yady y campanita -->
-  <div class="arriba-compu">
-    <div class="buscador">
-      <span class="emoji">🔍</span>
-      <input type="search" [(ngModel)]="buscar" placeholder="Buscar chica, plato, producto…" aria-label="Buscar"
-        (keydown)="teclaBuscador($event)" />
-      @if (!buscar) { <kbd class="atajo">Ctrl K</kbd> }
-      @if (resultados.length) {
-        <div class="resultados">
-          @for (o of resultados; track o.ruta; let i = $index) {
-            <button type="button" [class.elegido]="i === seleccion" (mouseenter)="seleccion = i" (click)="ir(o)"><mat-icon>{{ o.icono }}</mat-icon>{{ o.texto }}</button>
-          }
-        </div>
-      }
-    </div>
-    <span class="chip-arriba"><span class="emoji">📅</span>{{ hoy | date: "EEE d MMM y" }}</span>
-    <button type="button" class="chip-arriba yady" matTooltip="Yady, tu asistente con IA" (click)="yadyAbierta = !yadyAbierta">
-      <span class="yady-avatar">✦</span>Yady
-    </button>
-    <a class="chip-arriba campana" routerLink="/turnos/entregas" matTooltip="Pendientes de la casa" aria-label="Pendientes">
-      <span class="emoji">🔔</span>
-      @if (totalAvisos) { <span class="punto"></span> }
-    </a>
-  </div>
-
-  <nav class="lateral" [class.abierta]="menuAbierto" aria-label="Menú principal">
-    <a class="marca" routerLink="/inicio">
-      <span class="logo-rb">Red <span>✦</span> Beca</span>
-      <span class="rol-rb">ADMINISTRATIVO</span>
-    </a>
-
-    @for (grupo of gruposAdmin; track grupo.titulo) {
-      <p class="grupo">{{ grupo.titulo }}</p>
-      @for (op of grupo.opciones; track op.ruta) {
-        <a class="opcion" [routerLink]="op.ruta" routerLinkActive="activa" (click)="menuAbierto = false">
-          <mat-icon aria-hidden="true">{{ op.icono }}</mat-icon>
-          {{ op.texto }}
-          @if (avisos[op.ruta]) { <span class="numerito" [class.amarillo]="op.ruta === '/despensa'">{{ avisos[op.ruta] }}</span> }
-        </a>
-      }
-    }
-
-    <div class="pie">
-      <a class="usuaria" routerLink="/mi-perfil" matTooltip="Mi perfil">
-        <span class="avatar">{{ inicial }}</span>
-        <span>
-          <span class="usuaria-nombre">{{ apodo }}</span>
-          <span class="usuaria-rol">Admin</span>
-        </span>
-      </a>
-      <a mat-icon-button routerLink="/mi-contrasena" matTooltip="Cambiar mi contraseña" aria-label="Cambiar mi contraseña">
-        <mat-icon>key</mat-icon>
-      </a>
-      <button mat-icon-button matTooltip="Cerrar sesión" aria-label="Cerrar sesión" (click)="cerrarSesion()">
-        <mat-icon>logout</mat-icon>
-      </button>
-    </div>
-  </nav>
-} @else {
-  <!-- ===== Chica y delegada en computadora: mismo armazón que la asistenta, solo con sus opciones ===== -->
-  <div class="arriba-compu arriba-chicas">
-    <div class="buscador">
-      <span class="emoji">🔍</span>
-      <input type="search" [(ngModel)]="buscar" placeholder="Buscar mi zona, menú, compras…" aria-label="Buscar"
-        (keydown)="teclaBuscador($event)" />
-      @if (!buscar) { <kbd class="atajo">Ctrl K</kbd> }
-      @if (resultados.length) {
-        <div class="resultados">
-          @for (o of resultados; track o.ruta; let i = $index) {
-            <button type="button" [class.elegido]="i === seleccion" (mouseenter)="seleccion = i" (click)="ir(o)"><mat-icon>{{ o.icono }}</mat-icon>{{ o.texto }}</button>
-          }
-        </div>
-      }
-    </div>
-    <span class="chip-arriba"><span class="emoji">📅</span>{{ hoy | date: "EEE d MMM y" }}</span>
-    <button type="button" class="chip-arriba yady" matTooltip="Yady, tu asistente con IA" (click)="yadyAbierta = !yadyAbierta">
-      <span class="yady-avatar">✦</span>Yady
-    </button>
-    <a class="chip-arriba campana" routerLink="/avisos/ver" matTooltip="Avisos de la casa" aria-label="Avisos">
-      <span class="emoji">🔔</span>
-    </a>
-  </div>
-
-  <nav class="lateral lateral-chicas" aria-label="Menú principal">
-    <a class="marca" routerLink="/inicio">
-      <span class="logo-rb">Red <span>✦</span> Beca</span>
-      <span class="rol-rb">{{ esDelegada ? 'DELEGADA' : 'RESIDENCIA JUVENIL' }}</span>
-    </a>
-
-    @for (grupo of grupos; track grupo.titulo) {
-      <p class="grupo" [class.grupo-delegada]="grupo.titulo === 'Delegada'">{{ grupo.titulo }}</p>
-      @for (op of grupo.opciones; track op.ruta) {
-        <a class="opcion" [routerLink]="op.ruta" routerLinkActive="activa">
-          <mat-icon aria-hidden="true">{{ op.icono }}</mat-icon>
-          {{ op.texto }}
-          @if (avisos[op.ruta]) { <span class="numerito">{{ avisos[op.ruta] }}</span> }
-        </a>
-      }
-    }
-
-    <div class="pie">
-      <a class="usuaria" routerLink="/mi-perfil" matTooltip="Mi perfil">
-        <span class="avatar">{{ inicial }}</span>
-        <span>
-          <span class="usuaria-nombre">{{ apodo }}</span>
-          <span class="usuaria-rol">{{ rolTexto }}</span>
-        </span>
-      </a>
-      <a mat-icon-button routerLink="/mi-contrasena" matTooltip="Cambiar mi contraseña" aria-label="Cambiar mi contraseña">
-        <mat-icon>key</mat-icon>
-      </a>
-      <button mat-icon-button matTooltip="Cerrar sesión" aria-label="Cerrar sesión" (click)="cerrarSesion()">
-        <mat-icon>logout</mat-icon>
-      </button>
-    </div>
-  </nav>
-
-  <!-- Yady: botón flotante para abrir el chat -->
-  <a class="yady-flotante" routerLink="/yady" aria-label="Pregúntale a Yady" matTooltip="Pregúntale a Yady">✦</a>
-
-  <!-- ===== App de las chicas en celular: barra de abajo ===== -->
-  <nav class="abajo" aria-label="Menú principal">
-    @for (op of opcionesChicas; track op.ruta) {
-      <a class="tab" [routerLink]="op.ruta" routerLinkActive="activa">
+  <div class="opciones">
+    @for (op of principales; track op.ruta) {
+      <a class="opcion" [routerLink]="op.ruta" [class.activa]="esActiva(op)" [attr.aria-current]="esActiva(op) ? 'page' : null">
         <mat-icon aria-hidden="true">{{ op.icono }}</mat-icon>
-        <span>{{ op.texto }}</span>
+        <span class="texto">{{ op.texto }}</span>
+        @if (contador()[op.ruta]) { <span class="contador">{{ contador()[op.ruta] }}</span> }
       </a>
     }
-  </nav>
-}
 
-<!-- Yady: panel al costado (asistenta, delegada y chicas en computadora) -->
+    @if (deDelegada.length) {
+      <p class="seccion">{{ t.seccionDelegada }}</p>
+      @for (op of deDelegada; track op.ruta) {
+        <a class="opcion" [routerLink]="op.ruta" [class.activa]="esActiva(op)" [attr.aria-current]="esActiva(op) ? 'page' : null">
+          <mat-icon aria-hidden="true">{{ op.icono }}</mat-icon>
+          <span class="texto">{{ op.texto }}</span>
+          @if (contador()[op.ruta]) { <span class="contador">{{ contador()[op.ruta] }}</span> }
+        </a>
+      }
+    }
+  </div>
+
+  <div class="pie">
+    @if (!esAdmin) {
+      <a class="ayuda" href="" (click)="$event.preventDefault(); abrirAyuda()">
+        <span class="ayuda-titulo"><mat-icon aria-hidden="true">help</mat-icon>{{ t.ayuda.titulo }}</span>
+        <span class="ayuda-texto">{{ esDelegada ? t.ayuda.DELEGADA : t.ayuda.USUARIA }}</span>
+      </a>
+    }
+    <div class="perfil">
+      <a class="perfil-link" routerLink="/mi-perfil">
+        <span class="avatar">{{ iniciales() }}</span>
+        <span class="perfil-datos">
+          <span class="nombre">{{ apodo() }}</span>
+          <span class="sub">{{ t.miPerfil }}</span>
+        </span>
+      </a>
+      <button type="button" class="salir" (click)="cerrarSesion()" [matTooltip]="t.salir" [attr.aria-label]="t.salir">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== Tablet y celular: barra de arriba ===== -->
+<header class="arriba">
+  <a class="marca" routerLink="/inicio" aria-label="RedBeca, ir al inicio">
+    <span class="logo">{{ t.marca.red }}<span class="estrella" aria-hidden="true">✦</span>{{ t.marca.beca }}</span>
+    <span class="rol">{{ rolTexto }}</span>
+  </a>
+  <a class="campana" [routerLink]="rutaCampana" [attr.aria-label]="t.avisos">
+    <mat-icon>notifications</mat-icon>
+    @if (hayPendientes()) { <span class="punto"></span> }
+  </a>
+  <a class="avatar" [routerLink]="rutaAvatar" [attr.aria-label]="t.miPerfil">{{ iniciales() }}</a>
+</header>
+
+<!-- ===== Tablet y celular: pestañas de abajo ===== -->
+<nav class="pestanas" aria-label="Menú principal">
+  @for (op of pestanas; track op.ruta) {
+    <a class="pestana" [routerLink]="op.ruta" [class.activa]="esActiva(op)" [attr.aria-current]="esActiva(op) ? 'page' : null">
+      <mat-icon aria-hidden="true">{{ op.icono }}</mat-icon>
+      <span>{{ op.texto }}</span>
+    </a>
+  }
+</nav>
+
+<!-- ===== Yady: botón flotante ===== -->
+@if (!url().startsWith('/yady')) {
+  <button type="button" class="yady-boton" (click)="abrirYady()" [attr.aria-label]="t.yady">
+    <span class="yady-avatar" aria-hidden="true">✦</span>
+    <span class="yady-texto">{{ t.yady }}</span>
+  </button>
+}
 @if (yadyAbierta) {
+  <div class="velo" (click)="yadyAbierta = false" aria-hidden="true"></div>
   <app-yadycomponent vista="panel" (cerrar)="yadyAbierta = false" />
 }

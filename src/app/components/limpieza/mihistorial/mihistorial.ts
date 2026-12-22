@@ -6,10 +6,10 @@ import { Revisionesservice } from '../../../services/revisionesservice';
 import { HistorialEntregaDTO } from '../../../models/HistorialEntregaDTO';
 import { RevisionItemDTO } from '../../../models/RevisionItemDTO';
 import { EntregaDTO } from '../../../models/EntregaDTO';
-import { textoError } from '../../../shared/usuarias-util';
-import { chipEntrega, deISO, fechaHora, fotosDe, textoEntrega } from '../../../shared/limpieza-util';
+import { textoError } from '../../usuarioscomponent/usuarias-util';
+import { chipEntrega, deISO, fechaHora, fotosDe, textoEntrega } from '../limpieza-util';
 import { DatosLimpieza, Milimpiezadatos, zonasDeTurno } from '../mi-limpieza.datos';
-import { Ui } from '../../../shared/ui';
+import { Ui } from '../../../services/uiservice';
 
 const TITULOS: Partial<Record<string, string>> = {
   PENDIENTE: 'Entregada', EN_REVISION: 'En revisión', OBSERVADA: 'Corrección pedida', CORREGIDA: 'Corregida',
@@ -24,7 +24,7 @@ const ICONOS: Partial<Record<string, string>> = {
   selector: 'app-mihistorial',
   imports: [MatIconModule],
   templateUrl: './mihistorial.html',
-  styleUrls: ['../../../shared/modulo.css', './mihistorial.css'],
+  styleUrl: './mihistorial.css',
 })
 export class Mihistorialcomponent implements OnInit {
   private readonly datos = inject(Milimpiezadatos);

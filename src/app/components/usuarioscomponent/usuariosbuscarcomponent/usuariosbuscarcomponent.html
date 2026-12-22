@@ -19,7 +19,7 @@
     </div>
 
     @if (dataSource.length > 0) {
-      <p class="resultados"><strong>{{ dataSource.length }}</strong> resultado(s)</p>
+      <p class="resultados"><strong>{{ dataSource.length }}</strong> {{ dataSource.length === 1 ? 'resultado' : 'resultados' }}</p>
       <div class="card-table">
         <table mat-table [dataSource]="dataSource">
 

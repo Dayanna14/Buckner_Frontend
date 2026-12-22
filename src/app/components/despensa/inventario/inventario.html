@@ -1,0 +1,94 @@
+<main class="pagina pagina-clara">
+  @if (esAdmin) { <a class="volver-pag" routerLink="/cocina"><mat-icon>arrow_back</mat-icon>Cocina y compras</a> }
+  <h1 class="titulo-pag">Despensa de {{ nombreMes }}</h1>
+  <p class="sub-pag">Cuánto hay y qué se está acabando. El stock baja solo con lo que se cocina.</p>
+
+  <div class="stats">
+    <div class="stat"><span class="ico"><mat-icon>inventory_2</mat-icon></span><span><strong>{{ activos().length }}</strong><small>productos</small></span></div>
+    <div class="stat"><span class="ico rojo"><mat-icon>warning</mat-icon></span><span><strong>{{ bajos() }}</strong><small>por agotarse</small></span></div>
+    <div class="stat"><span class="ico verde"><mat-icon>swap_horiz</mat-icon></span><span><strong>{{ movMes().length }}</strong><small>movimientos del mes</small></span></div>
+    <div class="stat"><span class="ico naranja"><mat-icon>campaign</mat-icon></span><span><strong>{{ repMes().length }}</strong><small>avisos de la casa</small></span></div>
+  </div>
+
+  <div class="barra">
+    <div class="filtros">
+      <button type="button" class="filtro" [class.activo]="!filtro()" (click)="filtro.set('')">Todos</button>
+      <button type="button" class="filtro" [class.activo]="filtro() === '__bajo'" (click)="filtro.set('__bajo')">Por agotarse</button>
+      @for (c of categorias(); track c) { <button type="button" class="filtro" [class.activo]="filtro() === c" (click)="filtro.set(c)">{{ c }}</button> }
+    </div>
+    <div class="botones-m">
+      <a class="btn-m sec chico" routerLink="/despensa/movimientos"><mat-icon>swap_horiz</mat-icon>Registrar movimiento</a>
+      <a class="btn-m chico" routerLink="/despensa/productos" [queryParams]="{ nuevo: 1 }"><mat-icon>add</mat-icon>Producto</a>
+    </div>
+  </div>
+
+  <div class="dos-col">
+    <section class="tarj">
+      <div class="tarj-t"><span class="ico amarillo"><mat-icon>kitchen</mat-icon></span><h2>Lo que hay</h2></div>
+      @for (f of visibles(); track f.p.idProducto) {
+        <div class="fila-m prod" [class.resalta]="f.bajo">
+          <span class="txt"><strong>{{ f.p.nombre }}</strong><small>{{ f.p.categoria }} · usado {{ cant(f.usado, f.p.unidad) }} de {{ cant(f.inicial, f.p.unidad) }}</small></span>
+          <span class="queda"><span class="barrita" [class.bajo]="f.bajo"><i [style.width.%]="ancho(f)"></i></span><span class="cq">{{ cant(f.queda, f.p.unidad) }}</span></span>
+          <span class="chip-m" [class.rojo]="f.bajo" [class.verde]="!f.bajo">{{ f.bajo ? 'Bajo' : 'Bien' }}</span>
+        </div>
+      } @empty {
+        <p class="vacio-m">{{ cargando() ? 'Cargando…' : (filtro() ? 'Nada en este filtro.' : 'Todavía no hay productos en la despensa.') }}</p>
+      }
+    </section>
+
+    <div class="col">
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico"><mat-icon>fact_check</mat-icon></span><h2>Conteo del mes</h2></div>
+        @if (!conteo()) {
+          <p class="detalle">Una vez al mes se cuenta lo que hay de verdad para corregir el stock.</p>
+          <button type="button" class="btn-m" (click)="empezarConteo()" [disabled]="cargando()"><mat-icon>playlist_add_check</mat-icon>Empezar conteo</button>
+        } @else if (conteo()!.estado === 'ABIERTO') {
+          <p class="detalle">{{ contados() }} de {{ activos().length }} productos contados · empezó el {{ fechaLarga(conteo()!.fechaConteo) }}</p>
+          <div class="botones-m">
+            <button type="button" class="btn-m chico" (click)="abrirConteo()"><mat-icon>edit_note</mat-icon>Contar</button>
+            <button type="button" class="btn-m sec chico" (click)="cerrarConteo()"><mat-icon>lock</mat-icon>Cerrar conteo</button>
+          </div>
+        } @else {
+          <div class="nota-m verde"><mat-icon>check_circle</mat-icon><span>Cerrado: {{ contados() }} productos contados el {{ fechaLarga(conteo()!.fechaConteo) }}@if (conteo()!.apodoRegistradoPor) { por {{ conteo()!.apodoRegistradoPor }} }</span></div>
+        }
+      </section>
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico gris"><mat-icon>settings</mat-icon></span><h2>Más</h2></div>
+        <a class="fila-m" routerLink="/despensa/movimientos"><span class="txt"><strong>Movimientos y reportes</strong><small>Entradas, salidas y avisos de la casa</small></span><mat-icon>chevron_right</mat-icon></a>
+        <a class="fila-m" routerLink="/despensa/productos"><span class="txt"><strong>Productos</strong><small>Agregar o cambiar productos</small></span><mat-icon>chevron_right</mat-icon></a>
+      </section>
+    </div>
+  </div>
+</main>
+
+<ng-template #dlgConteo>
+  <div class="dlg izq">
+    <div class="d-cab">
+      <span class="ico oro"><mat-icon>fact_check</mat-icon></span>
+      <div><h2>Conteo de {{ nombreMes }}</h2><p>Escribe lo que hay de verdad. Si no coincide, el stock se corrige solo.</p></div>
+    </div>
+    <div class="tabla-c lista-conteo">
+      <table class="tabla">
+        <thead><tr><th>Producto</th><th>Sistema</th><th>Contado</th><th>Diferencia</th></tr></thead>
+        <tbody>
+          @for (f of filasConteo; track f.p.idProducto) {
+            <tr>
+              <td>{{ f.p.nombre }}<small class="cat">{{ f.p.categoria }}</small></td>
+              <td>{{ cant(f.p.stockEstimado, f.p.unidad) }}</td>
+              <td><div class="con-unidad"><input class="in chico-in" type="number" step="any" min="0" [(ngModel)]="f.contado" [attr.aria-label]="'Contado de ' + f.p.nombre" /><span class="u">{{ f.p.unidad }}</span></div></td>
+              <td>
+                @if (diferencia(f); as d) { <span class="tag" [class.t-mal]="d < 0" [class.t-pro]="d > 0">{{ d > 0 ? '+' : '' }}{{ num(d) }}</span> }
+                @else if (diferencia(f) === 0) { <span class="tag t-ok">OK</span> }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (errorConteo()) { <p class="nota mal"><mat-icon>error</mat-icon>{{ errorConteo() }}</p> }
+    <div class="pie">
+      <button type="button" class="btn sec" mat-dialog-close>Cancelar</button>
+      <button type="button" class="btn" (click)="guardarConteo()" [disabled]="guardando()"><mat-icon>save</mat-icon>{{ guardando() ? 'Guardando…' : 'Guardar conteo' }}</button>
+    </div>
+  </div>
+</ng-template>

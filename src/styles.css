@@ -186,7 +186,20 @@ h1 + .subtitulo {
 @media (max-width: 1023px) {
   .pagina:not(.con-barra-abajo) {
     margin-left: 0;
-    padding: 76px 16px 28px;
+    padding: 84px 16px 120px;
+  }
+  /* Todas las vistas dejan espacio para la barra de arriba (64 px) y las pestañas de abajo */
+  .pagina-movil,
+  .pagina.con-barra-abajo {
+    padding-top: 84px;
+    padding-bottom: 120px;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .pagina:not(.con-barra-abajo),
+  .pagina-movil,
+  .pagina.con-barra-abajo {
+    padding-top: 96px;
   }
 }
 
@@ -433,3 +446,115 @@ main.pagina-movil .sub {
 /* Diálogos con el diseño del mockup (tarjeta blanca de esquinas redondeadas) */
 .dlg-rb .mat-mdc-dialog-surface { border-radius: 28px !important; background: #fff !important; box-shadow: 0 30px 70px rgba(18, 15, 46, .35) !important; }
 .cdk-overlay-dark-backdrop { background: rgba(18, 15, 46, .45); }
+
+
+/* ===== Pantallas nuevas (mockup claro): fondo lavanda y texto azul noche =====
+   Se usa en <main class="pagina pagina-clara"> o <main class="pagina-movil pagina-clara">.
+   Las pantallas antiguas siguen con el fondo de noche hasta que se rehagan. */
+.pagina-clara {
+  --c-fondo: #f6f2fb;
+  --c-texto: #1d1f5a;
+  --c-gris: #5b5f86;
+  --c-borde: #eae7f5;
+  --c-morado: #6b52c7;
+  --c-morado-suave: #efeafe;
+  /* Mapa completo en docs/estilos-mockup.md */
+  --c-tarjeta: #ffffff;
+  --c-fila: #faf8ff;
+  --c-heroe: linear-gradient(135deg, #3f3381, #512f5c);
+  --c-boton: linear-gradient(90deg, #91d2f4, #cba2ea, #ed9e6f);
+  --c-naranja: #ed9e6f;
+  --chip-naranja-bg: #fff4ea; --chip-naranja: #d97833;
+  --chip-morado-bg: #efeafe;  --chip-morado: #6b52c7;
+  --chip-verde-bg: #e7f8f0;   --chip-verde: #2fb37f;
+  --chip-gris-bg: #f1f0f6;    --chip-gris: #5b5f86;
+  --chip-amarillo-bg: #fff6e0; --chip-amarillo: #bf8c0d;
+  --chip-rojo-bg: #fff0ee;    --chip-rojo: #d9534f;
+  --r-tarjeta: 22px; --r-fila: 14px; --r-boton: 14px; --r-icono: 11px;
+  --sombra-tarjeta: 0 8px 24px rgba(63, 51, 129, .08);
+  --gap: 22px;
+  color: var(--c-texto);
+}
+@media (max-width: 1023px) { .pagina-clara { --gap: 20px; } }
+@media (max-width: 639px) { .pagina-clara { --gap: 16px; } }
+html:has(main.pagina-clara),
+body:has(main.pagina-clara) {
+  background: #f6f2fb;
+}
+.pagina-clara h1,
+.pagina-clara h2,
+.pagina-clara h3 {
+  color: var(--c-texto);
+}
+.pagina-clara .tarjeta-clara {
+  background: #fff;
+  border: 1px solid var(--c-borde);
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(63, 51, 129, 0.08);
+}
+
+/* Páginas claras en laptop: usan todo el ancho junto al menú (como el mockup), hasta 1400 px */
+@media (min-width: 1024px) {
+  .pagina.pagina-clara:not(.con-barra-abajo) {
+    max-width: 1400px;
+    margin-left: calc(250px + max(0px, (100vw - 250px - 1400px) / 2));
+    padding: 30px 36px 40px;
+  }
+}
+
+/* ===== Piezas del mockup para las pantallas claras (medidas en docs/estilos-mockup.md) ===== */
+.pagina-clara .titulo-pag { font:700 30px Fraunces,serif; margin:0; color:var(--c-texto); }
+.pagina-clara .sub-pag { margin:6px 0 var(--gap); font:400 15px Nunito,sans-serif; color:var(--c-gris); }
+.pagina-clara .volver-pag { display:inline-flex; align-items:center; gap:2px; color:var(--c-morado); font:800 13px Nunito,sans-serif; text-decoration:none; margin-bottom:6px; }
+.pagina-clara .volver-pag mat-icon { font-size:18px; width:18px; height:18px; }
+.pagina-clara .dos-col { display:grid; grid-template-columns:1fr 1fr; gap:var(--gap); align-items:start; }
+.pagina-clara .col { display:flex; flex-direction:column; gap:var(--gap); }
+.pagina-clara .tarj { background:var(--c-tarjeta); border-radius:var(--r-tarjeta); box-shadow:var(--sombra-tarjeta); padding:20px; display:flex; flex-direction:column; gap:12px; }
+.pagina-clara .tarj-t { display:flex; align-items:center; gap:10px; margin-bottom:2px; }
+.pagina-clara .tarj-t h2 { font:700 18px Fraunces,serif; margin:0; color:var(--c-texto); flex:1; }
+.pagina-clara .tarj-t a, .pagina-clara .tarj-t .enl { font:800 13px Nunito,sans-serif; color:var(--c-morado); text-decoration:none; background:none; border:0; cursor:pointer; }
+.pagina-clara .ico { width:36px; height:36px; border-radius:var(--r-icono); display:grid; place-items:center; flex:none; background:var(--chip-morado-bg); color:var(--chip-morado); }
+.pagina-clara .ico mat-icon { font-size:20px; width:20px; height:20px; }
+.pagina-clara .ico.naranja { background:var(--chip-naranja-bg); color:var(--chip-naranja); }
+.pagina-clara .ico.verde { background:var(--chip-verde-bg); color:var(--chip-verde); }
+.pagina-clara .ico.gris { background:var(--chip-gris-bg); color:var(--chip-gris); }
+.pagina-clara .ico.amarillo { background:var(--chip-amarillo-bg); color:var(--chip-amarillo); }
+.pagina-clara .fila-m { display:flex; align-items:center; gap:12px; background:var(--c-fila); border:1px solid var(--c-borde); border-radius:var(--r-fila); padding:14px 16px; color:var(--c-texto); text-decoration:none; }
+.pagina-clara .fila-m.blanca { background:#fff; }
+.pagina-clara .fila-m.resalta { border:1.5px solid var(--c-naranja); background:#fff; }
+.pagina-clara .fila-m .txt { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.pagina-clara .fila-m strong { font:800 15px Nunito,sans-serif; }
+.pagina-clara .fila-m small { font:600 13px Nunito,sans-serif; color:var(--c-gris); }
+.pagina-clara .chip-m { display:inline-flex; align-items:center; border-radius:99px; padding:3px 9px; font:900 11px Nunito,sans-serif; text-transform:uppercase; letter-spacing:.02em; background:var(--chip-gris-bg); color:var(--chip-gris); white-space:nowrap; }
+.pagina-clara .chip-m.naranja { background:var(--chip-naranja-bg); color:var(--chip-naranja); }
+.pagina-clara .chip-m.morado { background:var(--chip-morado-bg); color:var(--chip-morado); }
+.pagina-clara .chip-m.verde { background:var(--chip-verde-bg); color:var(--chip-verde); }
+.pagina-clara .chip-m.amarillo { background:var(--chip-amarillo-bg); color:var(--chip-amarillo); }
+.pagina-clara .chip-m.rojo { background:var(--chip-rojo-bg); color:var(--chip-rojo); }
+.pagina-clara .filtros { display:flex; flex-wrap:wrap; gap:8px; margin:-8px 0 var(--gap); }
+.pagina-clara .filtro { height:34px; padding:0 14px; border-radius:99px; border:1.5px solid var(--c-borde); background:#fff; color:var(--c-texto); font:800 13px Nunito,sans-serif; cursor:pointer; }
+.pagina-clara .filtro.activo { background:var(--c-texto); border-color:var(--c-texto); color:#fff; }
+.pagina-clara .btn-m { box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; gap:8px; height:46px; padding:0 20px; border:0; border-radius:var(--r-boton); background:var(--c-boton); color:var(--c-texto); font:800 15px Nunito,sans-serif; text-decoration:none; cursor:pointer; }
+.pagina-clara .btn-m mat-icon { font-size:20px; width:20px; height:20px; }
+.pagina-clara .btn-m:disabled { opacity:.6; cursor:default; }
+.pagina-clara .btn-m.sec { background:#fff; border:1.5px solid var(--c-borde); }
+.pagina-clara .btn-m.suave { background:var(--c-morado-suave); color:var(--c-morado); }
+.pagina-clara .btn-m.rojo { background:var(--chip-rojo-bg); color:var(--chip-rojo); border:1.5px solid #f6c9c4; }
+.pagina-clara .btn-m.chico { height:40px; font-size:14px; padding:0 14px; }
+.pagina-clara .botones-m { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.pagina-clara .campo-m { display:flex; flex-direction:column; gap:6px; font:800 13px Nunito,sans-serif; color:var(--c-texto); }
+.pagina-clara .campo-m input, .pagina-clara .campo-m select, .pagina-clara .campo-m textarea { box-sizing:border-box; width:100%; min-height:46px; border:1px solid var(--c-borde); background:var(--c-fila); border-radius:var(--r-fila); padding:12px 16px; font:600 15px Nunito,sans-serif; color:var(--c-texto); outline:none; resize:vertical; }
+.pagina-clara .campo-m :focus { border-color:var(--c-morado); box-shadow:0 0 0 3px var(--c-morado-suave); }
+.pagina-clara .nota-m { display:flex; gap:10px; align-items:center; background:var(--c-morado-suave); border-radius:var(--r-fila); padding:12px 14px; font:600 13px Nunito,sans-serif; color:#3f3a6b; }
+.pagina-clara .nota-m mat-icon { color:var(--c-morado); flex:none; font-size:20px; width:20px; height:20px; }
+.pagina-clara .nota-m.gris { background:var(--chip-gris-bg); color:var(--c-gris); }
+.pagina-clara .nota-m.gris mat-icon { color:var(--c-gris); }
+.pagina-clara .nota-m.verde { background:var(--chip-verde-bg); color:#1f7a57; }
+.pagina-clara .nota-m.verde mat-icon { color:var(--chip-verde); }
+.pagina-clara .vacio-m { text-align:center; padding:18px 8px; font:600 14px Nunito,sans-serif; color:var(--c-gris); }
+@media (max-width:1023px) { .pagina-clara .dos-col { grid-template-columns:1fr; } }
+@media (max-width:639px) { .pagina-clara .titulo-pag { font-size:26px; } .pagina-clara .botones-m { grid-template-columns:1fr; } }
+
+/* Diálogos claros (Ayuda): esquinas y fondo del mockup */
+.dialogo-claro .mat-mdc-dialog-surface { border-radius:22px !important; background:#fff !important; box-shadow:0 20px 60px rgba(29,31,90,.25) !important; }
+.dialogo-claro .mat-mdc-dialog-container { --mdc-dialog-container-color:#fff; }

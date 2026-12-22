@@ -1,0 +1,69 @@
+<main class="pagina pagina-clara">
+  <a class="volver-pag" routerLink="/turnos"><mat-icon>arrow_back</mat-icon>Limpieza</a>
+  <h1 class="titulo-pag">Revisar el caso</h1>
+  <p class="sub-pag">{{ duena }} y {{ revisora }} no se ponen de acuerdo con la limpieza de {{ zona }}. Mira las dos partes y decide.</p>
+
+  @if (cargando) {
+    <p class="vacio-m">Cargando…</p>
+  } @else if (entrega) {
+    <div class="dos-col">
+      <div class="col">
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico"><mat-icon>photo_camera</mat-icon></span><h2>Lo que entregó {{ duena }}</h2><span class="chip-m rojo">{{ textoEntrega(entrega.estadoRevision) }}</span></div>
+          @if (entrega.urlEvidencia) {
+            <img class="foto" [src]="entrega.urlEvidencia" alt="Foto de la limpieza entregada" />
+          } @else {
+            <p class="vacio-m">No subió foto.</p>
+          }
+          <p class="detalle">Entregó el {{ fechaHora(entrega.fechaEntrega) }}</p>
+          @if (entrega.comentarioUsuaria) { <p class="cita">“{{ entrega.comentarioUsuaria }}”</p> }
+        </section>
+
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico naranja"><mat-icon>fact_check</mat-icon></span><h2>Lo que dijo {{ revisora }}</h2>@if (fallados) { <span class="enl">{{ fallados }} sin cumplir</span> }</div>
+          @if (entrega.observacionRevision) { <p class="cita">“{{ entrega.observacionRevision }}”</p> }
+          @for (p of puntos; track $index) {
+            <div class="punto" [class.mal]="!p.cumplido">
+              <mat-icon>{{ p.cumplido ? 'check_circle' : 'cancel' }}</mat-icon>
+              <span><strong>{{ p.texto }}</strong>@if (p.observacion) { <small>{{ p.observacion }}</small> }</span>
+            </div>
+          } @empty {
+            <p class="vacio-m">No marcó puntos de revisión.</p>
+          }
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico verde"><mat-icon>gavel</mat-icon></span><h2>Tu decisión</h2></div>
+          @if (resuelta) {
+            <div class="nota-m verde"><mat-icon>check_circle</mat-icon><span>Esta limpieza ya quedó aceptada. No hace falta decidir.</span></div>
+          } @else {
+            <div class="opciones">
+              @for (o of opciones; track o.clave) {
+                <button type="button" class="opcion" [class.activa]="decision === o.clave" (click)="decision = o.clave">
+                  <mat-icon>{{ o.icono }}</mat-icon><span><strong>{{ o.titulo }}</strong><small>{{ o.detalle }}</small></span>
+                </button>
+              }
+            </div>
+            @if (decision === 'NUEVA_CORRECCION') {
+              <label class="campo-m"><span>¿Cuántos días le das?</span><input type="number" min="1" max="7" [(ngModel)]="dias" /></label>
+            }
+            <label class="campo-m"><span>¿Por qué? (les llega a las dos)</span><textarea rows="3" maxlength="500" [(ngModel)]="observacion" placeholder="Ej.: En la foto se ve limpio debajo del sofá."></textarea></label>
+            <button class="btn-m" [disabled]="!observacion.trim() || guardando" (click)="decidir()"><mat-icon>send</mat-icon>{{ guardando ? 'Guardando…' : 'Guardar decisión' }}</button>
+          }
+        </section>
+
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico gris"><mat-icon>history</mat-icon></span><h2>Qué pasó hasta ahora</h2></div>
+          @for (h of historial; track h.idHistorial) {
+            <div class="paso"><span class="bolita"></span><span><strong>{{ textoEntrega(h.estadoNuevo) }}</strong><small>{{ fechaHora(h.fecha) }} · {{ h.apodoUsuario ?? apodo(h.idUsuario) }}</small>@if (h.observacion) { <small>{{ h.observacion }}</small> }</span></div>
+          } @empty {
+            <p class="vacio-m">Sin movimientos guardados.</p>
+          }
+        </section>
+      </div>
+    </div>
+    <div class="nota-m gris"><mat-icon>info</mat-icon><span>Tu decisión queda registrada con la fecha y tu nombre. A {{ duena }} y a {{ revisora }} les llega un aviso.</span></div>
+  }
+</main>

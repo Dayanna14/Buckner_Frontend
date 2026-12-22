@@ -48,7 +48,7 @@
     </section>
 
     <section class="c">
-      <div class="c-cab"><h2>Programar periodo</h2></div>
+      <div class="c-cab"><h2>Programar periodo</h2><a class="enlace" routerLink="/delegadas/sorteo">Sortear delegada</a></div>
       <form [formGroup]="form" (ngSubmit)="programar()" novalidate>
         <label class="l" for="u">Usuaria</label>
         <select id="u" class="in" formControlName="idUsuario" [class.mal]="mal(form.controls.idUsuario)">

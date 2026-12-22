@@ -2,10 +2,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ComprobanteInsertDTO } from '../../../models/ComprobanteInsertDTO';
 import { ListaCompraListDTO } from '../../../models/ListaCompraListDTO';
@@ -19,7 +16,7 @@ import { Cloudinaryservice } from '../../../services/cloudinaryservice';
 
 @Component({
   selector: 'app-comprobantesubircomponent',
-  imports: [Subirfotocomponent, CurrencyPipe, ReactiveFormsModule, RouterLink, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatSnackBarModule],
+  imports: [Subirfotocomponent, CurrencyPipe, ReactiveFormsModule, RouterLink, MatIconModule, MatSnackBarModule],
   templateUrl: './comprobantesubircomponent.html',
   styleUrl: './comprobantesubircomponent.css',
 })
@@ -43,29 +40,29 @@ export class Comprobantesubircomponent implements OnInit {
 
   ngOnInit(): void {
     this.form = this.fb.group({
-      listaIdLista: [null, Validators.required],
-      serie: ['', Validators.maxLength(10)],
-      numero: ['', Validators.maxLength(15)],
+      idLista: [null],
+      serieNumero: ['', Validators.maxLength(26)],
       fecha: [this.hoy(), Validators.required],
-      montoRecibido: [null, Validators.min(0)],
+      vuelto: [null, Validators.min(0)],
       total: [null, [Validators.required, Validators.min(0)]],
       fotoUrl: ['', Validators.maxLength(300)],
     });
     this.uS.yo().subscribe({ next: yo => { this.miId = yo.id; } });
     this.lS.list().subscribe({
       next: data => {
-        this.listas = [...data].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 8);
+        this.listas = data.filter((l) => !l.cerrada).sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 8);
         // Si viene desde Compras (?lista=id) ya queda elegida
         const pre = Number(this.route.snapshot.queryParamMap.get('lista'));
-        this.form.patchValue({ listaIdLista: pre || this.listas[0]?.idLista || null });
+        this.form.patchValue({ idLista: pre || this.listas[0]?.idLista || null });
         this.cdr.detectChanges();
       },
     });
   }
 
-  get vuelto(): number | null {
+  // Lo que le dieron = total + vuelto que le sobró
+  get recibido(): number | null {
     const v = this.form.value;
-    return v.montoRecibido !== null && v.total !== null ? Number(v.montoRecibido) - Number(v.total) : null;
+    return v.total !== null && v.total !== '' && v.vuelto !== null && v.vuelto !== '' ? Number(v.total) + Number(v.vuelto) : null;
   }
 
   registrar(): void {
@@ -74,25 +71,26 @@ export class Comprobantesubircomponent implements OnInit {
       return;
     }
     const v = this.form.value;
+    const [serie, ...resto] = String(v.serieNumero ?? '').trim().split('-');
     const dto: ComprobanteInsertDTO = {
       idComprobante: 0,
-      listaIdLista: Number(v.listaIdLista),
-      usuarioId: this.miId,
-      serie: v.serie ?? '',
-      numero: v.numero ?? '',
+      idLista: v.idLista === null ? null : Number(v.idLista),
+      idUsuario: this.miId,
+      serie: serie.slice(0, 10),
+      numero: resto.join('-').slice(0, 15),
       fecha: v.fecha,
-      montoRecibido: v.montoRecibido === null || v.montoRecibido === '' ? null : Number(v.montoRecibido),
+      montoRecibido: this.recibido,
       total: Number(v.total),
       fotoUrl: v.fotoUrl || null,
       leidoPorIa: false,
-      confirmadoPorId: null,
-      vueltoRecibido: false,
+      idConfirmadoPor: null,
+      vueltoRecibido: null,
     };
     this.guardando = true;
     this.cS.insert(dto).subscribe({
       next: () => {
-        this.snackBar.open('Factura guardada. ¡Gracias!', 'Cerrar', { duration: 3000, panelClass: ['noti-exito'] });
-        this.router.navigate(['/inicio']);
+        this.snackBar.open('Boleta guardada. ¡Gracias!', 'Cerrar', { duration: 3000, panelClass: ['noti-exito'] });
+        this.router.navigate(['/compras/semana']);
       },
       error: err => {
         this.guardando = false;
@@ -106,5 +104,12 @@ export class Comprobantesubircomponent implements OnInit {
     const d = new Date();
     const p = (n: number) => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+
+  // «Compra semanal · 3 ene.» en lugar de «SEMANAL · 2027-01-03»
+  nombreLista(l: ListaCompraListDTO): string {
+    const tipo = l.tipo === 'SEMANAL' ? 'Compra semanal' : l.tipo === 'MAKRO' ? 'Makro' : l.tipo.charAt(0) + l.tipo.slice(1).toLowerCase();
+    const f = new Date(l.fecha + 'T00:00:00').toLocaleDateString('es-PE', { day: 'numeric', month: 'short' });
+    return `${tipo} · ${f}`;
   }
 }

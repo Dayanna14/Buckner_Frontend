@@ -44,15 +44,15 @@
         </mat-form-field>
         </div>
         <div class="campo">
-        <label class="etiqueta" for="usuarioId">Encargada *</label>
+        <label class="etiqueta" for="idUsuario">Encargada *</label>
         <mat-form-field appearance="outline">
           <mat-icon matPrefix>person</mat-icon>
-          <mat-select formControlName="usuarioId" placeholder="Elige una opción">
+          <mat-select formControlName="idUsuario" placeholder="Elige una opción">
             @for (x of listaUsuarias; track x.id) {
               <mat-option [value]="x.id">{{ x.apodo }}</mat-option>
             }
           </mat-select>
-          @if (form.get('usuarioId')?.hasError('required')) {
+          @if (form.get('idUsuario')?.hasError('required')) {
             <mat-error>Campo obligatorio</mat-error>
           }
         </mat-form-field>

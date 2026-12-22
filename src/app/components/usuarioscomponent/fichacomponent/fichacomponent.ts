@@ -20,15 +20,15 @@ import { ParticipacionActividadDTO } from '../../../models/ParticipacionActivida
 import { SeguimientoInduccionDTO } from '../../../models/SeguimientoInduccionDTO';
 import {
   ACTIVIDADES, NOMBRE_ACTIVIDAD, PASOS_INDUCCION, enmascararCorreo, fechaCorta, generarTemporal, hoyISO, textoError, yoDe,
-} from '../../../shared/usuarias-util';
-import { CARGOS_SUGERIDOS } from '../../../shared/usuarias-util';
+} from '../usuarias-util';
+import { CARGOS_SUGERIDOS } from '../usuarias-util';
 
 // Mockup 04_admin_08: Ficha de usuaria (todo lo de una usuaria en una sola pantalla)
 @Component({
   selector: 'app-fichacomponent',
   imports: [RouterLink, ReactiveFormsModule, MatIconModule, MatTooltipModule, MatDialogModule, MatSnackBarModule],
   templateUrl: './fichacomponent.html',
-  styleUrls: ['../../../shared/modulo.css', './fichacomponent.css'],
+  styleUrl: './fichacomponent.css',
 })
 export class Fichacomponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
@@ -115,6 +115,14 @@ export class Fichacomponent implements OnInit {
         this.avisar(textoError(err, 'No se pudo cargar la ficha.'), 'error');
       },
     });
+  }
+
+  iniciales(nombre: string): string {
+    return (nombre ?? '').split(' ').filter(Boolean).slice(0, 2).map((x) => x[0].toUpperCase()).join('') || '?';
+  }
+
+  diasEgreso(f: string): number {
+    return Math.round((new Date(f.substring(0, 10) + 'T00:00:00').getTime() - new Date(hoyISO() + 'T00:00:00').getTime()) / 864e5);
   }
 
   fechaLarga(v: string | null | undefined): string {

@@ -1,0 +1,11 @@
+/* Todos los gastos: piezas comunes en styles.css */
+.cap { text-transform:capitalize; }
+.filtros + .filtros { margin-top:calc(var(--gap) * -0.5); }
+.monto { font:800 15px Nunito,sans-serif; white-space:nowrap; }
+.pie { margin-top:var(--gap); }
+
+.enlace-f { text-decoration:none; color:inherit; }
+.enlace-f:hover { background:var(--c-morado-suave); }
+.anulado .txt strong, .anulado .monto { text-decoration:line-through; color:var(--c-gris); }
+.filtro.pend { display:inline-flex; align-items:center; gap:4px; }
+.filtro.pend mat-icon { font-size:16px; width:16px; height:16px; }

@@ -1,0 +1,60 @@
+<main class="pagina pagina-clara">
+  <a class="volver-pag" routerLink="/gastos/todos"><mat-icon>chevron_left</mat-icon>Todos los gastos</a>
+  <h1 class="titulo-pag">{{ gasto()?.concepto ?? 'Gasto' }}</h1>
+  <p class="sub-pag">
+    S/ {{ gasto()?.monto }} · {{ gasto()?.fecha }} · registró {{ gasto()?.apodoRegistradoPor }}
+    @if (gasto(); as gasto) { <span class="chip-m" [class.rojo]="anulado()" [class.amarillo]="gasto.estado === 'CORREGIDO'" [class.verde]="gasto.estado === 'REGISTRADO'">{{ anulado() ? 'Anulado' : gasto.estado === 'CORREGIDO' ? 'Corregido' : 'Registrado' }}</span> }
+  </p>
+
+  <div class="dos-col">
+    <section class="tarj">
+      <div class="tarj-t"><span class="ico naranja"><mat-icon>edit</mat-icon></span><h2>Corregir</h2></div>
+      @if (anulado()) {
+        <div class="nota-m gris"><mat-icon>block</mat-icon><span>Un gasto anulado ya no se corrige.</span></div>
+      } @else {
+        <label class="campo-m"><span>Concepto</span><input maxlength="150" [(ngModel)]="form().concepto" /></label>
+        <div class="par">
+          <label class="campo-m"><span>Monto (S/)</span><input type="number" min="0" step="0.1" [(ngModel)]="form().monto" /></label>
+          <label class="campo-m"><span>Fecha</span><input type="date" [(ngModel)]="form().fecha" /></label>
+        </div>
+        <label class="campo-m"><span>Categoría</span>
+          <select [(ngModel)]="form().idCategoria">@for (c of categorias(); track c.idCategoria) { <option [ngValue]="c.idCategoria">{{ c.nombre }}</option> }</select>
+        </label>
+        @if (!gasto()?.idComprobante) {
+          <label class="campo-m"><span>Justificación (no tiene boleta)</span><textarea rows="2" maxlength="250" [(ngModel)]="form().justificacion"></textarea></label>
+        }
+        <label class="campo-m"><span>¿Por qué se corrige? (queda en el historial)</span><input maxlength="120" [ngModel]="motivo()" (ngModelChange)="motivo.set($event)" placeholder="Ej.: El monto de la boleta era otro." /></label>
+        <div class="botones-m">
+          <button class="btn-m" [disabled]="guardando()" (click)="corregir()"><mat-icon>save</mat-icon>Guardar corrección</button>
+          <button class="btn-m rojo" [disabled]="guardando()" (click)="anular()"><mat-icon>block</mat-icon>Anular gasto</button>
+        </div>
+      }
+    </section>
+
+    <div class="col">
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico verde"><mat-icon>receipt_long</mat-icon></span><h2>Sustento</h2></div>
+        @if (comprobante(); as c) {
+          <div class="fila-m"><span class="txt"><strong>Boleta {{ c.serie }}-{{ c.numero }}</strong><small>S/ {{ c.total }} · {{ c.fecha }}</small></span>
+            <span class="chip-m" [class.verde]="c.idConfirmadoPor" [class.amarillo]="!c.idConfirmadoPor">{{ c.idConfirmadoPor ? 'Confirmada' : 'Sin confirmar' }}</span></div>
+        } @else if (gasto()?.justificacion) {
+          <p class="cita">“{{ gasto()?.justificacion }}”</p>
+          @if (gasto()?.idJustificacionAutorizadaPor) {
+            <div class="nota-m verde"><mat-icon>verified</mat-icon><span>Justificación autorizada.</span></div>
+          } @else if (!anulado()) {
+            <button class="btn-m sec chico" [disabled]="guardando()" (click)="autorizar()"><mat-icon>verified</mat-icon>Autorizar sin boleta</button>
+          }
+        } @else {
+          <div class="nota-m"><mat-icon>report</mat-icon><span>No tiene boleta ni justificación. Escribe la justificación para poder aprobar el reporte del mes.</span></div>
+        }
+      </section>
+
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico gris"><mat-icon>history</mat-icon></span><h2>Historial</h2></div>
+        @for (h of historial(); track h.idHistorialGasto) {
+          <div class="fila-m"><span class="txt"><strong>{{ textoAccion(h.accion) }} · {{ h.apodoUsuario }}</strong><small>{{ fecha(h.fecha) }} · {{ h.detalle }}</small></span></div>
+        } @empty { <p class="vacio-m">Sin cambios desde que se registró.</p> }
+      </section>
+    </div>
+  </div>
+</main>

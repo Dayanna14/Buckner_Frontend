@@ -19,7 +19,7 @@ function coinciden(grupo: AbstractControl): ValidationErrors | null {
   imports: [ReactiveFormsModule, RouterLink, MatIconModule],
   templateUrl: './registrocomponent.html',
   // Mismo diseño que el login (mockup de acceso)
-  styleUrl: '../../shared/acceso.css',
+  styleUrl: './registrocomponent.css',
 })
 export class Registrocomponent {
   private readonly fb = inject(FormBuilder);

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { IntervencionEntregaDTO } from '../models/IntervencionEntregaDTO';
 import { EntregaDTO } from '../models/EntregaDTO';
 import { ContarDTO } from '../models/ContarDTO';
 
@@ -40,5 +41,9 @@ export class Entregasservice {
 
   contarPorZona(): Observable<ContarDTO[]> {
     return this.http.get<ContarDTO[]>(`${this.apiURL}/queries`);
+  }
+
+  intervenir(obj: IntervencionEntregaDTO): Observable<EntregaDTO> {
+    return this.http.put<EntregaDTO>(`${this.apiURL}/intervencion`, obj);
   }
 }

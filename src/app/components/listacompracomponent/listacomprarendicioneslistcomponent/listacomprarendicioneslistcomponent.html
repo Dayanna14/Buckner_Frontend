@@ -1,0 +1,25 @@
+<main class="pagina pagina-clara">
+  <a class="volver-pag" routerLink="/compras/listar"><mat-icon>arrow_back</mat-icon>Compras</a>
+  <h1 class="titulo-pag">Rendiciones</h1>
+  <p class="sub-pag">Cuánto dinero se recibió, cuánto se gastó y si volvió el vuelto de cada compra.</p>
+
+  <div class="filtros">
+    @for (f of filtros; track f.valor) {
+      <button class="filtro" [class.activo]="filtro === f.valor" (click)="filtro = f.valor">{{ f.texto }} · {{ cuenta(f.valor) }}</button>
+    }
+  </div>
+
+  <section class="tarj">
+    @for (f of visibles(); track f.lista.idLista) {
+      <a class="fila-m enlace-f" [routerLink]="['/compras/rendicion', f.lista.idLista]">
+        <span class="ico" [class.naranja]="f.estado !== 'APROBADA'" [class.verde]="f.estado === 'APROBADA'"><mat-icon>shopping_bag</mat-icon></span>
+        <span class="txt"><strong>Compra del {{ fechaC(f.lista.fecha) }} · {{ f.lista.apodoUsuario }}</strong>
+          <small>@if (f.r) { Recibió {{ soles(f.r.totalRecibido) }} · gastó {{ soles(f.r.totalGastado) }} · devolvió {{ soles(f.r.montoDevuelto) }} } @else { Todavía no rinde }</small></span>
+        @if (f.r && diferencia(f) !== 0 && f.estado !== 'APROBADA') { <span class="chip-m rojo">Diferencia {{ soles(diferencia(f)) }}</span> }
+        <span class="chip-m" [class.verde]="f.estado === 'APROBADA'" [class.amarillo]="f.estado === 'PENDIENTE'" [class.rojo]="f.estado === 'OBSERVADA'">{{ textoEstado(f.estado) }}</span>
+      </a>
+    } @empty {
+      <p class="vacio-m">{{ cargando ? 'Cargando…' : 'No hay compras en este grupo.' }}</p>
+    }
+  </section>
+</main>

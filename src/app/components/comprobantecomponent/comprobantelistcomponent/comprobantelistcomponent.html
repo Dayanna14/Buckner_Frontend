@@ -35,7 +35,7 @@
 
             <ng-container matColumnDef="c5">
                 <th mat-header-cell *matHeaderCellDef> Subió </th>
-                <td mat-cell *matCellDef="let element"> <span class="fuerte">{{ element.usuarioApodo }}</span> </td>
+                <td mat-cell *matCellDef="let element"> <span class="fuerte">{{ element.apodoUsuario }}</span> </td>
             </ng-container>
 
             <ng-container matColumnDef="c6">
@@ -50,12 +50,12 @@
 
             <ng-container matColumnDef="c8">
                 <th mat-header-cell *matHeaderCellDef> Confirmó </th>
-                <td mat-cell *matCellDef="let element"> {{ element.confirmadoPorApodo ?? '—' }} </td>
+                <td mat-cell *matCellDef="let element"> {{ element.apodoConfirmadoPor ?? '—' }} </td>
             </ng-container>
 
             <ng-container matColumnDef="c9">
                 <th mat-header-cell *matHeaderCellDef> Vuelto </th>
-                <td mat-cell *matCellDef="let element"> <span class="chip" [class.chip-si]="element.vueltoRecibido" [class.chip-no]="!element.vueltoRecibido">{{ element.vueltoRecibido ? 'Recibido' : 'Pendiente' }}</span> </td>
+                <td mat-cell *matCellDef="let element"> <span class="chip" [class.chip-si]="element.vueltoRecibido != null" [class.chip-no]="element.vueltoRecibido == null">{{ element.vueltoRecibido != null ? 'Recibido' : 'Pendiente' }}</span> </td>
             </ng-container>
 
 

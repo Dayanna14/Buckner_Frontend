@@ -51,10 +51,10 @@
         @for (i of delTipo; track i.idItem) {
           <div class="fila">
             <button type="button" class="check" [class.hecho]="i.estado === 'COMPRADO'" [disabled]="i.estado === 'NO_HABIA'" (click)="cambiar(i)"
-              [attr.aria-label]="'Marcar ' + i.productoNombre">{{ i.estado === 'COMPRADO' ? '✓' : '' }}</button>
-            <span class="pa-ico">{{ emoji(i.productoNombre) }}</span>
-            <div class="nombre"><b>{{ i.productoNombre }}</b><small>Para: {{ para(i) }}</small></div>
-            <span class="mono cant">{{ i.cantidad | number: '1.0-1' }} {{ i.productoUnidad }}</span>
+              [attr.aria-label]="'Marcar ' + i.nombreProducto">{{ i.estado === 'COMPRADO' ? '✓' : '' }}</button>
+            <span class="pa-ico">{{ emoji(i.nombreProducto) }}</span>
+            <div class="nombre"><b>{{ i.nombreProducto }}</b><small>Para: {{ para(i) }}</small></div>
+            <span class="mono cant">{{ i.cantidad | number: '1.0-1' }} {{ i.unidadProducto }}</span>
             @switch (i.estado) {
               @case ('COMPRADO') { <span class="pa-chip ok">Comprado</span> }
               @case ('NO_HABIA') { <span class="pa-chip mal">No había</span> }
@@ -70,8 +70,8 @@
         <h2>Quién compra</h2>
         @for (l of listas; track l.idLista; let n = $index) {
           <div class="persona">
-            <span class="pa-ava grande" [class]="'c' + ((n % 4) + 1)">{{ l.usuarioApodo.charAt(0) }}</span>
-            <div><b>{{ l.usuarioApodo }} · {{ nombreTipo(l.tipo) }}</b><small>{{ l.fecha | date: "EEEE d" | titlecase }}{{ l.cerrada ? ' · cerrada' : '' }}</small></div>
+            <span class="pa-ava grande" [class]="'c' + ((n % 4) + 1)">{{ l.apodoUsuario.charAt(0) }}</span>
+            <div><b>{{ l.apodoUsuario }} · {{ nombreTipo(l.tipo) }}</b><small>{{ l.fecha | date: "EEEE d" | titlecase }}{{ l.cerrada ? ' · cerrada' : '' }}</small></div>
           </div>
         } @empty {
           <p class="nada">Nadie asignada todavía.</p>

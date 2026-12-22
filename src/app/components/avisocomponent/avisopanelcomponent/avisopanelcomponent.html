@@ -15,6 +15,7 @@
         <button type="button" class="pa-tab" [class.activa]="filtro === 'todos'" (click)="filtro = 'todos'">Todos</button>
         <button type="button" class="pa-tab" [class.activa]="filtro === 'importantes'" (click)="filtro = 'importantes'">Importantes</button>
         <button type="button" class="pa-tab" [class.activa]="filtro === 'mios'" (click)="filtro = 'mios'">Míos</button>
+        <a class="pa-tab" routerLink="/avisos/buscar">Buscar e historial</a>
       </div>
 
       @if (cargando) {
@@ -25,8 +26,8 @@
           <div class="aviso-cab">
             <span class="pa-ico">📣</span>
             <div class="autor">
-              <b>{{ a.autorId === miId ? 'Asistenta' : a.autorApodo + (delegadas.has(a.autorId) ? ' (delegada)' : '') }}</b>
-              <small>{{ esHoy(a.fecha) ? 'hoy ' + (a.fecha | date: "H:mm") : (a.fecha | date: "d MMM") }}</small>
+              <b>{{ a.idUsuario === miId ? 'Asistenta' : a.apodoUsuario + (delegadas.has(a.idUsuario) ? ' (delegada)' : '') }}</b>
+              <small>{{ esHoy(a.fechaPublicacion) ? 'hoy ' + (a.fechaPublicacion | date: "H:mm") : (a.fechaPublicacion | date: "d MMM") }}</small>
             </div>
             @if (esImportante(a)) { <span class="pa-chip lav">Importante</span> }
             <button type="button" class="wsp" (click)="enviarGrupo(a)" title="Enviar al grupo de WhatsApp" aria-label="Enviar al grupo de WhatsApp">💬</button>

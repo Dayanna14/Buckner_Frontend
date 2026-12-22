@@ -2,10 +2,11 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { TurnoDTO } from '../../../models/TurnoDTO';
-import { hoyISO, textoError } from '../../../shared/usuarias-util';
-import { aISO, aceptada, deISO, fechaLarga, fechasDeEntrega, finDeMes, frecuenciaDe, mesISO, nombreMes, sumarMes } from '../../../shared/limpieza-util';
+import { hoyISO, textoError } from '../../usuarioscomponent/usuarias-util';
+import { aISO, aceptada, deISO, fechaLarga, fechasDeEntrega, finDeMes, frecuenciaDe, mesISO, nombreMes, sumarMes } from '../limpieza-util';
 import { DatosLimpieza, Milimpiezadatos, misTurnos, zonasDeTurno } from '../mi-limpieza.datos';
-import { Ui } from '../../../shared/ui';
+import { Ui } from '../../../services/uiservice';
+import { Notificacionesservice } from '../../../services/notificacionesservice';
 
 interface Evento { texto: string; tipo: string; reemplazo: boolean; }
 interface Dia { fecha: string; num: number; otroMes: boolean; hoy: boolean; eventos: Evento[]; }
@@ -15,11 +16,13 @@ interface Dia { fecha: string; num: number; otroMes: boolean; hoy: boolean; even
   selector: 'app-misturnos',
   imports: [RouterLink, MatIconModule],
   templateUrl: './misturnos.html',
-  styleUrls: ['../../../shared/modulo.css', './misturnos.css'],
+  styleUrl: './misturnos.css',
 })
 export class Misturnoscomponent implements OnInit {
   private readonly datos = inject(Milimpiezadatos);
   private readonly ui = inject(Ui);
+  private readonly nS = inject(Notificacionesservice);
+  avisada = signal<number | null>(null);
   readonly nombreMes = nombreMes;
   readonly fechaLarga = fechaLarga;
   readonly semana = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
@@ -70,6 +73,22 @@ export class Misturnoscomponent implements OnInit {
   });
 
   readonly proximaBasura = computed(() => this.proximo('BASURA'));
+  // RF-106: el turno de basura de hoy (o uno pasado sin cumplir) se puede avisar como hecho
+  readonly basuraHoy = computed(() => this.mios()
+    .filter((t) => t.tipoActividad === 'BASURA' && t.estado === 'PENDIENTE' && t.fechaProgramada <= hoyISO())
+    .sort((a, b) => b.fechaProgramada.localeCompare(a.fechaProgramada))[0] ?? null);
+
+  yaSaque(): void {
+    const t = this.basuraHoy();
+    const d = this.d();
+    if (!t || !d) return;
+    const admins = d.usuarias.filter((u) => u.enabled && (u.roles ?? []).includes('ADMIN')).map((u) => u.id);
+    const yo = d.yo?.apodo || d.yo?.username || 'Una chica';
+    this.nS.avisarVarias(admins, 'TURNO', `[BASURA_HECHA] ${yo} ya sacó la basura del ${fechaLarga(t.fechaProgramada)}. Márcalo como cumplido en Turnos de la casa.`, t.idTurno).subscribe({
+      next: () => { this.avisada.set(t.idTurno); this.ui.exito('¡Gracias! Avisamos a la administración.'); },
+      error: (e) => this.ui.error(textoError(e, 'No se pudo avisar.')),
+    });
+  }
   readonly proximaCompra = computed(() => this.proximo('COMPRAS'));
 
   ngOnInit(): void {

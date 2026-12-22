@@ -1,11 +1,11 @@
 import { inject } from '@angular/core';
 import { forkJoin, map } from 'rxjs';
-import { ConfigCrud, Opcion } from '../../shared/crud/crud';
+import { ConfigCrud, Opcion } from '../crudcomponent/crudcomponent';
 import { Zonasservice } from '../../services/zonasservice';
 import { Itemsrevisionservice } from '../../services/itemsrevisionservice';
 import { Compatibilidadservice } from '../../services/compatibilidadservice';
 import { ZonaDTO } from '../../models/ZonaDTO';
-import { FRECUENCIAS } from '../../shared/limpieza-util';
+import { FRECUENCIAS } from './limpieza-util';
 
 const opcionesZonas = (zonas: ZonaDTO[]): Opcion[] =>
   [...zonas].sort((a, b) => a.nombre.localeCompare(b.nombre)).map((z) => ({ valor: z.idZona, texto: z.nombre + (z.activa ? '' : ' (inactiva)') }));
@@ -16,6 +16,8 @@ export function configZonas(): ConfigCrud {
   const zS = inject(Zonasservice);
   let todas: ZonaDTO[] = [];
   return {
+    volver: { texto: 'Configuración', ruta: '/configuracion' },
+    icono: 'cleaning_services',
     titulo: 'Zonas',
     subtitulo: 'Qué se limpia y con qué frecuencia.',
     nuevoTexto: 'Nueva zona',
@@ -45,7 +47,7 @@ export function configZonas(): ConfigCrud {
     listar: () => zS.list().pipe(map((l) => (todas = l).sort((a, b) => a.nombre.localeCompare(b.nombre)))),
     guardar: (z, esNuevo) => (esNuevo ? zS.insert({ ...z, idZona: null }) : zS.update(z)),
     eliminar: (z) => zS.delete(z.idZona),
-    textoEliminar: { titulo: '¿Eliminar esta zona?', detalle: 'Si ya tiene turnos o ítems, mejor desactívala: así no se pierde el historial.', boton: 'Sí, eliminar' },
+    textoEliminar: { titulo: '¿Eliminar esta zona?', detalle: 'Si ya tiene turnos o ítems, mejor desactívala: así no se pierde el historial.', boton: 'Eliminar' },
     validar: (z) => {
       if (z.esfuerzoEstimado != null && z.esfuerzoEstimado < 0) return 'El esfuerzo no puede ser negativo.';
       const repetida = todas.some((x) => x.idZona !== z.idZona && x.nombre.trim().toLowerCase() === z.nombre.trim().toLowerCase());
@@ -62,6 +64,8 @@ export function configItems(): ConfigCrud {
   let zonas: ZonaDTO[] = [];
   let items: any[] = [];
   return {
+    volver: { texto: 'Configuración', ruta: '/configuracion' },
+    icono: 'checklist',
     titulo: 'Ítems de revisión',
     subtitulo: 'El checklist que se revisa en cada zona.',
     nuevoTexto: 'Nuevo ítem',
@@ -102,6 +106,8 @@ export function configCompatibilidad(): ConfigCrud {
   let zonas: ZonaDTO[] = [];
   let todas: any[] = [];
   return {
+    volver: { texto: 'Configuración', ruta: '/configuracion' },
+    icono: 'join_inner',
     titulo: 'Compatibilidad de zonas',
     subtitulo: '¿Un mismo grupo puede tener estas dos zonas?',
     nuevoTexto: 'Nueva regla',

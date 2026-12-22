@@ -1,0 +1,18 @@
+/* Revisar el caso: piezas comunes en styles.css */
+.foto { width:100%; max-height:320px; object-fit:cover; border-radius:var(--r-fila); }
+.detalle { margin:0; font:600 13px Nunito,sans-serif; color:var(--c-gris); }
+.cita { margin:0; font:600 14px Nunito,sans-serif; color:#3f3a6b; line-height:1.5; background:var(--c-fila); border-radius:var(--r-fila); padding:12px 14px; }
+.punto { display:flex; gap:10px; align-items:flex-start; padding:6px 0; }
+.punto mat-icon { color:var(--chip-verde); flex:none; }
+.punto.mal mat-icon { color:var(--chip-rojo); }
+.punto strong, .paso strong { display:block; font:800 15px Nunito,sans-serif; color:var(--c-texto); }
+.punto small, .paso small { display:block; font:600 13px Nunito,sans-serif; color:var(--c-gris); }
+.opciones { display:flex; flex-direction:column; gap:8px; }
+.opcion { display:flex; align-items:center; gap:12px; text-align:left; background:var(--c-fila); border:1.5px solid var(--c-borde); border-radius:var(--r-fila); padding:12px 14px; cursor:pointer; font:inherit; color:var(--c-texto); }
+.opcion mat-icon { color:var(--c-morado); }
+.opcion strong { display:block; font:800 15px Nunito,sans-serif; }
+.opcion small { display:block; font:600 13px Nunito,sans-serif; color:var(--c-gris); }
+.opcion.activa { border-color:var(--c-morado); background:var(--c-morado-suave); }
+.paso { display:flex; gap:12px; align-items:flex-start; padding:6px 0; }
+.bolita { width:10px; height:10px; border-radius:50%; background:var(--c-morado); margin-top:6px; flex:none; }
+.nota-m.gris { margin-top:var(--gap); }

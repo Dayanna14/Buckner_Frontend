@@ -2,7 +2,6 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
-import { Pestanascomponent, PESTANAS_TURNOS } from '../../../shared/pestanas/pestanas';
 import { Turnosservice } from '../../../services/turnosservice';
 import { Grupolimpiezaservice } from '../../../services/grupolimpiezaservice';
 import { Grupozonaservice } from '../../../services/grupozonaservice';
@@ -18,18 +17,19 @@ import { ZonaDTO } from '../../../models/ZonaDTO';
 import { EntregaDTO } from '../../../models/EntregaDTO';
 import { ExcepcionTurnoDTO } from '../../../models/ExcepcionTurnoDTO';
 import { UsersListDTO } from '../../../models/UsersListDTO';
-import { apodoDe, textoError } from '../../../shared/usuarias-util';
-import { aISO, chipEntrega, deISO, fechaHora, finDeMes, iconoZona, mesISO, nombreMes, sumarMes, textoEntrega } from '../../../shared/limpieza-util';
-import { Ui } from '../../../shared/ui';
+import { apodoDe, hoyISO, textoError } from '../../usuarioscomponent/usuarias-util';
+import { porcentajeAlDia } from '../limpieza-util';
+import { aISO, chipEntrega, deISO, fechaHora, finDeMes, iconoZona, mesISO, nombreMes, sumarMes, textoEntrega } from '../limpieza-util';
+import { Ui } from '../../../services/uiservice';
 
 const COLORES = ['durazno', 'lavanda', 'celeste', 'menta', 'oro', 'lila'];
 
 // Mockup 04_admin_03: Turnos y zonas (rotación de limpieza del mes y tareas automáticas)
 @Component({
   selector: 'app-turnosresumen',
-  imports: [RouterLink, MatIconModule, Pestanascomponent],
+  imports: [RouterLink, MatIconModule],
   templateUrl: './turnosresumen.html',
-  styleUrls: ['../../../shared/modulo.css', './turnosresumen.css'],
+  styleUrl: './turnosresumen.css',
 })
 export class Turnosresumencomponent implements OnInit {
   private readonly tS = inject(Turnosservice);
@@ -41,7 +41,6 @@ export class Turnosresumencomponent implements OnInit {
   private readonly uS = inject(Usersservice);
   private readonly aS = inject(Automatizacionservice);
   private readonly ui = inject(Ui);
-  readonly pestanas = PESTANAS_TURNOS;
   readonly nombreMes = nombreMes;
   readonly icono = iconoZona;
   readonly chipEntrega = chipEntrega;
@@ -80,6 +79,13 @@ export class Turnosresumencomponent implements OnInit {
 
   readonly porResolver = computed(() => this.entregas().filter((e) => ['PENDIENTE', 'EN_REVISION', 'OBSERVADA'].includes(e.estadoRevision))
     .sort((a, b) => (a.fechaLimiteRevision ?? '').localeCompare(b.fechaLimiteRevision ?? '')));
+  // Rechazadas: la usuaria y la revisora no se ponen de acuerdo; decide la administración
+  readonly desacuerdos = computed(() => this.entregas().filter((e) => e.estadoRevision === 'RECHAZADA'));
+  readonly porRevisar = computed(() => this.entregas().filter((e) => ['PENDIENTE', 'EN_REVISION'].includes(e.estadoRevision)).length);
+  readonly alDia = computed(() => {
+    const t = this.turnos().filter((x) => x.tipoActividad === 'LIMPIEZA' && x.fechaProgramada.startsWith(this.mes()));
+    return porcentajeAlDia(t, (id) => this.estado({ idTurno: id } as TurnoDTO), hoyISO());
+  });
   readonly cambiosPendientes = computed(() => this.cambios().filter((c) => c.estado === 'PENDIENTE').length);
   readonly generadaEl = computed(() => {
     const t = this.turnos().find((x) => x.tipoActividad === 'LIMPIEZA' && x.fechaProgramada.startsWith(this.mes()) && x.fechaGeneracion);

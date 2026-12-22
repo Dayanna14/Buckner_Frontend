@@ -1,0 +1,155 @@
+<main class="pagina">
+  @if (esAdmin) { <app-pestanas [pestanas]="pestanas"></app-pestanas> }
+  <div class="top">
+    <div>
+      <h1>Productos</h1>
+      <p>El catálogo de la despensa y sus restricciones.</p>
+    </div>
+  </div>
+
+  <div class="rej">
+    <section class="c">
+      <div class="barra">
+        <input class="in" [ngModel]="texto()" (ngModelChange)="texto.set($event)" placeholder="Buscar o escanear código…" aria-label="Buscar producto o código de barras" />
+        <button type="button" class="btn chico" (click)="nuevo()"><mat-icon>add</mat-icon>Producto</button>
+      </div>
+      <div class="fil" role="tablist" aria-label="Categorías">
+        <button type="button" [class.on]="!categoria()" (click)="categoria.set('')">Todos</button>
+        @for (c of categorias(); track c) {
+          <button type="button" [class.on]="categoria() === c" (click)="categoria.set(c)">{{ c }}</button>
+        }
+      </div>
+
+      <div class="tabla-c">
+        <table class="tabla">
+          <thead><tr><th>Producto</th><th>Unidad</th><th>Stock</th><th>Mínimo</th><th>Consumo/día</th><th></th></tr></thead>
+          <tbody>
+            @for (p of filtrados(); track p.idProducto) {
+              <tr class="clic" [class.on]="p.idProducto === idSel()" [class.apagado]="!p.activo" (click)="idSel.set(p.idProducto)">
+                <td><b class="nom">{{ p.nombre }}</b>@if (p.activo && bajo(p)) { <span class="tag t-mal">BAJO</span> }@if (!p.activo) { <span class="tag t-rev">INACTIVO</span> }</td>
+                <td>{{ p.unidad }}</td>
+                <td>{{ num(p.stockEstimado) }}</td>
+                <td>{{ num(p.stockMinimo) }}</td>
+                <td>{{ num(p.consumoDiario) }}</td>
+                <td class="der-t"><button type="button" class="ib" (click)="$event.stopPropagation(); editar(p)" matTooltip="Editar" [attr.aria-label]="'Editar ' + p.nombre"><mat-icon>edit</mat-icon></button></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="vacio">{{ cargando() ? 'Cargando…' : (texto() || categoria() ? 'Ningún producto coincide.' : 'Todavía no hay productos. Agrega el primero.') }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="c">
+      @if (sel(); as p) {
+        <div class="cab-p">
+          <span class="ico dur grande-i"><mat-icon>{{ iconoCat(p.categoria) }}</mat-icon></span>
+          <div class="nom-p">
+            <h2>{{ p.nombre }}</h2>
+            <p>{{ p.categoria }}@if (p.codigoBarras) { · código {{ p.codigoBarras }} }</p>
+          </div>
+        </div>
+        <div class="stock" [class.bajo]="bajo(p)">
+          <mat-icon>{{ bajo(p) ? 'warning' : 'inventory' }}</mat-icon>
+          <span>Hay <b>{{ cant(p.stockEstimado, p.unidad) }}</b>@if (p.stockMinimo != null) { · mínimo {{ cant(p.stockMinimo, p.unidad) }} }{{ diasQueQuedan(p) }}</span>
+        </div>
+
+        <h3>No apto para</h3>
+        @for (g of noApto(); track g.clave) {
+          <div class="fila">
+            <span class="ico mal"><mat-icon>warning</mat-icon></span>
+            <span class="tx"><b>{{ g.descripcion }}</b><small>{{ nUsuarias(g.usuarias.length) }}</small></span>
+            <button type="button" class="ib" (click)="desvincular(g)" matTooltip="Quitar" [attr.aria-label]="'Quitar ' + g.descripcion"><mat-icon>close</mat-icon></button>
+          </div>
+        } @empty {
+          <p class="vacio chico">Ninguna restricción. Todas pueden comerlo.</p>
+        }
+        @if (porVincular().length) {
+          <div class="vinc">
+            <select class="in" [(ngModel)]="vincularClave" aria-label="Restricción para vincular">
+              <option value="">Elige una restricción…</option>
+              @for (g of porVincular(); track g.clave) { <option [value]="g.clave">{{ g.descripcion }} · {{ nUsuarias(g.usuarias.length) }}</option> }
+            </select>
+            <button type="button" class="btn sec" (click)="vincular()" [disabled]="!vincularClave"><mat-icon>add</mat-icon>Vincular restricción</button>
+          </div>
+        } @else if (!restricciones().length) {
+          <p class="nota"><mat-icon>info</mat-icon>Aún no hay restricciones alimentarias. Se registran en la ficha de cada usuaria.</p>
+        }
+
+        <div class="act">
+          <div>
+            <b>Producto activo</b>
+            <small>Si se desactiva, no aparece en las listas</small>
+          </div>
+          <button type="button" class="sw" role="switch" [class.on]="p.activo" [attr.aria-checked]="p.activo" [disabled]="ocupado()" (click)="cambiarActivo()" aria-label="Producto activo"></button>
+        </div>
+        <div class="pie-p">
+          <button type="button" class="enlace" (click)="editar(p)">Editar</button>
+          <button type="button" class="enlace rojo" (click)="eliminar()">Eliminar</button>
+        </div>
+        <p class="ayuda-campo">El stock no se edita aquí: cambia solo con los movimientos (ingreso, salida o ajuste).</p>
+      } @else {
+        <p class="vacio">{{ cargando() ? 'Cargando…' : 'Elige un producto para ver sus restricciones.' }}</p>
+      }
+    </section>
+  </div>
+</main>
+
+<ng-template #dlgProducto>
+  <div class="dlg izq">
+    <div class="d-cab">
+      <span class="ico dur"><mat-icon>{{ esNuevo ? 'add_box' : 'edit' }}</mat-icon></span>
+      <div><h2>{{ esNuevo ? 'Nuevo producto' : 'Editar producto' }}</h2><p>{{ esNuevo ? 'Se agrega al catálogo de la despensa.' : form.nombre }}</p></div>
+    </div>
+    <div class="campos">
+      <div class="campo completo">
+        <label class="l" for="pc">Código de barras (opcional)</label>
+        <div class="cod">
+          <input id="pc" class="in" [(ngModel)]="form.codigoBarras" inputmode="numeric" maxlength="14" placeholder="Ej.: 7750182000341" [class.mal]="errores['codigoBarras']" />
+          <button type="button" class="btn sec chico" (click)="buscarCodigo()" [disabled]="buscandoOff()"><mat-icon>search</mat-icon>{{ buscandoOff() ? 'Buscando…' : 'Buscar' }}</button>
+        </div>
+        @if (errores['codigoBarras']) { <div class="err"><mat-icon>error</mat-icon>{{ errores['codigoBarras'] }}</div> } @else { <div class="ayuda-campo">Con el código se completa el nombre (Open Food Facts).</div> }
+      </div>
+      <div class="campo completo">
+        <label class="l" for="pn">Nombre</label>
+        <input id="pn" class="in" [(ngModel)]="form.nombre" maxlength="100" [class.mal]="errores['nombre']" />
+        @if (errores['nombre']) { <div class="err"><mat-icon>error</mat-icon>{{ errores['nombre'] }}</div> }
+      </div>
+      <div class="campo">
+        <label class="l" for="pca">Categoría</label>
+        <input id="pca" class="in" [(ngModel)]="form.categoria" maxlength="50" list="l-cat" [class.mal]="errores['categoria']" />
+        <datalist id="l-cat">@for (c of categoriasSug; track c) { <option [value]="c"></option> }</datalist>
+        @if (errores['categoria']) { <div class="err"><mat-icon>error</mat-icon>{{ errores['categoria'] }}</div> }
+      </div>
+      <div class="campo">
+        <label class="l" for="pu">Unidad</label>
+        <input id="pu" class="in" [(ngModel)]="form.unidad" maxlength="20" list="l-uni" [class.mal]="errores['unidad']" />
+        <datalist id="l-uni">@for (u of unidades; track u) { <option [value]="u"></option> }</datalist>
+        @if (errores['unidad']) { <div class="err"><mat-icon>error</mat-icon>{{ errores['unidad'] }}</div> }
+      </div>
+      @if (esNuevo) {
+        <div class="campo">
+          <label class="l" for="ps">¿Cuánto hay ahora?</label>
+          <input id="ps" class="in" type="number" step="any" min="0" [(ngModel)]="form.stockEstimado" [class.mal]="errores['stockEstimado']" />
+          @if (errores['stockEstimado']) { <div class="err"><mat-icon>error</mat-icon>{{ errores['stockEstimado'] }}</div> }
+        </div>
+      }
+      <div class="campo">
+        <label class="l" for="pm">Stock mínimo</label>
+        <input id="pm" class="in" type="number" step="any" min="0" [(ngModel)]="form.stockMinimo" [class.mal]="errores['stockMinimo']" />
+        @if (errores['stockMinimo']) { <div class="err"><mat-icon>error</mat-icon>{{ errores['stockMinimo'] }}</div> } @else { <div class="ayuda-campo">Si baja de aquí, sale como BAJO.</div> }
+      </div>
+      <div class="campo">
+        <label class="l" for="pcd">Consumo por día</label>
+        <input id="pcd" class="in" type="number" step="any" min="0" [(ngModel)]="form.consumoDiario" [class.mal]="errores['consumoDiario']" />
+        @if (errores['consumoDiario']) { <div class="err"><mat-icon>error</mat-icon>{{ errores['consumoDiario'] }}</div> }
+      </div>
+    </div>
+    @if (errorDlg()) { <p class="nota mal"><mat-icon>error</mat-icon>{{ errorDlg() }}</p> }
+    <div class="pie">
+      <button type="button" class="btn sec" mat-dialog-close>Cancelar</button>
+      <button type="button" class="btn" (click)="guardar()"><mat-icon>check</mat-icon>{{ esNuevo ? 'Agregar' : 'Guardar' }}</button>
+    </div>
+  </div>
+</ng-template>

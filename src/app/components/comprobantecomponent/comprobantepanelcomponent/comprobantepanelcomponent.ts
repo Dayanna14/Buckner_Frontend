@@ -83,15 +83,15 @@ export class Comprobantepanelcomponent implements OnInit {
   }
 
   lugar(c: ComprobanteListDTO): string {
-    return c.listaTipo === 'MAKRO' ? 'Makro' : c.listaTipo === 'MERCADO' ? 'Mercado' : c.listaTipo;
+    return c.idLista ? 'Lista de compras' : 'Compra suelta';
   }
 
   // Lo comprado de esa lista: los 3 más caros y el resto junto
   get detalle(): { nombre: string; monto: number }[] {
     if (!this.elegido) return [];
     const lineas = this.items
-      .filter((i) => i.listaIdLista === this.elegido!.listaIdLista && i.estado === 'COMPRADO' && i.precioUnitario)
-      .map((i) => ({ nombre: `${i.productoNombre} ${i.cantidad} ${i.productoUnidad}`, monto: i.cantidad * (i.precioUnitario ?? 0) }))
+      .filter((i) => i.idLista === this.elegido!.idLista && i.estado === 'COMPRADO' && i.precioUnitario)
+      .map((i) => ({ nombre: `${i.nombreProducto} ${i.cantidad} ${i.unidadProducto}`, monto: i.cantidad * (i.precioUnitario ?? 0) }))
       .sort((a, b) => b.monto - a.monto);
     if (lineas.length <= 4) return lineas;
     const otros = lineas.slice(3);
@@ -99,12 +99,21 @@ export class Comprobantepanelcomponent implements OnInit {
   }
 
   recibiVuelto(): void {
+    this.guardarConfirmacion(true);
+  }
+
+  // La boleta revisada cuenta para aprobar la rendición y el reporte del mes
+  confirmar(): void {
+    this.guardarConfirmacion(false);
+  }
+
+  private guardarConfirmacion(conVuelto: boolean): void {
     const c = this.elegido;
     if (!c) return;
     const dto: ComprobanteInsertDTO = {
       idComprobante: c.idComprobante,
-      listaIdLista: c.listaIdLista,
-      usuarioId: c.usuarioId,
+      idLista: c.idLista,
+      idUsuario: c.idUsuario,
       serie: c.serie,
       numero: c.numero,
       fecha: c.fecha,
@@ -112,11 +121,13 @@ export class Comprobantepanelcomponent implements OnInit {
       total: c.total,
       fotoUrl: c.fotoUrl,
       leidoPorIa: c.leidoPorIa,
-      confirmadoPorId: this.miId,
-      vueltoRecibido: true,
+      idConfirmadoPor: this.miId,
+      vueltoRecibido: conVuelto
+        ? (c.montoRecibido != null ? Math.max(0, Number(c.montoRecibido) - Number(c.total)) : null)
+        : c.vueltoRecibido,
     };
     this.cS.update(dto).subscribe({
-      next: () => { this.notificar('Vuelto recibido ✦', 'exito'); this.cargar(); },
+      next: () => { this.notificar(conVuelto ? 'Vuelto recibido ✦' : 'Boleta confirmada ✦', 'exito'); this.cargar(); },
       error: (err) => this.notificar(err?.error?.message ?? 'No se pudo guardar', 'error'),
     });
   }
@@ -125,7 +136,7 @@ export class Comprobantepanelcomponent implements OnInit {
   exportar(): void {
     const filas = [['Fecha', 'Lugar', 'Serie', 'Número', 'Subió', 'Total', 'Pagado', 'Vuelto', 'Vuelto recibido']];
     for (const c of this.delMes) {
-      filas.push([c.fecha, this.lugar(c), c.serie, c.numero, c.usuarioApodo, c.total.toFixed(2),
+      filas.push([c.fecha, this.lugar(c), c.serie, c.numero, c.apodoUsuario, c.total.toFixed(2),
         (c.montoRecibido ?? 0).toFixed(2), this.vuelto(c).toFixed(2), c.vueltoRecibido ? 'Sí' : 'No']);
     }
     const csv = '﻿' + filas.map((f) => f.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');

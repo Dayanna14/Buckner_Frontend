@@ -1,0 +1,63 @@
+<main class="pagina pagina-clara">
+  <h1 class="titulo-pag">Cocina y compras</h1>
+  <p class="sub-pag">La delegada arma el menú y las chicas compran. Tú apruebas y miras que cuadre el dinero.</p>
+
+  <div class="dos-col">
+    <div class="col">
+      <section class="tarj" [class.resalta]="porAprobar.length">
+        <div class="tarj-t"><span class="ico naranja"><mat-icon>restaurant</mat-icon></span><h2>Menú</h2><a class="enl" routerLink="/cocina/menu">Ver el menú</a></div>
+        @for (m of porAprobar; track m.idMenuSemanal) {
+          <a class="fila-m resalta" routerLink="/cocina/aprobar">
+            <span class="ico amarillo"><mat-icon>pending_actions</mat-icon></span>
+            <span class="txt"><strong>Menú del {{ dia(m.fechaInicio) }}</strong><small>{{ m.apodoGeneradoPor ?? 'La delegada' }} lo envió para aprobar</small></span>
+            <span class="chip-m amarillo">Aprobar</span>
+          </a>
+        }
+        <div class="fila-m">
+          <span class="ico gris"><mat-icon>calendar_today</mat-icon></span>
+          <span class="txt"><strong>Esta semana</strong><small>{{ dia(lunes) }} al {{ dia(domingo) }}</small></span>
+          <span class="chip-m" [class]="'chip-m ' + estadoMenu.color">{{ estadoMenu.texto }}</span>
+        </div>
+        <div class="nota-m gris"><mat-icon>schedule</mat-icon><span>Si no lo apruebas a tiempo, la app lo publica sola el domingo.</span></div>
+      </section>
+
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico verde"><mat-icon>payments</mat-icon></span><h2>Dinero de la semana</h2><a class="enl" routerLink="/compras/panel">Ver detalle</a></div>
+        <div class="cifras">
+          <div><strong>{{ entregado | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong><small>entregado</small></div>
+          <div><strong>{{ gastado | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong><small>gastado en {{ boletas }} {{ boletas === 1 ? 'boleta' : 'boletas' }}</small></div>
+          <div><strong>{{ porVolver | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong><small>{{ porVolver > 0 ? 'falta que vuelva' : 'vuelto al día' }}</small></div>
+        </div>
+        @if (vueltos) {
+          <a class="fila-m" routerLink="/compras/panel"><span class="ico amarillo"><mat-icon>savings</mat-icon></span><span class="txt"><strong>{{ vueltos }} {{ vueltos === 1 ? 'vuelto' : 'vueltos' }} por confirmar</strong><small>Confirma que te devolvieron el dinero</small></span><mat-icon>chevron_right</mat-icon></a>
+        }
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico"><mat-icon>event_repeat</mat-icon></span><h2>Turnos de la semana</h2><a class="enl" routerLink="/turnos/casa">Ver todos</a></div>
+        @for (t of turnos; track t.idTurno) {
+          <div class="fila-m">
+            <span class="txt"><strong>{{ apodo(t.idUsuario) }}</strong><small>{{ dia(t.fechaProgramada) }}</small></span>
+            <span class="chip-m" [class.naranja]="t.tipoActividad === 'COMPRAS'" [class.morado]="t.tipoActividad !== 'COMPRAS'">{{ nombreAct[t.tipoActividad] || t.tipoActividad }}</span>
+          </div>
+        } @empty {
+          <p class="vacio-m">{{ cargando ? 'Cargando…' : 'No hay turnos esta semana. Se generan solos cada lunes.' }}</p>
+        }
+      </section>
+
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico amarillo"><mat-icon>kitchen</mat-icon></span><h2>Despensa</h2><a class="enl" routerLink="/despensa/inventario">Ver todo</a></div>
+        @for (p of faltan; track p.idProducto) {
+          <div class="fila-m">
+            <span class="txt"><strong>{{ p.nombre }}</strong><small>Quedan {{ p.stockEstimado }} {{ p.unidad }}</small></span>
+            <span class="chip-m rojo">Por acabarse</span>
+          </div>
+        } @empty {
+          <p class="vacio-m">{{ cargando ? 'Cargando…' : 'No falta nada por ahora.' }}</p>
+        }
+      </section>
+    </div>
+  </div>
+</main>

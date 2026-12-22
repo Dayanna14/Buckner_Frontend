@@ -1,0 +1,151 @@
+<main class="pagina">
+  @if (esAdmin) { <app-pestanas [pestanas]="pestanas"></app-pestanas> }
+  <div class="top">
+    <div>
+      <h1>Platos y recetas</h1>
+      <p>Los platos que puedes usar en el menú.</p>
+    </div>
+  </div>
+
+  <div class="rej izq-angosta">
+    <section class="c">
+      <div class="barra">
+        <input class="in" [ngModel]="texto()" (ngModelChange)="texto.set($event)" placeholder="Buscar plato…" aria-label="Buscar plato" />
+        <button type="button" class="mas" (click)="nuevoPlato()" matTooltip="Nuevo plato" aria-label="Nuevo plato"><mat-icon>add</mat-icon></button>
+      </div>
+      <div class="fil" aria-label="Proteína">
+        <button type="button" [class.on]="!proteina()" (click)="proteina.set('')">Todos</button>
+        @for (p of proteinas(); track p) { <button type="button" [class.on]="proteina() === p" (click)="proteina.set(p)">{{ p }}</button> }
+      </div>
+      <div class="lista">
+        @for (p of filtrados(); track p.idPlato) {
+          <button type="button" class="plato" [class.on]="p.idPlato === idSel()" [class.apagado]="!p.activo" (click)="elegir(p)">
+            <span class="ico dur"><mat-icon>{{ icono(p.tipoProteina) }}</mat-icon></span>
+            <span class="tx"><b>{{ p.nombre }}</b><small>Proteína: {{ p.tipoProteina }}@if (!p.activo) { · INACTIVO }</small></span>
+            <mat-icon class="fl">chevron_right</mat-icon>
+          </button>
+        } @empty {
+          <p class="vacio">{{ cargando() ? 'Cargando…' : (texto() || proteina() ? 'Ningún plato coincide.' : 'Todavía no hay platos. Crea el primero con +.') }}</p>
+        }
+      </div>
+    </section>
+
+    <section class="c">
+      @if (sel(); as p) {
+        <div class="cab-p">
+          <span class="ico dur grande-i"><mat-icon>{{ icono(p.tipoProteina) }}</mat-icon></span>
+          <div class="nom-p">
+            <h2>{{ p.nombre }}</h2>
+            <p>Proteína: {{ p.tipoProteina.toLowerCase() }} · {{ ingVer().length === 1 ? '1 ingrediente' : ingVer().length + ' ingredientes' }} por persona@if (vecesEnMenu()) { · estuvo {{ vecesEnMenu() === 1 ? '1 vez' : vecesEnMenu() + ' veces' }} en el menú }</p>
+          </div>
+          <button type="button" class="tag estado" [class.t-ok]="p.activo" [class.t-rev]="!p.activo" (click)="cambiarActivo()" [disabled]="ocupado()" [matTooltip]="p.activo ? 'Desactivar' : 'Activar'">{{ p.activo ? 'ACTIVO' : 'INACTIVO' }}</button>
+        </div>
+
+        @if (versionesSel().length) {
+          <div class="fil vers" aria-label="Versiones de la receta">
+            @for (v of versionesSel(); track v.idVersion) {
+              <button type="button" [class.on]="ver()!.idVersion === v.idVersion" (click)="idVer.set(v.idVersion)">Versión {{ v.version }}@if (v.estado === 'VIGENTE') { (actual) }</button>
+            }
+          </div>
+        }
+
+        <h3>Ingredientes</h3>
+        <div class="tabla-c">
+          <table class="tabla">
+            <thead><tr><th>Producto</th><th>Por persona</th><th>Restricción</th>@if (editable()) { <th></th> }</tr></thead>
+            <tbody>
+              @for (i of ingVer(); track i.idIngrediente) {
+                <tr>
+                  <td>{{ i.nombreProducto }}</td>
+                  <td>{{ cant(i.cantidadPorPersona, i.unidadProducto) }}</td>
+                  <td>@for (r of noAptoPara(i.idProducto); track r) { <span class="tag t-mal">{{ r.toUpperCase() }}</span> } @empty { — }</td>
+                  @if (editable()) {
+                    <td class="der-t nowrap">
+                      <button type="button" class="ib" (click)="editarIngrediente(i)" matTooltip="Editar" aria-label="Editar ingrediente"><mat-icon>edit</mat-icon></button>
+                      <button type="button" class="ib mal" (click)="eliminarIngrediente(i)" matTooltip="Quitar" aria-label="Quitar ingrediente"><mat-icon>delete</mat-icon></button>
+                    </td>
+                  }
+                </tr>
+              } @empty {
+                <tr><td colspan="4" class="vacio">Todavía no tiene ingredientes. Sin receta no se puede poner en el menú.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (ver() && !editable()) {
+          <p class="nota oro"><mat-icon>lock</mat-icon>
+            {{ ver()!.estado !== 'VIGENTE' ? 'Esta versión es historial y ya no se cambia.' : 'Esta versión ya salió en un menú: sus ingredientes no se cambian.' }} Para cambiar la receta, crea una nueva versión.
+          </p>
+        }
+
+        <div class="acciones">
+          <button type="button" class="btn sec" (click)="nuevaVersion()" [disabled]="ocupado() || !ingVer().length && !versionesSel().length"><mat-icon>history</mat-icon>Nueva versión</button>
+          <button type="button" class="btn" (click)="nuevoIngrediente()" [disabled]="!editable()"><mat-icon>add</mat-icon>Agregar ingrediente</button>
+        </div>
+        <div class="pie-p">
+          <button type="button" class="enlace" (click)="editarPlato()">Editar plato</button>
+          <button type="button" class="enlace rojo" (click)="eliminarPlato()">Eliminar</button>
+        </div>
+      } @else {
+        <p class="vacio">{{ cargando() ? 'Cargando…' : 'Elige un plato para ver su receta.' }}</p>
+      }
+    </section>
+  </div>
+</main>
+
+<ng-template #dlgPlato>
+  <div class="dlg izq">
+    <div class="d-cab">
+      <span class="ico dur"><mat-icon>{{ platoNuevo ? 'add' : 'edit' }}</mat-icon></span>
+      <div><h2>{{ platoNuevo ? 'Nuevo plato' : 'Editar plato' }}</h2><p>{{ platoNuevo ? 'Después le agregas los ingredientes.' : formPlato.nombre }}</p></div>
+    </div>
+    <div class="campo">
+      <label class="l" for="pl-n">Nombre</label>
+      <input id="pl-n" class="in" [(ngModel)]="formPlato.nombre" maxlength="100" placeholder="Ej.: Arroz con pollo" [class.mal]="errores['nombre']" />
+      @if (errores['nombre']) { <div class="err"><mat-icon>error</mat-icon>{{ errores['nombre'] }}</div> }
+    </div>
+    <div class="campo">
+      <label class="l" for="pl-p">Proteína</label>
+      <input id="pl-p" class="in" [(ngModel)]="formPlato.tipoProteina" maxlength="50" list="pl-lp" [class.mal]="errores['tipoProteina']" />
+      <datalist id="pl-lp">@for (x of proteinasSug; track x) { <option [value]="x"></option> }</datalist>
+      @if (errores['tipoProteina']) { <div class="err"><mat-icon>error</mat-icon>{{ errores['tipoProteina'] }}</div> }
+    </div>
+    @if (errorDlg()) { <p class="nota mal"><mat-icon>error</mat-icon>{{ errorDlg() }}</p> }
+    <div class="pie">
+      <button type="button" class="btn sec" mat-dialog-close>Cancelar</button>
+      <button type="button" class="btn" (click)="guardarPlato()"><mat-icon>check</mat-icon>{{ platoNuevo ? 'Crear plato' : 'Guardar' }}</button>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #dlgIngrediente>
+  <div class="dlg izq">
+    <div class="d-cab">
+      <span class="ico ver"><mat-icon>egg</mat-icon></span>
+      <div><h2>{{ ingNuevo ? 'Agregar ingrediente' : 'Editar ingrediente' }}</h2><p>{{ sel()?.nombre }}@if (ver()) { · versión {{ ver()!.version }} } @else { · se crea la versión 1 }</p></div>
+    </div>
+    <div class="campo">
+      <label class="l" for="in-p">Producto</label>
+      <select id="in-p" class="in" [(ngModel)]="formIng.idProducto" [class.mal]="errores['producto']">
+        <option [ngValue]="null">Elige un producto…</option>
+        @for (p of productosParaIng(); track p.idProducto) { <option [ngValue]="p.idProducto">{{ p.nombre }} ({{ p.unidad }})</option> }
+      </select>
+      @if (errores['producto']) { <div class="err"><mat-icon>error</mat-icon>{{ errores['producto'] }}</div> }
+      @else if (formIng.idProducto && noAptoPara(formIng.idProducto).length) { <div class="ayuda-campo aviso"><mat-icon>warning</mat-icon>No apto para: {{ noAptoPara(formIng.idProducto).join(', ').toLowerCase() }}. Habrá que atenderlo en el menú.</div> }
+    </div>
+    <div class="campo">
+      <label class="l" for="in-c">Cantidad por persona</label>
+      <div class="con-unidad">
+        <input id="in-c" class="in" type="number" step="any" min="0" [(ngModel)]="formIng.cantidadPorPersona" [class.mal]="errores['cantidad']" />
+        <span class="u">{{ unidadIng() }}</span>
+      </div>
+      @if (errores['cantidad']) { <div class="err"><mat-icon>error</mat-icon>{{ errores['cantidad'] }}</div> } @else { <div class="ayuda-campo">Ej.: 0.15 kg de arroz por persona.</div> }
+    </div>
+    @if (errorDlg()) { <p class="nota mal"><mat-icon>error</mat-icon>{{ errorDlg() }}</p> }
+    <div class="pie">
+      <button type="button" class="btn sec" mat-dialog-close>Cancelar</button>
+      <button type="button" class="btn" (click)="guardarIngrediente()"><mat-icon>check</mat-icon>{{ ingNuevo ? 'Agregar' : 'Guardar' }}</button>
+    </div>
+  </div>
+</ng-template>

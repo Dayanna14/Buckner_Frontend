@@ -1,0 +1,49 @@
+<main class="pagina pagina-clara">
+  <a class="volver-pag" routerLink="/compras/listar"><mat-icon>arrow_back</mat-icon>Compras</a>
+  <h1 class="titulo-pag">Lista desde el menú</h1>
+  <p class="sub-pag">La app calcula qué comprar con el menú aprobado, para cuántas chicas son y lo que ya hay en la despensa.</p>
+
+  <section class="tarj filtros-c">
+    <label class="campo-m"><span>Menú</span>
+      <select [ngModel]="idMenu()" (ngModelChange)="idMenu.set($event); calcular()">
+        @for (m of menus(); track m.idMenuSemanal) { <option [ngValue]="m.idMenuSemanal">{{ semana(m) }}</option> }
+      </select>
+    </label>
+    <label class="campo-m chico"><span>¿Para cuántas?</span><input type="number" min="1" max="100" [ngModel]="personas()" (ngModelChange)="personas.set($event)" (change)="calcular()" /></label>
+    <button class="btn-m" [disabled]="!idMenu() || creando() || !porComprar().length || !!yaExiste()" (click)="crear()"><mat-icon>playlist_add</mat-icon>{{ creando() ? 'Creando…' : 'Crear la lista' }}</button>
+  </section>
+
+  @if (yaExiste(); as l) {
+    <div class="nota-m"><mat-icon>info</mat-icon>
+      <span>La lista de compras de esta semana ya existe. Ábrela para cambiar cantidades o agregar productos.</span>
+      <a class="btn-m chico" [routerLink]="['/compras/productos', l.idLista]">Abrir la lista</a>
+    </div>
+  }
+
+  @if (!cargando() && !menus().length) {
+    <div class="nota-m gris"><mat-icon>info</mat-icon><span>Todavía no hay un menú aprobado. Cuando la administración lo apruebe, aquí podrás armar la lista.</span></div>
+  } @else {
+    <div class="dos-col">
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico naranja"><mat-icon>shopping_cart</mat-icon></span><h2>Hay que comprar</h2><span class="enl">{{ porComprar().length }}</span></div>
+        @for (c of porComprar(); track c.idProducto) {
+          <div class="fila-m">
+            <span class="txt"><strong>{{ c.producto }}</strong><small>Se necesita {{ num(c.cantidadNecesaria) }} {{ c.unidad }} · hay {{ num(c.existenciaConfirmada) }}@if (!c.verificado) { (sin contar) }</small></span>
+            <span class="cant">{{ num(c.cantidadPorComprar) }} {{ c.unidad }}</span>
+          </div>
+        } @empty {
+          <p class="vacio-m">{{ calculando() ? 'Calculando…' : 'Con lo que hay en la despensa alcanza.' }}</p>
+        }
+      </section>
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico verde"><mat-icon>kitchen</mat-icon></span><h2>Ya alcanza</h2></div>
+        @for (c of alcanza(); track c.idProducto) {
+          <div class="fila-m"><span class="txt"><strong>{{ c.producto }}</strong><small>Se necesita {{ num(c.cantidadNecesaria) }} {{ c.unidad }} · hay {{ num(c.existenciaConfirmada) }}</small></span><span class="chip-m verde">Alcanza</span></div>
+        } @empty {
+          <p class="vacio-m">{{ calculando() ? 'Calculando…' : 'Nada alcanza con lo que hay.' }}</p>
+        }
+        <div class="nota-m gris"><mat-icon>info</mat-icon><span>«Sin contar» significa que ese producto no se verificó en el último conteo de la despensa.</span></div>
+      </section>
+    </div>
+  }
+</main>

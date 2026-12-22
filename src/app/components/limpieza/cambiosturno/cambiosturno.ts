@@ -11,11 +11,11 @@ import { ExcepcionTurnoDTO } from '../../../models/ExcepcionTurnoDTO';
 import { TurnoDTO } from '../../../models/TurnoDTO';
 import { UsersListDTO } from '../../../models/UsersListDTO';
 import { ParticipacionActividadDTO } from '../../../models/ParticipacionActividadDTO';
-import { apodoDe, hoyISO, iniciales, textoError, yoDe } from '../../../shared/usuarias-util';
-import { TIPOS_TURNO, chipExcepcion, fechaLarga, deISO, ahoraLocal } from '../../../shared/limpieza-util';
+import { apodoDe, hoyISO, iniciales, textoError, yoDe } from '../../usuarioscomponent/usuarias-util';
+import { TIPOS_TURNO, chipExcepcion, fechaLarga, deISO, ahoraLocal } from '../limpieza-util';
 import { pasarTurnoA, titularDe } from '../turnos.config';
 import { Notificacionesservice } from '../../../services/notificacionesservice';
-import { Ui } from '../../../shared/ui';
+import { Ui } from '../../../services/uiservice';
 
 const MOTIVOS = ['Salud', 'Viaje', 'Estudios', 'Otro'];
 
@@ -24,7 +24,7 @@ const MOTIVOS = ['Salud', 'Viaje', 'Estudios', 'Otro'];
   selector: 'app-cambiosturno',
   imports: [FormsModule, MatIconModule],
   templateUrl: './cambiosturno.html',
-  styleUrls: ['../../../shared/modulo.css', './cambiosturno.css'],
+  styleUrl: './cambiosturno.css',
 })
 export class Cambiosturnocomponent implements OnInit {
   private readonly xS = inject(Excepcionservice);

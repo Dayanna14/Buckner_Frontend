@@ -63,10 +63,10 @@ export class Listacomprapanelcomponent implements OnInit {
         if (!semana.length) semana = listas.filter((l) => !l.cerrada);
         this.listas = semana.sort((a, b) => a.fecha.localeCompare(b.fecha));
         const ids = new Set(this.listas.map((l) => l.idLista));
-        this.items = items.filter((i) => ids.has(i.listaIdLista));
+        this.items = items.filter((i) => ids.has(i.idLista));
         this.platosMenu = pm.filter((p) => p.fecha >= ini && p.fecha <= fin);
         this.ingredientes = ing;
-        this.comprobantes = comp.filter((c) => ids.has(c.listaIdLista));
+        this.comprobantes = comp.filter((c) => c.idLista !== null && ids.has(c.idLista));
         if (!this.tipos.includes(this.tipo)) this.tipo = this.tipos[0] ?? '';
         this.cargando = false;
         this.cdr.detectChanges();
@@ -80,7 +80,7 @@ export class Listacomprapanelcomponent implements OnInit {
   }
 
   get tipos(): string[] { return [...new Set(this.listas.map((l) => l.tipo))]; }
-  get delTipo(): ItemListaCompraListDTO[] { return this.items.filter((i) => i.listaTipo === this.tipo); }
+  get delTipo(): ItemListaCompraListDTO[] { const ids = new Set(this.listas.filter((l) => l.tipo === this.tipo).map((l) => l.idLista)); return this.items.filter((i) => ids.has(i.idLista)); }
   get comprados(): number { return this.items.filter((i) => i.estado === 'COMPRADO').length; }
   get faltan(): number { return this.items.filter((i) => i.estado === 'PENDIENTE').length; }
   get gastado(): number { return this.comprobantes.reduce((s, c) => s + c.total, 0); }
@@ -91,7 +91,7 @@ export class Listacomprapanelcomponent implements OnInit {
     return this.listas.map((l, i) => {
       const lugar = l.tipo === 'MAKRO' ? 'Makro' : 'al mercado';
       const cuando = new DatePipe('es-PE').transform(l.fecha, 'EEEE');
-      return i === 0 ? `${l.usuarioApodo} va ${lugar === 'Makro' ? 'a Makro' : lugar} el ${cuando}` : `${l.usuarioApodo} ${lugar === 'Makro' ? 'a Makro' : 'al mercado'} el ${cuando}`;
+      return i === 0 ? `${l.apodoUsuario} va ${lugar === 'Makro' ? 'a Makro' : lugar} el ${cuando}` : `${l.apodoUsuario} ${lugar === 'Makro' ? 'a Makro' : 'al mercado'} el ${cuando}`;
     }).join(' · ');
   }
 
@@ -99,7 +99,7 @@ export class Listacomprapanelcomponent implements OnInit {
   para(i: ItemListaCompraListDTO): string {
     const platos = new Set(
       this.ingredientes
-        .filter((g) => g.productoIdProducto === i.productoIdProducto)
+        .filter((g) => g.productoIdProducto === i.idProducto)
         .map((g) => g.platoIdPlato),
     );
     const nombres = [...new Set(this.platosMenu.filter((p) => platos.has(p.platoIdPlato)).map((p) => p.platoNombre))];
@@ -111,8 +111,8 @@ export class Listacomprapanelcomponent implements OnInit {
   cambiar(i: ItemListaCompraListDTO): void {
     const dto: ItemListaCompraInsertDTO = {
       idItem: i.idItem,
-      listaIdLista: i.listaIdLista,
-      productoIdProducto: i.productoIdProducto,
+      idLista: i.idLista,
+      idProducto: i.idProducto,
       cantidad: i.cantidad,
       precioUnitario: i.precioUnitario,
       estado: i.estado === 'COMPRADO' ? 'PENDIENTE' : 'COMPRADO',

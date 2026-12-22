@@ -1,6 +1,6 @@
 export class AvisoLecturaInsertDTO {
-  idLectura: number = 0;
-  avisoIdAviso: number = 0;
-  usuarioId: number = 0;
-  fecha: string = ''; // "AAAA-MM-DDTHH:mm:ss"
+  idLectura: number | null = null;
+  fechaLectura: string | null = null;
+  idAviso: number = 0;
+  idUsuario: number = 0;
 }

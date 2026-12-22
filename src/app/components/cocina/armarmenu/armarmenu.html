@@ -1,0 +1,153 @@
+<main class="pagina">
+  @if (esAdmin) { <app-pestanas [pestanas]="pestanas"></app-pestanas> }
+  <div class="top">
+    <div>
+      <h1>Armar menú</h1>
+      <div class="sem-nav">
+        <button type="button" class="ib" (click)="mover(-1)" aria-label="Semana anterior"><mat-icon>chevron_left</mat-icon></button>
+        <span>Semana {{ semana() }}</span>
+        <button type="button" class="ib" (click)="mover(1)" aria-label="Semana siguiente"><mat-icon>chevron_right</mat-icon></button>
+      </div>
+    </div>
+  </div>
+
+  @if (devuelto(); as a) {
+    <p class="nota mal dev"><mat-icon>undo</mat-icon><span><b>{{ a.apodoRegistradoPor ?? 'El administrativo' }} lo devolvió:</b> {{ a.observacion || 'sin observación.' }}</span></p>
+  }
+
+  @if (repetidos().length) {
+    <p class="nota dev"><mat-icon>repeat</mat-icon><span><b>Se repiten platos de hace poco:</b> @for (r of repetidos(); track $index) { {{ r.plato }} ({{ diaCorto(r.fecha) }}, ya se hizo el {{ diaCorto(r.ultimaVez) }}){{ $last ? '.' : ', ' }} }</span></p>
+  }
+
+  <section class="c">
+    <div class="barra">
+      <div class="pasos" aria-label="Estado del menú">
+        @for (p of pasos; track p.valor; let i = $index) {
+          <div class="paso" [class.hecho]="i < paso() || paso() === 3" [class.actual]="i === paso() && paso() !== 3">
+            <span class="bol"><mat-icon>{{ i < paso() || paso() === 3 ? 'check' : iconosPaso[i] }}</mat-icon></span>{{ p.texto }}
+          </div>
+        }
+      </div>
+      <div class="der">
+        @if (menu()?.estado === 'PROPUESTO' && !pasada()) {
+          <button type="button" class="btn sec chico" (click)="volverABorrador()" [disabled]="ocupado()"><mat-icon>edit</mat-icon>Volver a borrador</button>
+        } @else if (editable()) {
+          <button type="button" class="btn sec chico" (click)="generar()" [disabled]="ocupado()"><mat-icon>auto_awesome</mat-icon>{{ menu() ? 'Rehacer propuesta' : 'Armar la semana sola' }}</button>
+          <button type="button" class="btn chico" (click)="enviar()" [disabled]="ocupado()"><mat-icon>send</mat-icon>Enviar a aprobación</button>
+        }
+      </div>
+    </div>
+
+    <div class="sem">
+      <span class="esq"></span>
+      @for (d of dias(); track d.fecha) { <span class="dia" [class.hoy]="d.fecha === hoy">{{ diaCorto(d.fecha) }}</span> }
+      <span class="fila-t">Almuerzo</span>
+      @for (d of dias(); track d.fecha) {
+        @if (d.pm) {
+          <button type="button" class="celda" (click)="abrirDia(d)" [disabled]="!editable()" [attr.aria-label]="d.pm.nombrePlato + ', ' + diaLargo(d.fecha)">
+            @if (d.pendientes.length) { <mat-icon class="alerta" matTooltip="Restricción sin atender">warning</mat-icon> }
+            {{ d.pm.nombrePlato }}<small>{{ d.pm.tipoProteina }}</small>
+          </button>
+        } @else {
+          <button type="button" class="celda vacia" (click)="abrirDia(d)" [disabled]="!editable()" [attr.aria-label]="'Elegir almuerzo del ' + diaLargo(d.fecha)"><mat-icon>{{ editable() ? 'add' : 'remove' }}</mat-icon></button>
+        }
+      }
+    </div>
+    <p class="ayuda-campo">
+      @if (cargando()) { Cargando… }
+      @else if (editable()) { Toca un día para elegir el plato. Cada cambio se guarda solo. }
+      @else if (pasada()) { Esta semana ya pasó. }
+      @else if (menu()?.estado === 'PROPUESTO') { El menú está en revisión. Para cambiarlo, vuélvelo a borrador. }
+      @else { El menú ya está {{ textoMenu(menu()?.estado).toLowerCase() }} y no se cambia. }
+    </p>
+  </section>
+
+  <div class="rej mitad abajo">
+    <section class="c">
+      <h2 class="tit">Restricciones de la semana</h2>
+      @for (d of conPendientes(); track d.fecha) {
+        @for (g of d.pendientes; track g.clave) {
+          <div class="fila">
+            <span class="ico mal"><mat-icon>warning</mat-icon></span>
+            <span class="tx"><b>{{ d.pm!.nombrePlato }} · {{ diaCorto(d.fecha) }}</b><small>{{ g.descripcion }} · afecta a {{ nUsuarias(g.usuarias.length) }}</small></span>
+            @if (editable()) { <button type="button" class="btn mini" (click)="abrirAtender(d, g)">Atender</button> } @else { <span class="tag t-mal">PENDIENTE</span> }
+          </div>
+        }
+      }
+      @for (d of conAtendidas(); track d.fecha) {
+        @for (g of d.atendidas; track g.clave) {
+          <div class="fila">
+            <span class="ico ver"><mat-icon>check_circle</mat-icon></span>
+            <span class="tx"><b>{{ d.pm!.nombrePlato }} · {{ diaCorto(d.fecha) }}</b><small>{{ g.descripcion }}: {{ alternativaDe(d, g) }}</small></span>
+            <span class="tag t-ok">ATENDIDA</span>
+            @if (editable()) { <button type="button" class="ib mal" (click)="quitarAtencion(d, g)" matTooltip="Quitar atención" aria-label="Quitar atención"><mat-icon>close</mat-icon></button> }
+          </div>
+        }
+      }
+      @if (!conPendientes().length && !conAtendidas().length) { <p class="vacio">{{ cargando() ? 'Cargando…' : 'Ningún plato choca con las restricciones de la casa.' }}</p> }
+    </section>
+
+    <section class="c falta">
+      @if (faltan()) {
+        <span class="ico oro"><mat-icon>schedule</mat-icon></span>
+        <div><b>{{ faltan() === 1 ? 'Falta 1 almuerzo' : 'Faltan ' + faltan() + ' almuerzos' }}</b><small>Un menú aprobado se publica solo 2 días antes de que empiece la semana.</small></div>
+      } @else {
+        <span class="ico ver"><mat-icon>check_circle</mat-icon></span>
+        <div><b>La semana está completa</b><small>{{ menu()?.estado === 'BORRADOR' ? 'Ya puedes enviarlo a aprobación.' : 'Estado: ' + textoMenu(menu()?.estado).toLowerCase() + '.' }}</small></div>
+      }
+      <a class="enlace" routerLink="/cocina/platos">Ver platos y recetas</a>
+    </section>
+  </div>
+</main>
+
+<ng-template #dlgPlato>
+  <div class="dlg izq">
+    <div class="d-cab">
+      <span class="ico dur"><mat-icon>restaurant</mat-icon></span>
+      <div><h2>Almuerzo</h2><p>{{ diaLargo(diaSel()!.fecha) }}</p></div>
+    </div>
+    <input class="in" [ngModel]="textoPlato()" (ngModelChange)="textoPlato.set($event)" placeholder="Buscar plato o proteína…" aria-label="Buscar plato" />
+    <div class="op-lista">
+      @for (x of platosVisibles(); track x.p.idPlato) {
+        <button type="button" class="op" [class.on]="x.p.idPlato === diaSel()!.pm?.idPlato" [disabled]="ocupado()" (click)="ponerPlato(x.p)">
+          <span class="ico dur"><mat-icon>{{ icono(x.p.tipoProteina) }}</mat-icon></span>
+          <span class="tx"><b>{{ x.p.nombre }}</b><small>{{ x.p.tipoProteina }}@if (repetido(x.p.idPlato); as r) { · ya está el {{ r }} }</small></span>
+          @for (g of x.choca; track g.clave) { <span class="tag t-pen">{{ g.descripcion.toUpperCase() }}</span> }
+        </button>
+      } @empty {
+        <p class="vacio">{{ textoPlato() ? 'Ningún plato coincide.' : 'Todavía no hay platos con receta. Créalos en Platos y recetas.' }}</p>
+      }
+    </div>
+    @if (sinReceta() > 0) { <p class="ayuda-campo">{{ sinReceta() === 1 ? '1 plato no sale' : sinReceta() + ' platos no salen' }} aquí porque aún no tienen ingredientes.</p> }
+    @if (errorDlg()) { <p class="nota mal"><mat-icon>error</mat-icon>{{ errorDlg() }}</p> }
+    <div class="pie">
+      @if (diaSel()!.pm) { <button type="button" class="btn sec" (click)="quitarPlato()" [disabled]="ocupado()"><mat-icon>delete</mat-icon>Quitar plato</button> }
+      <button type="button" class="btn sec" mat-dialog-close>Cerrar</button>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #dlgAtender>
+  <div class="dlg izq">
+    <div class="d-cab">
+      <span class="ico mal"><mat-icon>no_food</mat-icon></span>
+      <div><h2>Atender restricción</h2><p>{{ diaSel()!.pm?.nombrePlato }} · {{ diaLargo(diaSel()!.fecha) }}</p></div>
+    </div>
+    <div class="campo">
+      <label class="l" for="at-r">Restricción</label>
+      <select id="at-r" class="in" [(ngModel)]="claveAt">
+        @for (g of diaSel()!.pendientes; track g.clave) { <option [value]="g.clave">{{ g.descripcion }} · {{ nUsuarias(g.usuarias.length) }}</option> }
+      </select>
+    </div>
+    <div class="campo">
+      <label class="l" for="at-a">¿Cómo se atiende?</label>
+      <textarea id="at-a" class="in" rows="3" maxlength="300" [(ngModel)]="alternativa" placeholder="Ej.: Se prepara una porción con leche sin lactosa."></textarea>
+      <div class="ayuda-campo">{{ alternativa.length }}/300</div>
+    </div>
+    @if (errorDlg()) { <p class="nota mal"><mat-icon>error</mat-icon>{{ errorDlg() }}</p> }
+    <div class="pie">
+      <button type="button" class="btn sec" mat-dialog-close>Cancelar</button>
+      <button type="button" class="btn" (click)="guardarAtencion()" [disabled]="ocupado()"><mat-icon>check</mat-icon>Guardar atención</button>
+    </div>
+  </div>
+</ng-template>

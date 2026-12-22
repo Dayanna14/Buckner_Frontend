@@ -47,8 +47,8 @@ export class Comprobanteinsertcomponent implements OnInit {
 
   ngOnInit(): void {
     this.form = this.fb.group({
-      listaIdLista: ['', [Validators.required]],
-      usuarioId: ['', [Validators.required]],
+      idLista: ['', [Validators.required]],
+      idUsuario: ['', [Validators.required]],
       serie: ['', [Validators.maxLength(10)]],
       numero: ['', [Validators.maxLength(15)]],
       fecha: [this.hoy(), [Validators.required]],
@@ -56,7 +56,7 @@ export class Comprobanteinsertcomponent implements OnInit {
       total: [null, [Validators.required, Validators.min(0)]],
       fotoUrl: ['', [Validators.maxLength(300)]],
       leidoPorIa: [false],
-      confirmadoPorId: [false],
+      idConfirmadoPor: [false],
       vueltoRecibido: [false],
     });
     this.listacompraS.list().subscribe({
@@ -90,8 +90,8 @@ export class Comprobanteinsertcomponent implements OnInit {
     const v = this.form.value;
     const dto: ComprobanteInsertDTO = {
       idComprobante: 0,
-      listaIdLista: Number(v.listaIdLista),
-      usuarioId: Number(v.usuarioId),
+      idLista: Number(v.idLista),
+      idUsuario: Number(v.idUsuario),
       serie: v.serie ?? '',
       numero: v.numero ?? '',
       fecha: v.fecha ?? '',
@@ -99,8 +99,8 @@ export class Comprobanteinsertcomponent implements OnInit {
       total: Number(v.total ?? 0),
       fotoUrl: v.fotoUrl || null,
       leidoPorIa: !!v.leidoPorIa,
-      confirmadoPorId: v.confirmadoPorId ? this.miId : null,
-      vueltoRecibido: !!v.vueltoRecibido,
+      idConfirmadoPor: v.idConfirmadoPor ? this.miId : null,
+      vueltoRecibido: v.vueltoRecibido ? Math.max(0, Number(v.montoRecibido ?? 0) - Number(v.total ?? 0)) : null,
     };
     this.guardando = true;
     this.xS.insert(dto).subscribe({

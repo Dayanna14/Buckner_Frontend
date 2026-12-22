@@ -5,6 +5,7 @@ import { environment } from '../../environments/environment';
 import { ItemListaCompraInsertDTO } from '../models/ItemListaCompraInsertDTO';
 import { ItemListaCompraListDTO } from '../models/ItemListaCompraListDTO';
 
+import { campo, filtrar, unoDe } from './consultas-front';
 @Injectable({
   providedIn: 'root',
 })
@@ -22,7 +23,7 @@ export class Itemlistacompraservice {
   }
 
   listId(id: number): Observable<ItemListaCompraListDTO> {
-    return this.http.get<ItemListaCompraListDTO>(`${this.apiURL}/${id}`);
+    return unoDe(this.list(), 'idItem', id);
   }
 
   update(obj: ItemListaCompraInsertDTO): Observable<ItemListaCompraListDTO> {

@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
-import { ConfigCrud, Opcion } from '../../shared/crud/crud';
+import { ConfigCrud, Opcion } from '../crudcomponent/crudcomponent';
 import { Turnosservice } from '../../services/turnosservice';
 import { Excepcionservice } from '../../services/excepcionservice';
 import { Entregasservice } from '../../services/entregasservice';
@@ -17,11 +17,11 @@ import { GrupoLimpiezaDTO } from '../../models/GrupoLimpiezaDTO';
 import { UsersListDTO } from '../../models/UsersListDTO';
 import { EntregaDTO } from '../../models/EntregaDTO';
 import { ExcepcionTurnoDTO } from '../../models/ExcepcionTurnoDTO';
-import { apodoDe, hoyISO, opcionesUsuarias, yoDe } from '../../shared/usuarias-util';
+import { apodoDe, hoyISO, opcionesUsuarias, yoDe } from '../usuarioscomponent/usuarias-util';
 import {
   ESTADOS_ENTREGA, ESTADOS_EXCEPCION, ESTADOS_TURNO, TIPOS_TURNO, LIMITE_EVIDENCIA,
   chipEntrega, chipExcepcion, chipTurno, fechaHora, fotosDe, textoEntrega, deISO, ahoraLocal,
-} from '../../shared/limpieza-util';
+} from './limpieza-util';
 
 // "Basura · dom 20 dic · Lucía"
 export function etiquetaTurno(t: TurnoDTO | undefined, usuarias: UsersListDTO[]): string {
@@ -104,7 +104,7 @@ export function configTurnos(): ConfigCrud {
       return esNuevo ? tS.insert({ ...obj, idTurno: null, origen: 'MANUAL', fechaGeneracion: null }) : tS.update(obj);
     },
     eliminar: (t) => tS.delete(t.idTurno),
-    textoEliminar: { titulo: '¿Eliminar este turno?', detalle: 'Si ya tiene entregas o cambios, no se podrá. Mejor márcalo CANCELADO.', boton: 'Sí, eliminar' },
+    textoEliminar: { titulo: '¿Eliminar este turno?', detalle: 'Si ya tiene entregas o cambios, no se podrá. Mejor márcalo CANCELADO.', boton: 'Eliminar' },
     validar: (t) => {
       if (t.tipoActividad === 'LIMPIEZA' && !t.idZona && !t.idGrupoLimpieza) return 'Un turno de limpieza necesita una zona o un grupo de limpieza.';
       return reglaTurno(t, usuarias, turnos, part, zonas);

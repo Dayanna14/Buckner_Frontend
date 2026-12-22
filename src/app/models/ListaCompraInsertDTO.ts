@@ -1,7 +1,7 @@
 export class ListaCompraInsertDTO {
-  idLista: number = 0;
-  tipo: string = '';
-  fecha: string = ''; // "AAAA-MM-DD"
-  usuarioId: number = 0;
+  idLista: number | null = null;
+  fecha: string = '';
+  tipo: string = 'SEMANAL';
   cerrada: boolean = false;
+  idUsuario: number = 0;
 }

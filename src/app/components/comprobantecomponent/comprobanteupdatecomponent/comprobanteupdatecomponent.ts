@@ -52,8 +52,8 @@ export class Comprobanteupdatecomponent implements OnInit {
 
   ngOnInit(): void {
     this.form = this.fb.group({
-      listaIdLista: ['', [Validators.required]],
-      usuarioId: ['', [Validators.required]],
+      idLista: ['', [Validators.required]],
+      idUsuario: ['', [Validators.required]],
       serie: ['', [Validators.maxLength(10)]],
       numero: ['', [Validators.maxLength(15)]],
       fecha: [this.hoy(), [Validators.required]],
@@ -61,7 +61,7 @@ export class Comprobanteupdatecomponent implements OnInit {
       total: [null, [Validators.required, Validators.min(0)]],
       fotoUrl: ['', [Validators.maxLength(300)]],
       leidoPorIa: [false],
-      confirmadoPorId: [false],
+      idConfirmadoPor: [false],
       vueltoRecibido: [false],
     });
     this.id = Number(this.route.snapshot.paramMap.get('id'));
@@ -86,8 +86,8 @@ export class Comprobanteupdatecomponent implements OnInit {
       next: (data: ComprobanteListDTO) => {
         this.original = data;
         this.form.patchValue({
-          listaIdLista: data.listaIdLista,
-          usuarioId: data.usuarioId,
+          idLista: data.idLista,
+          idUsuario: data.idUsuario,
           serie: data.serie,
           numero: data.numero,
           fecha: data.fecha,
@@ -95,8 +95,8 @@ export class Comprobanteupdatecomponent implements OnInit {
           total: data.total,
           fotoUrl: data.fotoUrl,
           leidoPorIa: data.leidoPorIa,
-          confirmadoPorId: data.confirmadoPorId !== null,
-          vueltoRecibido: data.vueltoRecibido,
+          idConfirmadoPor: data.idConfirmadoPor !== null,
+          vueltoRecibido: data.vueltoRecibido != null,
         });
         this.cdr.detectChanges();
       },
@@ -127,8 +127,8 @@ export class Comprobanteupdatecomponent implements OnInit {
     const v = this.form.value;
     const dto: ComprobanteInsertDTO = {
       idComprobante: this.id,
-      listaIdLista: Number(v.listaIdLista),
-      usuarioId: Number(v.usuarioId),
+      idLista: Number(v.idLista),
+      idUsuario: Number(v.idUsuario),
       serie: v.serie ?? '',
       numero: v.numero ?? '',
       fecha: v.fecha ?? '',
@@ -136,8 +136,8 @@ export class Comprobanteupdatecomponent implements OnInit {
       total: Number(v.total ?? 0),
       fotoUrl: v.fotoUrl || null,
       leidoPorIa: !!v.leidoPorIa,
-      confirmadoPorId: v.confirmadoPorId ? (this.original?.confirmadoPorId ?? this.miId) : null,
-      vueltoRecibido: !!v.vueltoRecibido,
+      idConfirmadoPor: v.idConfirmadoPor ? (this.original?.idConfirmadoPor ?? this.miId) : null,
+      vueltoRecibido: v.vueltoRecibido ? Math.max(0, Number(v.montoRecibido ?? 0) - Number(v.total ?? 0)) : null,
     };
     this.guardando = true;
     this.xS.update(dto).subscribe({

@@ -4,23 +4,23 @@ import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Pestanascomponent, PESTANAS_ZONAS } from '../../../shared/pestanas/pestanas';
+import { Pestanascomponent, PESTANAS_ZONAS } from '../../pestanascomponent/pestanascomponent';
 import { Zonasservice } from '../../../services/zonasservice';
 import { Itemsrevisionservice } from '../../../services/itemsrevisionservice';
 import { Compatibilidadservice } from '../../../services/compatibilidadservice';
 import { ZonaDTO } from '../../../models/ZonaDTO';
 import { ItemRevisionDTO } from '../../../models/ItemRevisionDTO';
 import { CompatibilidadZonaDTO } from '../../../models/CompatibilidadZonaDTO';
-import { iconoZona } from '../../../shared/limpieza-util';
-import { textoError } from '../../../shared/usuarias-util';
-import { Ui } from '../../../shared/ui';
+import { iconoZona } from '../limpieza-util';
+import { textoError } from '../../usuarioscomponent/usuarias-util';
+import { Ui } from '../../../services/uiservice';
 
 // Mockup 04_admin_09: Zonas y revisión (lista de zonas, checklist y compatibilidad)
 @Component({
   selector: 'app-zonasresumen',
   imports: [RouterLink, FormsModule, MatIconModule, MatTooltipModule, Pestanascomponent],
   templateUrl: './zonasresumen.html',
-  styleUrls: ['../../../shared/modulo.css', './zonasresumen.css'],
+  styleUrl: './zonasresumen.css',
 })
 export class Zonasresumencomponent implements OnInit {
   private readonly zS = inject(Zonasservice);

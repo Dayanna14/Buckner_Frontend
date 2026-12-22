@@ -1,8 +1,8 @@
 export class ItemListaCompraInsertDTO {
-  idItem: number = 0;
-  listaIdLista: number = 0;
-  productoIdProducto: number = 0;
+  idItem: number | null = null;
   cantidad: number = 0;
   precioUnitario: number | null = null;
-  estado: string = '';
+  estado: string = 'PENDIENTE';
+  idLista: number = 0;
+  idProducto: number = 0;
 }
