@@ -10,6 +10,8 @@ import { CalculoCompraDTO } from '../../../models/CalculoCompraDTO';
 import { Menussemanalesservice } from '../../../services/menussemanalesservice';
 import { Listacompraservice } from '../../../services/listacompraservice';
 import { Usersservice } from '../../../services/usersservice';
+import { Participacionservice } from '../../../services/participacionservice';
+import { ParticipacionActividadDTO } from '../../../models/ParticipacionActividadDTO';
 import { Ui } from '../../../services/uiservice';
 
 // Lista de compras desde el menú (RF-75, RF-76 y RF-77)
@@ -34,6 +36,7 @@ export class Listacompragenerarcomponent implements OnInit {
     private mS: Menussemanalesservice,
     private lS: Listacompraservice,
     private uS: Usersservice,
+    private pS: Participacionservice,
     private router: Router,
     private ui: Ui,
   ) {}
@@ -43,10 +46,14 @@ export class Listacompragenerarcomponent implements OnInit {
       u: this.uS.listarActivas().pipe(catchError(() => of([] as UsersListDTO[]))),
       m: this.mS.list().pipe(catchError(() => of([] as MenuSemanalDTO[]))),
       l: this.lS.list().pipe(catchError(() => of([] as ListaCompraListDTO[]))),
-    }).subscribe(({ u, m, l }) => {
+      p: this.pS.list().pipe(catchError(() => of([] as ParticipacionActividadDTO[]))),
+    }).subscribe(({ u, m, l, p }) => {
       this.listas.set(l);
-      // RF-76: por defecto, las residentes activas (GET /api/users/activas), igual que el backend
-      this.personas.set(u.length || null);
+      // RF-76: por defecto, las residentes activas que comen de la cocina de la casa
+      // (actividad COCINA activa). Si nadie la tiene registrada, se cuentan todas las activas.
+      const comen = new Set(p.filter((x) => x.tipoActividad === 'COCINA' && x.activa).map((x) => x.idUsuario));
+      const conCocina = u.filter((x) => comen.has(x.id)).length;
+      this.personas.set((comen.size ? conCocina : u.length) || null);
       // Solo los menús aprobados o publicados sirven para comprar
       const menus = m.filter((x) => x.estado === 'APROBADO' || x.estado === 'PUBLICADO').sort((a, b) => b.fechaInicio.localeCompare(a.fechaInicio));
       this.menus.set(menus);

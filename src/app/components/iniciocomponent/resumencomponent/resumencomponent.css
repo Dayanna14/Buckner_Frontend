@@ -1,5 +1,5 @@
 /* Panel de la administración: piezas comunes en styles.css */
-.stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-bottom:var(--gap); }
+.stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap:14px; margin-bottom:var(--gap); }
 .stat { display:flex; align-items:center; gap:12px; background:#fff; border-radius:18px; box-shadow:var(--sombra-tarjeta); padding:16px 18px; text-decoration:none; color:var(--c-texto); }
 .stat strong { display:block; white-space:nowrap; font:700 24px Fraunces,serif; }
 .stat small { font:600 13px Nunito,sans-serif; color:var(--c-gris); }
@@ -17,4 +17,6 @@
 .hecho strong { font:800 15px Nunito,sans-serif; color:var(--c-texto); }
 .hecho small { font:600 13px Nunito,sans-serif; color:var(--c-gris); }
 .cap::first-letter { text-transform:uppercase; }
-@media (max-width:639px) { .stats { grid-template-columns:1fr 1fr; } }
+@media (max-width:639px) { .stats { grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; } .stat { min-width:0; } }
+/* Celular chico (320–400 px): el ícono va arriba del número para que entren dos tarjetas por fila */
+@media (max-width:400px) { .stat { flex-direction:column; align-items:flex-start; gap:8px; padding:14px; } .stat strong { font-size:22px; } }

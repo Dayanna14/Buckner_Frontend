@@ -3,7 +3,7 @@
    Se usa en la tabla CRUD, las fichas y los resúmenes: así todas se ven igual. */
 :host, .dlg {
   --ind:#1d1f5a; --ind2:#3f3381; --tx:#1d1f3a; --tx2:#5b5f86; --linea:#ece6f6; --suave:#f6f2fb;
-  --brillo:linear-gradient(90deg,#91d2f4,#cba2ea 50%,#ed9e6f); --bad:#e0584f;
+  --brillo:linear-gradient(90deg,#91d2f4,#cba2ea 50%,#ed9e6f); --bad:#c0392f;
   font-family:Nunito,sans-serif; color:var(--tx); display:block;
 }
 .top { display:flex; align-items:flex-start; gap:16px; margin:6px 0 24px; }
@@ -31,7 +31,7 @@
 .tag { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:800; padding:5px 10px; border-radius:20px; letter-spacing:.3px; white-space:nowrap; }
 .t-ok { background:#dff7ec; color:#13795b; } .t-mal { background:#fdeeea; color:#a3352d; } .t-pen { background:#fff4d6; color:#8a5a00; }
 .t-rev { background:#efe7fb; color:#5b3f8f; } .t-pro { background:#e6f4fc; color:#1f6f9b; } .t-osc { background:#1d1f5a; color:#fff; }
-.t-dur { background:#fdeee4; color:#b0592a; }
+.t-dur { background:#fdeee4; color:#94461c; }
 .vacio { padding:24px; text-align:center; color:var(--tx2); }
 .av { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font:700 14px Fraunces,serif; color:#1d1f5a; flex:none; background:linear-gradient(135deg,#91d2f4,#cba2ea 55%,#ed9e6f); }
 /* Interruptor (mismo que Mi perfil) */
@@ -60,16 +60,16 @@ select.in { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xml
 .dlg .grande mat-icon { font-size:30px; width:30px; height:30px; }
 .dlg h2 { font:700 26px Fraunces,serif; color:var(--ind); margin:0 0 8px; }
 .dlg p { color:var(--tx2); line-height:1.5; margin:0; }
-.dlg .pie { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:22px; }
+.dlg .pie { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-top:22px; }
 .dlg.izq { text-align:left; }
 @media (max-width:900px) { .top { flex-wrap:wrap; } .top h1 { font-size:28px; } .top .der { margin-left:0; } }
 
 /* ===== Estilos base (paneles) ===== */
 /* Pantallas de despensa y cocina (bloques 4 y 5): rejillas, tablas, filtros, tarjetas de números,
    botones de tipo, la semana del menú y el paso a paso. Se usa junto con modulo.css. */
-.rej { display:grid; grid-template-columns:1.45fr 1fr; gap:20px; align-items:start; }
-.rej.mitad { grid-template-columns:1fr 1fr; }
-.rej.izq-angosta { grid-template-columns:minmax(300px, .8fr) 1.3fr; }
+.rej { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:20px; align-items:start; }
+.rej.mitad { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+.rej.izq-angosta { grid-template-columns:minmax(300px, .8fr) minmax(0,1.3fr); }
 .col { display:flex; flex-direction:column; gap:20px; min-width:0; }
 
 /* Filtros tipo chip (Todos · Abarrotes · Lácteos…) */
@@ -89,6 +89,7 @@ select.in { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xml
 .tabla td { padding:12px; border-bottom:1px solid var(--linea); font-size:14.5px; vertical-align:middle; }
 .tabla tr.clic { cursor:pointer; }
 .tabla tr.clic:hover td, .tabla tr.on td { background:#f8f5fc; }
+.tabla tr.clic:focus-visible { outline:3px solid #6b52c7; outline-offset:-3px; }
 .tabla .der-t { text-align:right; }
 .tabla .tag { margin-left:6px; }
 .apagado { opacity:.5; }
@@ -140,7 +141,7 @@ select.in { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xml
 .d-cab h2 { margin:0; font-size:22px; }
 .d-cab p { margin:2px 0 0; font-size:14px; }
 .d-cab .cerrar { margin-left:auto; }
-.campos { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; text-align:left; }
+.campos { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 14px; text-align:left; }
 .campos .completo { grid-column:1 / -1; }
 
 /* La semana del menú (solo almuerzo) */
@@ -155,7 +156,7 @@ button.celda:hover { border-color:#e8c4a8; }
 .celda.vacia:hover { border-color:#b9aedb; color:var(--ind); }
 .celda.on { border-color:var(--ind); }
 .celda small { font-weight:700; font-size:11px; color:var(--tx2); }
-.celda .alerta { position:absolute; top:4px; right:4px; color:#e0584f; font-size:17px; width:17px; height:17px; }
+.celda .alerta { position:absolute; top:4px; right:4px; color:#b23a36; font-size:17px; width:17px; height:17px; }
 .celda .tag { font-size:9.5px; padding:3px 7px; }
 
 /* Paso a paso (Borrador → Enviado → Aprobado → Publicado) */
@@ -171,14 +172,14 @@ button.celda:hover { border-color:#e8c4a8; }
 .paso.actual { color:var(--ind); }
 
 @media (max-width:1050px) {
-  .rej, .rej.mitad, .rej.izq-angosta { grid-template-columns:1fr; }
+  .rej, .rej.mitad, .rej.izq-angosta { grid-template-columns:minmax(0,1fr); }
   .stats { grid-template-columns:repeat(2, minmax(0,1fr)); }
 }
 @media (max-width:700px) {
   .sem { grid-template-columns:repeat(7, minmax(84px,1fr)); overflow-x:auto; }
   .sem .fila-t, .sem .esq { display:none; }
   .tipos.cuatro { grid-template-columns:repeat(2, minmax(0,1fr)); }
-  .campos { grid-template-columns:1fr; }
+  .campos { grid-template-columns:minmax(0,1fr); }
 }
 
 /* ===== Estilos de esta pantalla ===== */

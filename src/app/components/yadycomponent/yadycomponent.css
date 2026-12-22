@@ -32,7 +32,7 @@
 .aviso { padding: 12px; border-radius: 14px; border: 1px solid rgba(159, 179, 209, 0.25); background: rgba(5, 8, 22, 0.35); }
 .aviso b { color: var(--rb-dorado); }
 .aviso p { margin: 6px 0 0; white-space: pre-line; }
-.botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.botones { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; margin-top: 10px; }
 .btn-grad, .btn-osc { display: grid; place-items: center; padding: 10px; border-radius: 12px; font: 700 13px 'Nunito', sans-serif; cursor: pointer; text-decoration: none; border: none; }
 .btn-grad { background: var(--rb-boton-brillo); color: var(--rb-medianoche); }
 .btn-osc { background: rgba(255, 255, 255, 0.08); color: var(--rb-blanco); border: 1px solid rgba(159, 179, 209, 0.25); }

@@ -53,7 +53,10 @@ export class Comprobantesubircomponent implements OnInit {
         this.listas = data.filter((l) => !l.cerrada).sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 8);
         // Si viene desde Compras (?lista=id) ya queda elegida
         const pre = Number(this.route.snapshot.queryParamMap.get('lista'));
-        this.form.patchValue({ idLista: pre || this.listas[0]?.idLista || null });
+        // Si no, la compra más reciente que ya empezó (no una lista de otra semana que viene)
+        const hoy = new Date().toLocaleDateString('en-CA');
+        const actual = this.listas.find((l) => l.fecha.slice(0, 10) <= hoy);
+        this.form.patchValue({ idLista: pre || actual?.idLista || null });
         this.cdr.detectChanges();
       },
     });

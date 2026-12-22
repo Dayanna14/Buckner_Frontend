@@ -30,7 +30,7 @@ textarea, select, .campo {
 textarea { resize: vertical; min-height: 96px; }
 textarea::placeholder { color: rgba(159, 179, 209, 0.6); }
 select option { background: var(--rb-medianoche); }
-.opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.opciones { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
 .campo { color: var(--rb-niebla); }
 .asi { color: var(--rb-gris-lunar); font-size: 12px; }
 .vista { padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--rb-azul-estrella); background: rgba(10, 28, 61, 0.8); }

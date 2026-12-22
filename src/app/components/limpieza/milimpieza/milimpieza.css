@@ -3,7 +3,7 @@
    Se usa en la tabla CRUD, las fichas y los resúmenes: así todas se ven igual. */
 :host, .dlg {
   --ind:#1d1f5a; --ind2:#3f3381; --tx:#1d1f3a; --tx2:#5b5f86; --linea:#ece6f6; --suave:#f6f2fb;
-  --brillo:linear-gradient(90deg,#91d2f4,#cba2ea 50%,#ed9e6f); --bad:#e0584f;
+  --brillo:linear-gradient(90deg,#91d2f4,#cba2ea 50%,#ed9e6f); --bad:#c0392f;
   font-family:Nunito,sans-serif; color:var(--tx); display:block;
 }
 .top { display:flex; align-items:flex-start; gap:16px; margin:6px 0 24px; }
@@ -31,7 +31,7 @@
 .tag { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:800; padding:5px 10px; border-radius:20px; letter-spacing:.3px; white-space:nowrap; }
 .t-ok { background:#dff7ec; color:#13795b; } .t-mal { background:#fdeeea; color:#a3352d; } .t-pen { background:#fff4d6; color:#8a5a00; }
 .t-rev { background:#efe7fb; color:#5b3f8f; } .t-pro { background:#e6f4fc; color:#1f6f9b; } .t-osc { background:#1d1f5a; color:#fff; }
-.t-dur { background:#fdeee4; color:#b0592a; }
+.t-dur { background:#fdeee4; color:#94461c; }
 .vacio { padding:24px; text-align:center; color:var(--tx2); }
 .av { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font:700 14px Fraunces,serif; color:#1d1f5a; flex:none; background:linear-gradient(135deg,#91d2f4,#cba2ea 55%,#ed9e6f); }
 /* Interruptor (mismo que Mi perfil) */
@@ -60,7 +60,7 @@ select.in { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xml
 .dlg .grande mat-icon { font-size:30px; width:30px; height:30px; }
 .dlg h2 { font:700 26px Fraunces,serif; color:var(--ind); margin:0 0 8px; }
 .dlg p { color:var(--tx2); line-height:1.5; margin:0; }
-.dlg .pie { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:22px; }
+.dlg .pie { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-top:22px; }
 .dlg.izq { text-align:left; }
 @media (max-width:900px) { .top { flex-wrap:wrap; } .top h1 { font-size:28px; } .top .der { margin-left:0; } }
 
@@ -76,7 +76,7 @@ select.in { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xml
 .paso small { font-size:12.5px; font-weight:700; color:var(--tx2); }
 .paso.hecho .bola { background:#2fb67c; color:#fff; }
 .paso.ahora .bola { background:#3f3381; color:#fff; box-shadow:0 0 0 5px #e6e0f6; }
-.rej { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start; }
+.rej { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; align-items:start; }
 .barra { height:8px; background:#f1eafb; border-radius:8px; overflow:hidden; margin:14px 0; }
 .barra span { display:block; height:100%; background:var(--brillo); border-radius:8px; transition:width .2s; }
 .item { width:100%; display:flex; align-items:center; gap:14px; text-align:left; padding:14px 16px; margin-bottom:10px; border-radius:16px; border:1.5px solid var(--linea); background:#fff; cursor:pointer; font:inherit; color:inherit; }
@@ -87,7 +87,7 @@ select.in { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xml
 .item.on .caja mat-icon { color:#fff; }
 .item .tx b { display:block; font-size:16px; color:var(--ind); font-weight:700; }
 .item .tx small { font-size:12px; color:var(--tx2); }
-.fotos { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin:14px 0 18px; }
+.fotos { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; margin:14px 0 18px; }
 .foto { position:relative; aspect-ratio:4/3; border-radius:16px; overflow:hidden; background:#f1eafb; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
 .foto img { width:100%; height:100%; object-fit:cover; }
 .foto.cargando { color:#7b4bb0; }
@@ -98,7 +98,7 @@ select.in { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xml
 .quitar mat-icon { font-size:16px; width:16px; height:16px; }
 .l { display:block; margin-bottom:8px; }
 textarea.in { resize:vertical; }
-.acciones { display:grid; grid-template-columns:auto 1fr; gap:12px; margin-top:16px; }
+.acciones { display:grid; grid-template-columns:auto minmax(0,1fr); gap:12px; margin-top:16px; }
 .btn.grad { background:linear-gradient(90deg,#8fd0ff,#cba2ea 55%,#f0a070); color:#2b2263; justify-content:center; }
 .nota { margin-bottom:16px; }
 .estado .mini-fotos { display:flex; gap:10px; margin:14px 0; }
@@ -106,4 +106,4 @@ textarea.in { resize:vertical; }
 .obs { background:#f1fbf6; border-radius:14px; padding:12px 14px; color:#13795b; }
 .vacio-c { text-align:center; padding:40px; }
 .vacio-c mat-icon { font-size:40px; width:40px; height:40px; color:#b7a8d8; }
-@media (max-width:1000px) { .rej { grid-template-columns:1fr; } .acciones { grid-template-columns:1fr; } }
+@media (max-width:1000px) { .rej { grid-template-columns:minmax(0,1fr); } .acciones { grid-template-columns:minmax(0,1fr); } }

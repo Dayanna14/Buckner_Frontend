@@ -2,7 +2,7 @@
 .cab { margin-bottom: 22px; }
 .cab h1 { font-size: 32px; }
 .sub { margin: 6px 0 0; color: var(--c-gris); font-weight: 600; font-size: 14px; }
-.grupos { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; }
+.grupos { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); align-items: start; }
 .lista { display: flex; flex-direction: column; padding: 8px; }
 .lista h2 { margin: 10px 12px 6px; font-size: 18px; }
 .fila {

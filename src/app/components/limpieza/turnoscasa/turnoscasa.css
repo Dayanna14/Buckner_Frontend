@@ -4,7 +4,7 @@
 .semana strong { font:700 18px Fraunces,serif; color:var(--c-texto); min-width:150px; text-align:center; }
 .semana button { width:34px; height:34px; border:0; border-radius:10px; background:#fff; color:var(--c-morado); display:grid; place-items:center; cursor:pointer; box-shadow:var(--sombra-tarjeta); }
 .barra .filtros { margin:0; }
-.dia { display:grid; grid-template-columns:150px 1fr; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px solid var(--c-borde); }
+.dia { display:grid; grid-template-columns:150px minmax(0,1fr); gap:12px; align-items:center; padding:12px 4px; border-bottom:1px solid var(--c-borde); }
 .dia:last-child { border-bottom:0; }
 .nombre { font:800 15px Nunito,sans-serif; color:var(--c-texto); text-transform:capitalize; }
 .turnos { display:flex; flex-wrap:wrap; gap:8px 16px; }
@@ -12,7 +12,7 @@
 .libre { font:600 13px Nunito,sans-serif; color:var(--c-gris); }
 .vacio-m p { margin:0 0 10px; }
 .nota-m.gris { margin-top:var(--gap); }
-@media (max-width:639px) { .dia { grid-template-columns:1fr; gap:6px; } }
+@media (max-width:639px) { .dia { grid-template-columns:minmax(0,1fr); gap:6px; } }
 
 .turno .ok { color:#2e9e6b; font-size:18px; width:18px; height:18px; }
 .cumplir { border:1px solid var(--c-borde); background:#fff; border-radius:999px; font:700 11px Nunito,sans-serif; color:var(--c-morado); padding:3px 9px; cursor:pointer; }

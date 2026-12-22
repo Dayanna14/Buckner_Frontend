@@ -26,14 +26,15 @@ export function rangoMes(mes: string): { inicio: string; fin: string } {
 
 // Descarga los gastos como archivo que abre Excel (CSV con ; y tildes)
 export function descargarExcel(nombre: string, gastos: GastoListDTO[], categorias: Map<number, string>): void {
-  const filas = [['Fecha', 'Concepto', 'Categoría', 'Monto (S/)', 'Registró'],
-    ...gastos.map((g) => [g.fecha, g.concepto, categorias.get(g.idCategoria) ?? '', Number(g.monto).toFixed(2), g.apodoRegistradoPor])];
+  const filas = [['Fecha', 'Concepto', 'Categoría', 'Monto (S/)', 'Estado', 'Registró'],
+    ...gastos.map((g) => [g.fecha, g.concepto, categorias.get(g.idCategoria) ?? '', Number(g.monto).toFixed(2), g.estado, g.apodoRegistradoPor])];
   const csv = '\ufeff' + filas.map((f) => f.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   a.download = `${nombre}.csv`;
   a.click();
-  URL.revokeObjectURL(a.href);
+  // Firefox necesita que el enlace siga vivo un momento después del clic
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 // RF-130: un gasto está pendiente de revisión si su boleta no está confirmada

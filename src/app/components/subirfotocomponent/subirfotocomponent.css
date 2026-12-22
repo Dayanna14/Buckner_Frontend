@@ -16,7 +16,7 @@
 :host-context(.pagina-clara) .boton mat-icon { font-size:36px; width:36px; height:36px; }
 :host-context(.pagina-clara) .vista, :host-context(.pagina-clara) .vista img { max-height:320px; }
 :host-context(.pagina-clara) .ok { color:#2fb37f; }
-:host-context(.pagina-clara) .error { color:#d9534f; }
+:host-context(.pagina-clara) .error { color:#b23a36; }
 :host-context(.pagina-clara) .link { border:1px solid #eae7f5; background:#faf8ff; color:#1d1f5a; }
 .otra { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; border-radius:14px; background:rgba(203,162,234,.15); color:var(--rb-blanco, #fff); font-weight:800; cursor:pointer; }
 :host-context(.pagina-clara) .otra { background:#efeafe; color:#6b52c7; }

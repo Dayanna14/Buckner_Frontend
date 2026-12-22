@@ -1,5 +1,5 @@
 /* Limpieza (admin): piezas comunes en styles.css */
-.stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-bottom:var(--gap); }
+.stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap:14px; margin-bottom:var(--gap); }
 .stat { display:flex; align-items:center; gap:12px; background:#fff; border-radius:18px; box-shadow:var(--sombra-tarjeta); padding:16px 18px; color:var(--c-texto); }
 .stat strong { display:block; white-space:nowrap; font:700 24px Fraunces,serif; }
 .stat small { font:600 13px Nunito,sans-serif; color:var(--c-gris); }
@@ -19,4 +19,4 @@
 .auto span:not(.chip-m) { flex:1; }
 .auto strong { display:block; font:800 15px Nunito,sans-serif; color:var(--c-texto); }
 .auto small { display:block; font:600 13px Nunito,sans-serif; color:var(--c-gris); }
-@media (max-width:639px) { .stats { grid-template-columns:1fr 1fr; } }
+@media (max-width:639px) { .stats { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }

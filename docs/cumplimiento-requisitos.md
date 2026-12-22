@@ -138,3 +138,62 @@ Revisión del 22-12-2026. Cada requisito funcional del documento de requisitos (
     - «Registrar» inducción desde la ficha abre el formulario con la usuaria ya elegida.
   - ✅ Recorrido de 16 pantallas de administración después de recargar: sin errores en la consola.
   - Datos de prueba que quedan en la base local: menú del 4 de enero (aprobado) y menú 7 del 11 de enero (publicado), lista 4 con su entrega de dinero, boleta PRUEBA-0001 y rendición aprobada, lista 5 de mercado con S/ 50 entregados, boleta B001-0002 confirmada y rendición aprobada, categoría «Servicios (prueba)», gastos 1 a 4 (el 3 activo), el reporte de diciembre aprobado, avisos 6 a 8 (7 y 8 retirados), el ingreso de 5 L de aceite, el cambio de turno del 27/12 (la basura ya es de Eva) el plato «Sopa de verduras (prueba)», la boleta B002-0105 de dayis (por confirmar), el reporte de azúcar agotado el pedido de dayis a la delegada, 2 actividades de inducción de dayis, su restricción de prueba inactiva y la basura de Eva del 13/12 cumplida.
+
+## Requisitos no funcionales (capítulo 8, RNF-01 a RNF-55)
+
+Revisión del 22-12-2026 en local (front en `localhost:4200`, backend en `localhost:8087`). Lo que depende del servidor donde se publique se marca como «en el despliegue».
+
+### Rendimiento (RNF-01 a RNF-05)
+- ✅ RNF-01/02: 10 consultas habituales, 5 veces cada una: el 95 % responde en 0,04 s (máximo 0,06 s). El límite es 3 s.
+- ✅ RNF-05: 20 sesiones a la vez, 120 pedidos: 0 errores; el 95 % en 0,11 s.
+- ✅ RNF-03/04: el menú automático y las rotaciones se generan en menos de un segundo en las pruebas.
+- ⏳ En el despliegue hay que repetir la medición: un servidor gratuito que «se duerme» tarda en despertar.
+
+### Disponibilidad y respaldos (RNF-06 a RNF-09, RNF-37 a RNF-40)
+- ⏳ Dependen del hosting y de la base de datos en la nube (respaldo diario, copia fuera del servidor y restauración). No se pueden probar en local.
+
+### Seguridad y privacidad (RNF-10 a RNF-23)
+- ✅ RNF-10: contraseñas con BCrypt.
+- ✅ RNF-11: sin token, la API responde 401.
+- ✅ RNF-12/13: cada rol tiene sus permisos en el backend. Por ejemplo, la delegada recibe 403 al registrar una rendición, aunque intente hacerlo directo por HTTP.
+- ✅ RNF-14: Vercel y el hosting del backend usan HTTPS.
+- ✅ RNF-16: las claves del backend van en variables de entorno y `secrets.properties` no se sube a Git. En el front solo hay claves públicas (Supabase publishable y Cloudinary sin firma).
+- ✅ RNF-18: la sesión vence a las 5 horas.
+- ✅ RNF-22: dar de baja no borra el historial.
+- ✅ RNF-36: los errores devuelven un mensaje claro, sin detalles internos.
+- ✅ Las cuentas que se registran solas nacen desactivadas hasta que la administración las aprueba.
+- 🟡 RNF-17/23: hay historial de avisos, entregas y gastos, pero no un registro general de quién vio qué.
+- 🟡 RNF-21: las fotos se ven solo con su enlace (un código imposible de adivinar), pero el enlace no pide iniciar sesión.
+
+### Usabilidad y accesibilidad (RNF-24 a RNF-30)
+- ✅ RNF-24: 77 pantallas revisadas a 320, 768 y 1366 px; nada se sale del borde. Se corrigió:
+  - la barra de arriba, que no entraba en celulares de 320 px;
+  - las tarjetas de números del Panel y del Inventario;
+  - las rejillas de dos columnas;
+  - las pestañas de Avisos;
+  - la paginación y las filas de las tablas;
+  - las filas de Inducción, Zonas, Mis turnos y Periodos de delegada.
+- ✅ RNF-25/26/27: textos en español, campos obligatorios marcados y confirmación antes de borrar, anular o aprobar.
+- ✅ RNF-28: se agregó un contorno morado que siempre muestra dónde está el foco al usar Tab. La tabla de productos ahora se elige con Enter, y Escape cierra la foto en grande y a Yady.
+- ✅ RNF-29: se midió el contraste del texto en 30 pantallas. Se oscurecieron las etiquetas de las pestañas de abajo, los chips de colores («Al día», «Por acabarse», «Delegada», «Egresó»), los botones «Eliminar» y las notas en gris. Solo quedan en 4,2:1 los días de otro mes en el calendario de Mis turnos, que son decorativos.
+- ⏳ RNF-30: falta la prueba con al menos 5 chicas.
+
+### Integridad (RNF-31 a RNF-36)
+- ✅ Hay llaves foráneas, se rechaza una segunda lista semanal para el mismo domingo y los montos usan BigDecimal.
+
+### Mantenibilidad y compatibilidad (RNF-41 a RNF-55)
+- ✅ RNF-41: el backend está organizado en controladores, servicios, repositorios y entidades.
+- ✅ RNF-43: el código está en Git.
+- ✅ RNF-44: la documentación de la API está en `/swagger-ui/index.html`.
+- ✅ RNF-49: la API intercambia JSON.
+- ✅ RNF-51 a RNF-54: se pueden agregar usuarias, platos, productos y zonas sin tocar el código.
+- 🟡 RNF-45: hay 23 pruebas automáticas (tareas automáticas y grupos de limpieza) y todas pasan. Faltan pruebas de permisos y de cálculos.
+- 🟡 RNF-46: la base se actualiza con `ddl-auto=update` más `scripts/migracion_backend.sql`; no se usa Flyway.
+- ⏳ RNF-47/48: probado en Chromium, que es el motor de Chrome y Edge. Falta Firefox y un celular real Android/iOS.
+
+## Otras pruebas (22-12-2026)
+- ✅ **Descargas a Excel (CSV):** gastos del mes, Todos los gastos, reporte, facturas y periodos de delegada. Se abren con tildes. Al de gastos se le agregó la columna «Estado» para que se distingan los anulados, y el enlace de descarga ahora espera un momento antes de liberarse, como necesita Firefox.
+- ✅ **Fotos reales:** se subió la foto de una boleta a Cloudinary (boleta 4, B003-0207, S/ 8,40, compra suelta), y se ve en el panel de facturas. También se subió una foto de prueba a Supabase (`evidencias/pruebas/…`), donde se guardan las fotos de limpieza.
+- Arreglo: «Subir una boleta» elegía por defecto la lista con la fecha más nueva, aunque fuera de otra semana. Ahora elige la compra actual.
+- ✅ **Tareas automáticas:** `@EnableScheduling` está activo y los horarios son: todos los días a las 00:05, la rotación mensual el día 25 a la 1:00, los grupos el día 24 a la 1:00 y los turnos de basura y compras los lunes a las 00:30. Todos usan la hora de Lima. Las 15 pruebas de automatizaciones y las 7 de grupos pasan.
+  - ⚠️ En un hosting gratuito que se duerme, estas tareas no corren si el servidor está dormido a esa hora. Hay que mantenerlo despierto (por ejemplo, con un ping cada 10 minutos) o usar un plan que no se duerma.

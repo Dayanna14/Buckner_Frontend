@@ -1,7 +1,7 @@
 /* Cocina y compras (admin): piezas comunes en styles.css */
 .tarj.resalta { border:1.5px solid var(--c-naranja); }
-.cifras { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+.cifras { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
 .cifras div { background:var(--c-fila); border:1px solid var(--c-borde); border-radius:var(--r-fila); padding:12px; }
 .cifras strong { display:block; font:700 18px Fraunces,serif; color:var(--c-texto); white-space:nowrap; }
 .cifras small { font:600 12px Nunito,sans-serif; color:var(--c-gris); }
-@media (max-width:639px) { .cifras { grid-template-columns:1fr; } }
+@media (max-width:639px) { .cifras { grid-template-columns:minmax(0,1fr); } }

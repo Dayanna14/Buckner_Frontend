@@ -32,7 +32,7 @@
 
 @media (max-width: 900px) {
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0,1fr);
   }
 }
 
@@ -62,7 +62,7 @@ mat-form-field {
 /* Campos de dos en dos; los largos (textos y varias opciones) ocupan toda la fila */
 .campos {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
   column-gap: 16px;
 }
 
@@ -72,7 +72,7 @@ mat-form-field {
 
 @media (max-width: 700px) {
   .campos {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0,1fr);
   }
 }
 

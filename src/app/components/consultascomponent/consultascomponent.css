@@ -7,7 +7,7 @@
 .enlace-f { text-decoration:none; color:inherit; }
 .enlace-f:hover { background:var(--c-morado-suave); }
 .flecha { color:var(--c-gris); }
-.barra-f { display:grid; grid-template-columns:minmax(90px,150px) 1fr auto; align-items:center; gap:10px; font:600 13px Nunito,sans-serif; color:var(--c-texto); }
+.barra-f { display:grid; grid-template-columns:minmax(90px,150px) minmax(0,1fr) auto; align-items:center; gap:10px; font:600 13px Nunito,sans-serif; color:var(--c-texto); }
 .barra-f .et { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .barra-f b { font-weight:800; white-space:nowrap; }
 .pista { height:10px; border-radius:6px; background:var(--c-fila); overflow:hidden; }

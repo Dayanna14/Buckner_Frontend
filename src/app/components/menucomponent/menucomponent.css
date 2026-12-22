@@ -10,7 +10,7 @@
   --m-indigo: #1d1f5a;
   --m-morado: #6b52c7;
   --m-morado-suave: #efeafe;
-  --m-gris: #999cb8;
+  --m-gris: #6b6e8f;
   --m-brillo: linear-gradient(135deg, #91d2f4 0%, #cba2ea 50%, #ed9e6f 100%);
 }
 
@@ -123,6 +123,14 @@
   }
   .pestana mat-icon { font-size: 22px; width: 22px; height: 22px; }
   .pestana.activa { background: var(--m-morado-suave); color: var(--m-morado); font-weight: 900; }
+}
+
+/* Celular chico (320–400 px): la marca se achica para que entren la campana y el avatar */
+@media (max-width: 400px) {
+  .arriba { padding: 0 12px; gap: 8px; }
+  .arriba .marca { min-width: 0; gap: 6px; }
+  .arriba .logo { font-size: 19px; white-space: nowrap; }
+  .arriba .rol { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: 0.06em; }
 }
 
 /* Tablet: barra más alta y aireada */

@@ -1,5 +1,5 @@
 /* Agrupación del mes: piezas comunes en styles.css */
-.grupos { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:var(--gap); margin-bottom:var(--gap); }
+.grupos { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap:var(--gap); margin-bottom:var(--gap); }
 .grupo { text-decoration:none; color:inherit; }
 .grupo .chip-m:not(.morado) { margin-left:auto; background:var(--c-morado-suave); color:var(--c-morado); }
 .grupo.nuevo { align-items:center; justify-content:center; border:2px dashed var(--c-borde); box-shadow:none; background:transparent; color:var(--c-morado); min-height:150px; }

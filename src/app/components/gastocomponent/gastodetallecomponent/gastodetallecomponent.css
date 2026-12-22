@@ -1,6 +1,6 @@
 /* Detalle de un gasto: piezas comunes en styles.css */
 .sub-pag .chip-m { margin-left:6px; vertical-align:middle; }
-.par { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.par { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
 .cita { margin:0; font:600 14px Nunito,sans-serif; color:#3f3a6b; background:var(--c-fila); border-radius:var(--r-fila); padding:10px 14px; }
 .tarj > .btn-m { align-self:flex-start; }
-@media (max-width:600px) { .par { grid-template-columns:1fr; } }
+@media (max-width:600px) { .par { grid-template-columns:minmax(0,1fr); } }

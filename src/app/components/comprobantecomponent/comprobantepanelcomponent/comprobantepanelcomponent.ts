@@ -145,7 +145,7 @@ export class Comprobantepanelcomponent implements OnInit {
     a.href = url;
     a.download = `facturas-${new DatePipe('es-PE').transform(this.meses[this.mes], 'yyyy-MM')}.csv`;
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   notificar(texto: string, tipo: 'exito' | 'advertencia' | 'error'): void {

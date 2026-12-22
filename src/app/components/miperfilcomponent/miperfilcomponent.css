@@ -17,7 +17,7 @@
 .tag.lav { background:#cba2ea; color:#1d1f5a; }
 .tag.ok { background:#dff7ec; color:#13795b; margin-left:auto; }
 .tag.off { background:#efe7fb; color:#5b3f8f; margin-left:auto; }
-.datos { display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; text-align:left; }
+.datos { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; width:100%; text-align:left; }
 .datos div { background:rgba(255,255,255,.1); border-radius:12px; padding:12px; min-width:0; }
 .datos small { display:block; font-size:12px; color:#d6e2f5; }
 .datos b { display:block; font-size:16px; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -37,7 +37,7 @@
 .sw { margin-left:auto; width:44px; height:26px; border-radius:20px; background:#e3dcf1; position:relative; flex:none; }
 .sw i { position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.2); transition:left .2s; }
 .sw.on { background:#2fb37f; } .sw.on i { left:21px; }
-.nota { display:flex; gap:6px; align-items:center; font-size:12.5px; color:#9a96b5; margin:12px 0 0; }
+.nota { display:flex; gap:6px; align-items:center; font-size:12.5px; color:#6e6a8f; margin:12px 0 0; }
 .nota mat-icon { font-size:16px; width:16px; height:16px; }
 @media (max-width:1100px) { .rejilla { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .hero { grid-row:auto; grid-column:1 / -1; } .pref { grid-column:1 / -1; } }
 @media (max-width:700px) { .rejilla { grid-template-columns:minmax(0,1fr); } .top h1 { font-size:24px; } }

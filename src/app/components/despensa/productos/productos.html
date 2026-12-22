@@ -25,7 +25,7 @@
           <thead><tr><th>Producto</th><th>Unidad</th><th>Stock</th><th>Mínimo</th><th>Consumo/día</th><th></th></tr></thead>
           <tbody>
             @for (p of filtrados(); track p.idProducto) {
-              <tr class="clic" [class.on]="p.idProducto === idSel()" [class.apagado]="!p.activo" (click)="idSel.set(p.idProducto)">
+              <tr class="clic" [class.on]="p.idProducto === idSel()" [class.apagado]="!p.activo" (click)="idSel.set(p.idProducto)" tabindex="0" (keydown.enter)="idSel.set(p.idProducto)" (keydown.space)="$event.preventDefault(); idSel.set(p.idProducto)" [attr.aria-selected]="p.idProducto === idSel()">
                 <td><b class="nom">{{ p.nombre }}</b>@if (p.activo && bajo(p)) { <span class="tag t-mal">BAJO</span> }@if (!p.activo) { <span class="tag t-rev">INACTIVO</span> }</td>
                 <td>{{ p.unidad }}</td>
                 <td>{{ num(p.stockEstimado) }}</td>

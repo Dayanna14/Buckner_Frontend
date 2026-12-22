@@ -1,6 +1,6 @@
 /* Revisión del reporte mensual: piezas comunes en styles.css */
 .cap { text-transform:capitalize; }
-.stats-r { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:var(--gap); margin-bottom:var(--gap); }
+.stats-r { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap:var(--gap); margin-bottom:var(--gap); }
 .st { background:#fff; border-radius:16px; box-shadow:var(--sombra-tarjeta); padding:14px 18px; }
 .st small { display:block; font:700 12px Nunito,sans-serif; color:var(--c-gris); text-transform:uppercase; letter-spacing:.04em; }
 .st strong { font:700 22px Fraunces,serif; color:var(--c-texto); }

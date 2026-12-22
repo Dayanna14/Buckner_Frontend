@@ -366,6 +366,8 @@ h1 + .subtitulo {
   cursor: pointer;
 }
 .pa-tab.activa { background: var(--rb-boton-brillo); color: var(--rb-medianoche); }
+/* Celular chico: las pestañas bajan de línea en vez de esconderse a la derecha */
+@media (max-width: 479px) { .pa-tabs { display: flex; flex-wrap: wrap; } }
 
 /* Diseño de dos columnas: contenido + columna derecha */
 .pa-dos { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
@@ -464,12 +466,12 @@ main.pagina-movil .sub {
   --c-heroe: linear-gradient(135deg, #3f3381, #512f5c);
   --c-boton: linear-gradient(90deg, #91d2f4, #cba2ea, #ed9e6f);
   --c-naranja: #ed9e6f;
-  --chip-naranja-bg: #fff4ea; --chip-naranja: #d97833;
+  --chip-naranja-bg: #fff4ea; --chip-naranja: #a8521a;
   --chip-morado-bg: #efeafe;  --chip-morado: #6b52c7;
-  --chip-verde-bg: #e7f8f0;   --chip-verde: #2fb37f;
+  --chip-verde-bg: #e7f8f0;   --chip-verde: #1b7a52;
   --chip-gris-bg: #f1f0f6;    --chip-gris: #5b5f86;
-  --chip-amarillo-bg: #fff6e0; --chip-amarillo: #bf8c0d;
-  --chip-rojo-bg: #fff0ee;    --chip-rojo: #d9534f;
+  --chip-amarillo-bg: #fff6e0; --chip-amarillo: #8a6400;
+  --chip-rojo-bg: #fff0ee;    --chip-rojo: #b23a36;
   --r-tarjeta: 22px; --r-fila: 14px; --r-boton: 14px; --r-icono: 11px;
   --sombra-tarjeta: 0 8px 24px rgba(63, 51, 129, .08);
   --gap: 22px;
@@ -507,7 +509,8 @@ body:has(main.pagina-clara) {
 .pagina-clara .sub-pag { margin:6px 0 var(--gap); font:400 15px Nunito,sans-serif; color:var(--c-gris); }
 .pagina-clara .volver-pag { display:inline-flex; align-items:center; gap:2px; color:var(--c-morado); font:800 13px Nunito,sans-serif; text-decoration:none; margin-bottom:6px; }
 .pagina-clara .volver-pag mat-icon { font-size:18px; width:18px; height:18px; }
-.pagina-clara .dos-col { display:grid; grid-template-columns:1fr 1fr; gap:var(--gap); align-items:start; }
+.pagina-clara .dos-col { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--gap); align-items:start; }
+.pagina-clara .dos-col > * { min-width:0; }
 .pagina-clara .col { display:flex; flex-direction:column; gap:var(--gap); }
 .pagina-clara .tarj { background:var(--c-tarjeta); border-radius:var(--r-tarjeta); box-shadow:var(--sombra-tarjeta); padding:20px; display:flex; flex-direction:column; gap:12px; }
 .pagina-clara .tarj-t { display:flex; align-items:center; gap:10px; margin-bottom:2px; }
@@ -541,7 +544,7 @@ body:has(main.pagina-clara) {
 .pagina-clara .btn-m.suave { background:var(--c-morado-suave); color:var(--c-morado); }
 .pagina-clara .btn-m.rojo { background:var(--chip-rojo-bg); color:var(--chip-rojo); border:1.5px solid #f6c9c4; }
 .pagina-clara .btn-m.chico { height:40px; font-size:14px; padding:0 14px; }
-.pagina-clara .botones-m { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.pagina-clara .botones-m { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
 .pagina-clara .campo-m { display:flex; flex-direction:column; gap:6px; font:800 13px Nunito,sans-serif; color:var(--c-texto); }
 .pagina-clara .campo-m input, .pagina-clara .campo-m select, .pagina-clara .campo-m textarea { box-sizing:border-box; width:100%; min-height:46px; border:1px solid var(--c-borde); background:var(--c-fila); border-radius:var(--r-fila); padding:12px 16px; font:600 15px Nunito,sans-serif; color:var(--c-texto); outline:none; resize:vertical; }
 .pagina-clara .campo-m :focus { border-color:var(--c-morado); box-shadow:0 0 0 3px var(--c-morado-suave); }
@@ -552,9 +555,15 @@ body:has(main.pagina-clara) {
 .pagina-clara .nota-m.verde { background:var(--chip-verde-bg); color:#1f7a57; }
 .pagina-clara .nota-m.verde mat-icon { color:var(--chip-verde); }
 .pagina-clara .vacio-m { text-align:center; padding:18px 8px; font:600 14px Nunito,sans-serif; color:var(--c-gris); }
-@media (max-width:1023px) { .pagina-clara .dos-col { grid-template-columns:1fr; } }
-@media (max-width:639px) { .pagina-clara .titulo-pag { font-size:26px; } .pagina-clara .botones-m { grid-template-columns:1fr; } }
+@media (max-width:1023px) { .pagina-clara .dos-col { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:639px) { .pagina-clara .titulo-pag { font-size:26px; } .pagina-clara .botones-m { grid-template-columns:minmax(0,1fr); } }
 
 /* Diálogos claros (Ayuda): esquinas y fondo del mockup */
 .dialogo-claro .mat-mdc-dialog-surface { border-radius:22px !important; background:#fff !important; box-shadow:0 20px 60px rgba(29,31,90,.25) !important; }
 .dialogo-claro .mat-mdc-dialog-container { --mdc-dialog-container-color:#fff; }
+
+/* RNF-28: con el teclado (Tab) siempre se ve dónde está el foco, aunque un componente quite el contorno */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid #6b52c7 !important;
+  outline-offset: 2px;
+}

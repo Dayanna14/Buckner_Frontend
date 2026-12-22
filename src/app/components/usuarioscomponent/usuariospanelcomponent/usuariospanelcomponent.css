@@ -13,7 +13,7 @@
 .al-dia { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: var(--rb-niebla); }
 .al-dia b { color: var(--rb-exito); }
 .al-dia b.aviso { color: var(--rb-atencion); }
-.botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.botones { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
 .botones .pa-btn { padding: 8px; }
 
 .registrar h2 { margin-bottom: 12px; }

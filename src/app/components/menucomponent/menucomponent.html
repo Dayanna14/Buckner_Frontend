@@ -79,6 +79,6 @@
   </button>
 }
 @if (yadyAbierta) {
-  <div class="velo" (click)="yadyAbierta = false" aria-hidden="true"></div>
+  <div class="velo" (click)="yadyAbierta = false" (document:keydown.escape)="yadyAbierta = false" aria-hidden="true"></div>
   <app-yadycomponent vista="panel" (cerrar)="yadyAbierta = false" />
 }

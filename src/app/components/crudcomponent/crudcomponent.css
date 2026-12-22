@@ -2,7 +2,7 @@
    Se usa en la tabla CRUD, las fichas y los resúmenes: así todas se ven igual. */
 :host, .dlg {
   --ind:#1d1f5a; --ind2:#3f3381; --tx:#1d1f3a; --tx2:#5b5f86; --linea:#ece6f6; --suave:#f6f2fb;
-  --brillo:linear-gradient(90deg,#91d2f4,#cba2ea 50%,#ed9e6f); --bad:#e0584f;
+  --brillo:linear-gradient(90deg,#91d2f4,#cba2ea 50%,#ed9e6f); --bad:#c0392f;
   font-family:Nunito,sans-serif; color:var(--tx); display:block;
 }
 .top { display:flex; align-items:flex-start; gap:16px; margin:6px 0 24px; }
@@ -30,7 +30,7 @@
 .tag { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:800; padding:5px 10px; border-radius:20px; letter-spacing:.3px; white-space:nowrap; }
 .t-ok { background:#dff7ec; color:#13795b; } .t-mal { background:#fdeeea; color:#a3352d; } .t-pen { background:#fff4d6; color:#8a5a00; }
 .t-rev { background:#efe7fb; color:#5b3f8f; } .t-pro { background:#e6f4fc; color:#1f6f9b; } .t-osc { background:#1d1f5a; color:#fff; }
-.t-dur { background:#fdeee4; color:#b0592a; }
+.t-dur { background:#fdeee4; color:#94461c; }
 .vacio { padding:24px; text-align:center; color:var(--tx2); }
 .av { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font:700 14px Fraunces,serif; color:#1d1f5a; flex:none; background:linear-gradient(135deg,#91d2f4,#cba2ea 55%,#ed9e6f); }
 /* Interruptor (mismo que Mi perfil) */
@@ -59,13 +59,13 @@ select.in { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xml
 .dlg .grande mat-icon { font-size:30px; width:30px; height:30px; }
 .dlg h2 { font:700 26px Fraunces,serif; color:var(--ind); margin:0 0 8px; }
 .dlg p { color:var(--tx2); line-height:1.5; margin:0; }
-.dlg .pie { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:22px; }
+.dlg .pie { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-top:22px; }
 .dlg.izq { text-align:left; }
 @media (max-width:900px) { .top { flex-wrap:wrap; } .top h1 { font-size:28px; } .top .der { margin-left:0; } }
 
 /* ===== Tabla y panel ===== */
 /* Tabla + panel lateral (mockups 05_modulo_*) */
-.cuerpo { display:grid; grid-template-columns:1fr; gap:20px; align-items:start; }
+.cuerpo { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; align-items:start; }
 .cuerpo.con-panel { grid-template-columns:minmax(0,1fr) 420px; }
 .izq { display:grid; gap:20px; min-width:0; }
 .barra { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
@@ -79,7 +79,7 @@ select.in { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xml
 .desp select:focus-visible { outline:3px solid rgba(63,51,129,.25); }
 .oculto { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 .bus { margin-left:auto; display:flex; align-items:center; gap:8px; border:1.5px solid #e4def0; border-radius:14px; padding:0 12px; background:#fff; width:200px; }
-.bus mat-icon { color:#9a96b5; font-size:19px; width:19px; height:19px; }
+.bus mat-icon { color:#6e6a8f; font-size:19px; width:19px; height:19px; }
 .bus input { border:0; background:none; outline:none; font:14px Nunito,sans-serif; padding:9px 0; flex:1; min-width:0; color:var(--tx); }
 .bus:focus-within { border-color:var(--ind2); box-shadow:0 0 0 4px rgba(63,51,129,.12); }
 .tabla { overflow-x:auto; }
@@ -96,7 +96,7 @@ tr.sel td { background:#f5f1fc; }
 .a-ver { background:#efe7fb; color:#3f3381; } .a-edi { background:#f5f1fc; color:#3f3381; } .a-eli { background:#fdeeea; color:var(--bad); }
 .acc button:hover { filter:brightness(.95); }
 .pie { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:16px; color:var(--tx2); font-weight:700; font-size:14px; flex-wrap:wrap; }
-.pags { display:flex; gap:4px; align-items:center; }
+.pags { display:flex; gap:4px; align-items:center; flex-wrap:wrap; }
 .pags button { min-width:28px; height:28px; border:0; border-radius:8px; background:none; font:800 13px Nunito,sans-serif; color:var(--tx2); cursor:pointer; display:grid; place-items:center; }
 .pags button.on { background:#1d1f5a; color:#fff; }
 .pags button[disabled] { opacity:.35; cursor:default; }
@@ -108,7 +108,7 @@ tr.sel td { background:#f5f1fc; }
 .p-cab h2 { font-size:22px; }
 .p-cab p { margin:3px 0 0; color:var(--tx2); font-size:14px; }
 .x { margin-left:auto; border:0; background:none; color:#9fb3d1; cursor:pointer; padding:4px; }
-.campos { display:grid; grid-template-columns:1fr 1fr; gap:14px 14px; }
+.campos { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px 14px; }
 .campo { min-width:0; }
 .campo.completo { grid-column:1 / -1; }
 .req { color:var(--bad); }
@@ -120,12 +120,12 @@ form .nota { margin-top:16px; }
 .botones { display:flex; gap:10px; margin-top:20px; flex-wrap:wrap; }
 .botones .btn { padding:12px 16px; }
 .botones .principal, .botones .btn:last-child { flex:1; }
-.ver { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:0; }
+.ver { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; margin:0; }
 .ver div.completo { grid-column:1 / -1; }
 .ver dt { font-weight:800; font-size:13px; color:var(--ind); margin-bottom:4px; }
 .ver dd { margin:0; color:var(--tx); background:#faf8ff; border-radius:12px; padding:10px 12px; word-break:break-word; }
-@media (max-width:1200px) { .cuerpo.con-panel { grid-template-columns:1fr; } .panel { position:static; order:-1; } }
-@media (max-width:600px) { .campos, .ver { grid-template-columns:1fr; } .bus { width:100%; margin-left:0; } }
+@media (max-width:1200px) { .cuerpo.con-panel { grid-template-columns:minmax(0,1fr); } .panel { position:static; order:-1; } }
+@media (max-width:600px) { .campos, .ver { grid-template-columns:minmax(0,1fr); } .bus { width:100%; margin-left:0; } }
 
 /* ===== Vista en filas del mockup (Zonas de limpieza, Cargos…) ===== */
 .volver { display:inline-flex; align-items:center; gap:2px; color:#6b52c7; font:800 13px Nunito,sans-serif; text-decoration:none; margin-bottom:6px; }
@@ -152,7 +152,7 @@ form .nota { margin-top:16px; }
 .fila-c .acc button { width:auto; display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 14px; border-radius:12px; font:800 14px Nunito,sans-serif; cursor:pointer; }
 .fila-c .acc mat-icon { font-size:18px; width:18px; height:18px; }
 .a-edi { background:#efeafe; color:#6b52c7; border:0; }
-.a-eli { background:#fff0ee; color:#d9534f; border:1.5px solid #f6c9c4; }
+.a-eli { background:#fff0ee; color:#b23a36; border:1.5px solid #f6c9c4; }
 .nota.gris { background:#f1f0f6; color:#5b5f86; margin-top:16px; align-items:center; }
 @media (max-width:639px) {
   .buscar { flex-direction:column; align-items:stretch; }
@@ -160,3 +160,6 @@ form .nota { margin-top:16px; }
   .fila-c .acc { width:100%; }
   .fila-c .acc button { flex:1; justify-content:center; }
 }
+
+/* Celular chico: el estado baja debajo del nombre */
+@media (max-width:479px) { .fila-ver { flex-wrap:wrap; row-gap:6px; } }

@@ -92,9 +92,9 @@
   }
 
   @if (fotoGrande()) {
-    <div class="visor" role="dialog" aria-label="Foto en grande" (click)="fotoGrande.set(null)">
+    <div class="visor" role="dialog" aria-label="Foto en grande" (click)="fotoGrande.set(null)" (keydown.escape)="fotoGrande.set(null)">
       <img [src]="fotoGrande()" alt="Foto de la entrega en grande" />
-      <button type="button" class="cerrar" aria-label="Cerrar"><mat-icon>close</mat-icon></button>
+      <button type="button" class="cerrar" aria-label="Cerrar" cdkFocusInitial autofocus><mat-icon>close</mat-icon></button>
     </div>
   }
 </main>
