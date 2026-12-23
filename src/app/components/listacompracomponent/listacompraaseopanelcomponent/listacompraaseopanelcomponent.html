@@ -1,0 +1,71 @@
+<main class="pagina pagina-clara">
+  <header class="cab">
+    <div>
+      <h1>Listas de aseo</h1>
+      <p>Lo que pidió cada chica para la compra de Makro. Solo lo ves tú y cada chica ve la suya.</p>
+    </div>
+  </header>
+
+  @if (cargando) {
+    <div class="cargando">Cargando…</div>
+  } @else if (!abiertas.length) {
+    <section class="card">
+      <p class="vacio">No hay listas de aseo pendientes. Cuando una chica arme la suya, te llega un aviso.</p>
+    </section>
+  } @else {
+  <div class="rejilla">
+    <section class="card makro">
+      <div class="card-t"><span class="ico dur"><mat-icon>shopping_basket</mat-icon></span><h2>Para llevar a Makro</h2></div>
+      @if (!makro.length) {
+        <p class="vacio">Ya marcaste todo. 🎉</p>
+      } @else {
+        <ul class="lista">
+          @for (m of makro; track m.producto) {
+            <li class="item corto">
+              <div class="txt"><b>{{ m.producto }}</b>@if (m.detalles.length) { <small>{{ m.detalles.join(' · ') }}</small> }</div>
+              <span class="num">{{ cant(m.cantidad) }} {{ m.unidad }}</span>
+            </li>
+          }
+        </ul>
+        <p class="ayuda">Suma lo que falta marcar de todas las listas abiertas.</p>
+      }
+    </section>
+
+    <div class="col">
+      @for (a of abiertas; track a.lista.idLista) {
+        <section class="card">
+          <div class="card-t">
+            <span class="av">{{ iniciales(a.lista.apodoUsuario) }}</span>
+            <h2>{{ a.lista.apodoUsuario }} <small>· {{ fechaTexto(a.lista.fecha) }}</small></h2>
+            <span class="chip" [class.c-oro]="pendientes(a)" [class.c-ver]="!pendientes(a)">{{ pendientes(a) ? pendientes(a) + ' sin marcar' : 'Todo marcado' }}</span>
+          </div>
+          <ul class="lista">
+            @for (i of a.items; track i.idItem) {
+              <li class="item">
+                <div class="txt">
+                  <b>{{ i.nombreProducto }} <span class="num">· {{ cant(i.cantidad) }} {{ i.unidadProducto }}</span></b>
+                  @if (i.nota) { <small>{{ i.nota }}</small> }
+                </div>
+                <div class="marcas" role="group" [attr.aria-label]="'Estado de ' + i.nombreProducto">
+                  <button type="button" class="m-si" [class.on]="i.estado === 'COMPRADO'" [disabled]="ocupado === i.idItem" (click)="marcar(i, 'COMPRADO')" [attr.aria-pressed]="i.estado === 'COMPRADO'"><mat-icon>check</mat-icon>Comprado</button>
+                  <button type="button" class="m-no" [class.on]="i.estado === 'NO_ENCONTRADO'" [disabled]="ocupado === i.idItem" (click)="marcar(i, 'NO_ENCONTRADO')" [attr.aria-pressed]="i.estado === 'NO_ENCONTRADO'"><mat-icon>close</mat-icon>No había</button>
+                </div>
+              </li>
+            }
+          </ul>
+          <button class="btn sec ancho" [disabled]="ocupado === a.lista.idLista" (click)="cerrar(a)"><mat-icon>done_all</mat-icon>Cerrar y avisarle a {{ a.lista.apodoUsuario }}</button>
+        </section>
+      }
+    </div>
+  </div>
+  }
+
+  @if (!cargando && cerradas.length) {
+    <section class="card cerradas">
+      <div class="card-t"><span class="ico gris"><mat-icon>history</mat-icon></span><h2>Cerradas hace poco</h2></div>
+      <div class="chips">
+        @for (c of cerradas; track c.idLista) { <span class="chip c-gris">{{ c.apodoUsuario }} · {{ fechaTexto(c.fecha) }}</span> }
+      </div>
+    </section>
+  }
+</main>

@@ -1,0 +1,92 @@
+<main class="pagina pagina-clara con-barra-abajo">
+  <header class="cab">
+    <div>
+      <h1>Mi lista de aseo</h1>
+      <p>Pide tus cosas de aseo personal para la compra de Makro. Solo la ves tú y la administración.</p>
+    </div>
+  </header>
+
+  @if (cargando) {
+    <div class="cargando">Cargando…</div>
+  } @else {
+  <div class="rejilla">
+    <section class="card">
+      <div class="card-t"><span class="ico"><mat-icon>add_shopping_cart</mat-icon></span><h2>Agregar a mi lista</h2></div>
+      @if (disponibles.length) {
+        <div class="campo">
+          <label class="l" for="aseo-producto">Producto</label>
+          <select id="aseo-producto" class="in" [(ngModel)]="idProducto">
+            @for (p of disponibles; track p.idProducto) { <option [ngValue]="p.idProducto">{{ p.nombre }} ({{ p.unidad }})</option> }
+          </select>
+        </div>
+        <div class="fila-campos">
+          <div class="campo cant">
+            <label class="l" for="aseo-cantidad">Cantidad</label>
+            <input id="aseo-cantidad" class="in" type="number" min="1" step="1" [(ngModel)]="cantidad" />
+          </div>
+          <div class="campo">
+            <label class="l" for="aseo-nota">Marca o detalle <small>(opcional)</small></label>
+            <input id="aseo-nota" class="in" maxlength="120" [(ngModel)]="nota" placeholder="Ej.: Elvive morado, paquete de 40" />
+          </div>
+        </div>
+        <button class="btn ancho" [disabled]="guardando || !idProducto || !(cantidad > 0)" (click)="agregar()">
+          <mat-icon>add</mat-icon>{{ guardando ? 'Guardando…' : 'Agregar' }}
+        </button>
+      } @else if (!productos.length) {
+        <p class="vacio">Todavía no hay productos de aseo cargados. Avísale a la administración.</p>
+      } @else {
+        <p class="vacio">Ya tienes todos los productos en tu lista. Puedes cambiar cantidades abajo.</p>
+      }
+    </section>
+
+    <section class="card">
+      <div class="card-t"><span class="ico ver"><mat-icon>checklist</mat-icon></span><h2>Lo que pedí</h2></div>
+      @if (!items.length) {
+        <p class="vacio">Tu lista está vacía. Agrega lo que necesitas para este mes.</p>
+      } @else {
+        <ul class="lista">
+          @for (i of items; track i.idItem) {
+            <li class="item">
+              <div class="txt">
+                <b>{{ i.nombreProducto }}</b>
+                <input class="nota-in" maxlength="120" [value]="i.nota ?? ''" placeholder="Marca o detalle" (change)="guardarNota(i, $any($event.target).value)" [attr.aria-label]="'Marca o detalle de ' + i.nombreProducto" />
+              </div>
+              <div class="cantidad" role="group" [attr.aria-label]="'Cantidad de ' + i.nombreProducto">
+                <button type="button" (click)="cambiarCantidad(i, -1)" [disabled]="i.cantidad <= 1" aria-label="Menos"><mat-icon>remove</mat-icon></button>
+                <span>{{ cant(i.cantidad) }} <small>{{ i.unidadProducto }}</small></span>
+                <button type="button" (click)="cambiarCantidad(i, 1)" aria-label="Más"><mat-icon>add</mat-icon></button>
+              </div>
+              <button type="button" class="quitar" (click)="quitar(i)" [attr.aria-label]="'Quitar ' + i.nombreProducto"><mat-icon>delete</mat-icon></button>
+            </li>
+          }
+        </ul>
+        @if (enviadaEl) {
+          <div class="nota ver"><mat-icon>check_circle</mat-icon><span>Le avisaste a la administración el {{ enviadaEl }}. Puedes seguir cambiando tu lista hasta que la cierre.</span></div>
+        } @else {
+          <button class="btn mor ancho" [disabled]="guardando" (click)="avisar()"><mat-icon>send</mat-icon>Avisar que mi lista está lista</button>
+        }
+      }
+    </section>
+
+    @if (anteriores.length) {
+      <section class="card ancho">
+        <div class="card-t"><span class="ico gris"><mat-icon>history</mat-icon></span><h2>Mis listas anteriores</h2></div>
+        @for (a of anteriores; track a.lista.idLista) {
+          <div class="anterior">
+            <h3>{{ fechaTexto(a.lista.fecha) }}</h3>
+            <ul class="lista">
+              @for (i of a.items; track i.idItem) {
+                <li class="item corto">
+                  <div class="txt"><b>{{ i.nombreProducto }}</b>@if (i.nota) { <small>{{ i.nota }}</small> }</div>
+                  <span class="num">{{ cant(i.cantidad) }} {{ i.unidadProducto }}</span>
+                  <span class="chip" [class]="'chip ' + estado(i.estado).clase">{{ estado(i.estado).texto }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </section>
+    }
+  </div>
+  }
+</main>

@@ -26,6 +26,13 @@
         }
       </section>
 
+      <!-- Mi lista de aseo (solo la ve ella y la administración) -->
+      <a class="fila aseo" routerLink="/compras/mi-aseo">
+        <span class="ico"><mat-icon>soap</mat-icon></span>
+        <span class="txt"><b>Mi lista de aseo</b><small>Pide tu shampoo, pasta dental y demás para la compra de Makro</small></span>
+        <mat-icon class="flecha">chevron_right</mat-icon>
+      </a>
+
       <!-- Lista de la semana -->
       <section class="card" id="lista">
         <div class="card-t"><span class="ico ver"><mat-icon>shopping_cart</mat-icon></span><h2>Lista de esta semana</h2><span class="quien">{{ quienesCompran }}</span></div>

@@ -7,6 +7,7 @@ import { CalculoCompraDTO } from '../models/CalculoCompraDTO';
 import { ListaCompraListDTO } from '../models/ListaCompraListDTO';
 
 import { campo, filtrar } from './consultas-util';
+import { esListaPersonal } from '../components/listacompracomponent/aseo-util';
 @Injectable({
   providedIn: 'root',
 })
@@ -15,7 +16,17 @@ export class Listacompraservice {
 
   constructor(private http: HttpClient) {}
 
+  // Listas de la casa (las de aseo personal van aparte, en personales())
   list(): Observable<ListaCompraListDTO[]> {
+    return filtrar(this.todas(), (l) => !esListaPersonal(l));
+  }
+
+  // Listas de aseo personal: el backend solo devuelve las de la chica (o todas si es la administración)
+  personales(): Observable<ListaCompraListDTO[]> {
+    return filtrar(this.todas(), (l) => esListaPersonal(l));
+  }
+
+  private todas(): Observable<ListaCompraListDTO[]> {
     return this.http.get<ListaCompraListDTO[]>(this.apiURL);
   }
 

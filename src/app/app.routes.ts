@@ -57,6 +57,8 @@ import { Listacompraupdatecomponent } from './components/listacompracomponent/li
 import { Listacompraproductoscomponent } from './components/listacompracomponent/listacompraproductoscomponent/listacompraproductoscomponent';
 import { Listacomprapanelcomponent } from './components/listacompracomponent/listacomprapanelcomponent/listacomprapanelcomponent';
 import { Listacomprasemanacomponent } from './components/listacompracomponent/listacomprasemanacomponent/listacomprasemanacomponent';
+import { Listacompraaseocomponent } from './components/listacompracomponent/listacompraaseocomponent/listacompraaseocomponent';
+import { Listacompraaseopanelcomponent } from './components/listacompracomponent/listacompraaseopanelcomponent/listacompraaseopanelcomponent';
 import { Comprobantecomponent } from './components/comprobantecomponent/comprobantecomponent';
 import { Comprobantelistcomponent } from './components/comprobantecomponent/comprobantelistcomponent/comprobantelistcomponent';
 import { Comprobanteinsertcomponent } from './components/comprobantecomponent/comprobanteinsertcomponent/comprobanteinsertcomponent';
@@ -317,6 +319,10 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: () => inject(Loginservice).hasAnyRole(['ADMIN']) ? 'panel' : 'semana', pathMatch: 'full' },
       { path: 'semana', component: Listacomprasemanacomponent },
+      { path: 'mi-aseo', component: Listacompraaseocomponent, title: 'RedBeca | Mi lista de aseo',
+        canActivate: [roleGuard], data: { roles: ['DELEGADA', 'USUARIA'] } },
+      { path: 'aseo', component: Listacompraaseopanelcomponent, title: 'RedBeca | Listas de aseo',
+        canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
       { path: 'listar', component: Listacompralistcomponent,
         canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
       { path: 'rendiciones', component: Listacomprarendicioneslistcomponent, title: 'RedBeca | Rendiciones',

@@ -1,0 +1,73 @@
+/* ===== Estilos base (claro) ===== */
+/* Pantallas claras (mockup: fondo #f6f2fb, tarjetas blancas, Fraunces + Nunito) */
+:host { display:block; color:#1d1f5a; font-family:Nunito,sans-serif; }
+.cab { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:22px; flex-wrap:wrap; }
+.cab h1 { font:700 32px/1.15 Fraunces,serif; margin:0; color:#1d1f5a; }
+.cab p { margin:6px 0 0; color:#5b5f86; font-size:14px; }
+.fecha-chip { display:inline-flex; align-items:center; gap:8px; background:#fff; border-radius:14px; padding:10px 16px; font-weight:800; font-size:13px; box-shadow:0 6px 18px rgba(29,31,90,.06); }
+.fecha-chip mat-icon { font-size:18px; width:18px; height:18px; }
+.rejilla { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; align-items:start; }
+.rejilla .ancho { grid-column:1 / -1; }
+.card { background:#fff; border-radius:22px; padding:20px; box-shadow:0 8px 24px rgba(29,31,90,.06); }
+.card-t { display:flex; align-items:center; gap:10px; margin:0 0 14px; }
+.card-t h2 { font:700 19px Fraunces,serif; margin:0; color:#1d1f5a; flex:1; }
+.card-t a, .card-t button.link { color:#6b52c7; font-weight:800; font-size:13px; text-decoration:none; background:none; border:0; cursor:pointer; padding:0; font-family:inherit; }
+.ico { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; flex:none; background:#efeafe; color:#6b52c7; }
+.ico mat-icon { font-size:19px; width:19px; height:19px; }
+.ico.dur { background:#fdeee4; color:#d9733f; } .ico.ver { background:#dff7ec; color:#13795b; } .ico.oro { background:#fff4d6; color:#b07a00; } .ico.gris { background:#efeff5; color:#5b5f86; } .ico.mal { background:#fdeeea; color:#c2413a; }
+.fila { display:flex; align-items:center; gap:12px; padding:13px 14px; border:1.5px solid #eae7f5; border-radius:16px; text-decoration:none; color:inherit; background:#fff; width:100%; box-sizing:border-box; font-family:inherit; text-align:left; cursor:pointer; }
+.fila + .fila { margin-top:10px; }
+.fila:hover { border-color:#cfc4f3; }
+.fila .txt { flex:1; min-width:0; }
+.fila b { display:block; font-size:15px; font-weight:800; }
+.fila small { display:block; color:#5b5f86; font-size:12.5px; margin-top:2px; }
+.fila > mat-icon.flecha { color:#5b5f86; }
+.chip { font-size:11px; font-weight:900; letter-spacing:.4px; padding:4px 10px; border-radius:20px; white-space:nowrap; text-transform:uppercase; }
+.c-mor { background:#efeafe; color:#6b52c7; } .c-dur { background:#fdeee4; color:#c4622f; } .c-ver { background:#dff7ec; color:#13795b; } .c-oro { background:#fff4d6; color:#8a5a00; } .c-gris { background:#efeff5; color:#5b5f86; } .c-mal { background:#fdeeea; color:#a3352d; }
+.btn { box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:14px; padding:13px 20px; font:800 15px Nunito,sans-serif; cursor:pointer; text-decoration:none; color:#1d1f5a; background:linear-gradient(90deg,#91d2f4,#cba2ea 55%,#ed9e6f); }
+.btn mat-icon { font-size:19px; width:19px; height:19px; }
+.btn.sec { background:#fff; border:1.5px solid #ddd6ee; }
+.btn.mor { background:#6b52c7; color:#fff; }
+.btn.ancho { width:100%; }
+.btn[disabled] { opacity:.55; cursor:not-allowed; }
+.vacio { text-align:center; color:#5b5f86; padding:18px 10px; font-size:14px; }
+.vacio img { width:110px; display:block; margin:0 auto 8px; }
+.nota { display:flex; gap:10px; align-items:flex-start; background:#efeafe; color:#4a3a8a; border-radius:14px; padding:12px 14px; font-size:13.5px; line-height:1.45; }
+.nota mat-icon { font-size:19px; width:19px; height:19px; flex:none; }
+.nota.oro { background:#fff4d6; color:#7a5300; } .nota.ver { background:#dff7ec; color:#13795b; } .nota.mal { background:#fdeeea; color:#a3352d; }
+label.l { display:block; font-weight:800; font-size:14px; margin:0 0 6px; }
+.in { width:100%; box-sizing:border-box; border:1.5px solid #e4def0; border-radius:14px; padding:12px 14px; font:15px Nunito,sans-serif; background:#faf8ff; color:#1d1f5a; outline:none; }
+.in:focus { border-color:#6b52c7; background:#fff; box-shadow:0 0 0 4px rgba(107,82,199,.12); }
+textarea.in { resize:vertical; min-height:90px; }
+.campo { margin-bottom:16px; }
+.err { color:#c2413a; font-size:13px; margin-top:6px; }
+.cargando { color:#5b5f86; padding:30px; text-align:center; }
+@media (max-width:1023px) {
+  .rejilla { grid-template-columns:minmax(0,1fr); }
+  .cab h1 { font-size:26px; }
+  .card { padding:16px; border-radius:18px; }
+}
+
+/* ===== Estilos de esta pantalla ===== */
+.col { display:flex; flex-direction:column; gap:18px; min-width:0; }
+.makro { position:sticky; top:16px; background:linear-gradient(135deg,#fff7ef,#ffffff); }
+.lista { list-style:none; margin:0 0 14px; padding:0; display:flex; flex-direction:column; gap:10px; }
+.item { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1.5px solid #eae7f5; border-radius:16px; flex-wrap:wrap; }
+.item .txt { flex:1; min-width:160px; }
+.item b { display:block; font-size:15px; font-weight:800; }
+.item small { display:block; color:#5b5f86; font-size:12.5px; margin-top:2px; }
+.num { font-weight:800; font-size:14px; white-space:nowrap; color:#5b5f86; }
+.item.corto .num { color:#1d1f5a; }
+.card-t h2 small { font:600 13px Nunito,sans-serif; color:#5b5f86; }
+.av { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font:700 13px Fraunces,serif; background:linear-gradient(135deg,#91d2f4,#cba2ea 55%,#ed9e6f); flex:none; }
+.marcas { display:flex; gap:6px; flex:none; }
+.marcas button { display:inline-flex; align-items:center; gap:4px; min-height:40px; padding:0 12px; border-radius:12px; border:1.5px solid #ddd6ee; background:#fff; font:800 13px Nunito,sans-serif; color:#5b5f86; cursor:pointer; }
+.marcas mat-icon { font-size:18px; width:18px; height:18px; }
+.marcas .m-si.on { background:#dff7ec; border-color:#9fdcc0; color:#13795b; }
+.marcas .m-no.on { background:#fdeeea; border-color:#f0bdb6; color:#a3352d; }
+.marcas button[disabled] { opacity:.5; cursor:wait; }
+.ayuda { color:#5b5f86; font-size:12.5px; margin:0; }
+.cerradas { margin-top:18px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chips .chip { text-transform:none; letter-spacing:0; font-size:12.5px; }
+@media (max-width:1023px) { .makro { position:static; } }

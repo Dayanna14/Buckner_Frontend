@@ -5,6 +5,7 @@
       <p class="pa-sub">Semana del {{ lunes | date: "d" }} al {{ domingo | date: "d 'de' MMMM" }} · lista generada desde el menú</p>
     </div>
     <div class="pa-acciones">
+      <a class="pa-btn" routerLink="/compras/aseo">🧴 Listas de aseo</a>
       <a class="pa-btn" routerLink="/compras/listar">Ver tabla</a>
       <a class="pa-btn" routerLink="/compras/insertar">🔄 Nueva lista</a>
       @if (listas.length) {

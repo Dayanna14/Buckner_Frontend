@@ -5,6 +5,7 @@ export class ItemListaCompraListDTO {
   estado: string = 'PENDIENTE';
   idLista: number = 0;
   idProducto: number = 0;
+  nota: string | null = null;
   nombreProducto: string = '';
   unidadProducto: string = '';
 }
