@@ -89,7 +89,9 @@ export class Hoycomponent implements OnInit {
 
   ngOnInit(): void {
     this.esDelegada = this.loginService.hasAnyRole(['DELEGADA']);
-    this.apodo = this.loginService.getUsername();
+    // Se usa el apodo de la última vez para que el saludo no cambie al llegar los datos («dayana» → «Dayana»)
+    const u = this.loginService.getUsername() ?? '';
+    this.apodo = sessionStorage.getItem('apodo') || (u.charAt(0).toUpperCase() + u.slice(1));
     const d = deISO(this.hoy);
     this.fechaTexto = `${DIAS_LARGOS[d.getDay()][0].toUpperCase()}${DIAS_LARGOS[d.getDay()].slice(1)} ${d.getDate()} de ${MESES[d.getMonth()]}`;
     this.mesTexto = nombreMes(mesISO()).split(' ')[0].toUpperCase();
@@ -103,6 +105,7 @@ export class Hoycomponent implements OnInit {
       next: (d) => {
         this.d = d;
         this.apodo = d.yo?.apodo || this.apodo;
+        sessionStorage.setItem('apodo', this.apodo);
         this.cargando = false;
         this.armar();
         const id = d.yo?.id;

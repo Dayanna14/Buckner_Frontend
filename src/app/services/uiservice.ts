@@ -48,6 +48,12 @@ export class Ui {
     this.avisoInstalar = null;
   }
 
+  // Hay una versión nueva de la app lista: se ofrece actualizar sin cortar lo que esté haciendo
+  nuevaVersion(): void {
+    this.snack.open('Hay una versión nueva de RedBeca ✨', 'Actualizar', { horizontalPosition: 'right', verticalPosition: 'top', panelClass: ['noti-exito'] })
+      .onAction().subscribe(() => document.location.reload());
+  }
+
   exito(texto: string): void {
     this.snack.open(texto, 'Cerrar', { duration: 4000, horizontalPosition: 'right', verticalPosition: 'top', panelClass: ['noti-exito'] });
   }
