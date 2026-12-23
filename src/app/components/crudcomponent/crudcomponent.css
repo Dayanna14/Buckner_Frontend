@@ -97,7 +97,7 @@ tr.sel td { background:#f5f1fc; }
 .acc button:hover { filter:brightness(.95); }
 .pie { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:16px; color:var(--tx2); font-weight:700; font-size:14px; flex-wrap:wrap; }
 .pags { display:flex; gap:4px; align-items:center; flex-wrap:wrap; }
-.pags button { min-width:28px; height:28px; border:0; border-radius:8px; background:none; font:800 13px Nunito,sans-serif; color:var(--tx2); cursor:pointer; display:grid; place-items:center; }
+.pags button { min-width:36px; height:36px; border:0; border-radius:8px; background:none; font:800 13px Nunito,sans-serif; color:var(--tx2); cursor:pointer; display:grid; place-items:center; }
 .pags button.on { background:#1d1f5a; color:#fff; }
 .pags button[disabled] { opacity:.35; cursor:default; }
 .pags mat-icon { font-size:20px; width:20px; height:20px; }

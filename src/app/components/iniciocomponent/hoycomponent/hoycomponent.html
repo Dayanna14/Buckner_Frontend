@@ -3,8 +3,22 @@
     <h1>Hola, {{ apodo }}</h1>
     <p>{{ cargando ? 'Cargando tu día…' : resumen }}</p>
   </div>
-  <span class="fecha-chip"><mat-icon>schedule</mat-icon>{{ fechaTexto }}</span>
+  <div class="cab-der">
+    @if (puedeHablar && !cargando) {
+      <button type="button" class="escuchar" (click)="escucharDia()" [attr.aria-pressed]="hablando">
+        <mat-icon>{{ hablando ? 'stop_circle' : 'volume_up' }}</mat-icon>{{ hablando ? 'Detener' : 'Escuchar mi día' }}
+      </button>
+    }
+    <span class="fecha-chip"><mat-icon>schedule</mat-icon>{{ fechaTexto }}</span>
+  </div>
 </header>
+
+@if (recordatorio && !cargando) {
+  <div class="nota yady-nota" role="status">
+    <app-mascotacomponent accion="saludo" [alto]="48" [animada]="false"></app-mascotacomponent>
+    <span><b>Yady:</b> {{ recordatorio }}</span>
+  </div>
+}
 
 @if (verInstalar && ui.instalable() && !ui.instalada()) {
   <div class="nota instalar-app">

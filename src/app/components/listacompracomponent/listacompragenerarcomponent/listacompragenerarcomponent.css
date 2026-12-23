@@ -2,4 +2,4 @@
 .filtros-c { flex-direction:row; flex-wrap:wrap; align-items:flex-end; gap:12px; margin-bottom:var(--gap); }
 .filtros-c .campo-m { flex:1; min-width:220px; }
 .filtros-c .campo-m.chico { flex:0 0 150px; min-width:120px; }
-.cant { font:800 15px Nunito,sans-serif; color:var(--c-naranja); white-space:nowrap; }
+.cant { font:800 15px Nunito,sans-serif; color:#a14d17; white-space:nowrap; }

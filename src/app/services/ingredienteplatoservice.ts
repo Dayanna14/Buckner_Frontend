@@ -5,7 +5,7 @@ import { environment } from '../../environments/environment';
 import { IngredientePlatoInsertDTO } from '../models/IngredientePlatoInsertDTO';
 import { IngredientePlatoListDTO } from '../models/IngredientePlatoListDTO';
 
-import { campo, filtrar, unoDe } from './consultas-front';
+import { unoDe } from './consultas-util';
 @Injectable({
   providedIn: 'root',
 })

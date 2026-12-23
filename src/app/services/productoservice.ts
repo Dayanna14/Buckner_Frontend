@@ -6,7 +6,7 @@ import { environment } from '../../environments/environment';
 import { ProductoInsertDTO } from '../models/ProductoInsertDTO';
 import { ProductoListDTO } from '../models/ProductoListDTO';
 
-import { campo, filtrar, unoDe } from './consultas-front';
+import { campo, filtrar } from './consultas-util';
 @Injectable({
   providedIn: 'root',
 })

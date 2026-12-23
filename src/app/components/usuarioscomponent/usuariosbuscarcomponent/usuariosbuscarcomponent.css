@@ -1,3 +1,4 @@
+
 /* Ruta de navegación superior */
 .migas {
   display: flex;
@@ -224,3 +225,10 @@ mat-paginator {
   height: 40px;
   color: var(--rb-lavanda);
 }
+
+/* El encabezado va sobre el fondo claro de la administración (la tarjeta de búsqueda sigue oscura) */
+:host { display: block; }
+main > .migas { color: #5b5f86; }
+main > .migas a { color: #1f6f9b; }
+main > h1 { color: #1d1f5a; }
+main > h1 + p { color: #5b5f86; }

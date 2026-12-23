@@ -13,6 +13,7 @@ import { Usersservice } from '../../../services/usersservice';
 // Subir factura: quien compró registra la boleta y cuánto vuelto devuelve
 import { Subirfotocomponent } from '../../subirfotocomponent/subirfotocomponent';
 import { Cloudinaryservice } from '../../../services/cloudinaryservice';
+import { leerBoleta } from '../boleta-util';
 
 @Component({
   selector: 'app-comprobantesubircomponent',
@@ -25,6 +26,12 @@ export class Comprobantesubircomponent implements OnInit {
   listas: ListaCompraListDTO[] = [];
   miId: number | null = null;
   guardando: boolean = false;
+  // «Leer la boleta» (Tesseract.js en el navegador)
+  leyendo: boolean = false;
+  progreso: number = 0;
+  lectura: string = '';
+  lectura_ok: boolean = false;
+  leidoPorIa: boolean = false;
 
   constructor(
     public cloud: Cloudinaryservice,
@@ -68,6 +75,34 @@ export class Comprobantesubircomponent implements OnInit {
     return v.total !== null && v.total !== '' && v.vuelto !== null && v.vuelto !== '' ? Number(v.total) + Number(v.vuelto) : null;
   }
 
+  // Lee la foto y llena total, fecha y serie-número. La usuaria revisa y corrige si hace falta.
+  async leer(): Promise<void> {
+    const url = this.form.value.fotoUrl;
+    if (!url || this.leyendo) return;
+    this.leyendo = true;
+    this.progreso = 0;
+    this.lectura = '';
+    this.cdr.detectChanges();
+    try {
+      const r = await leerBoleta(url, (p) => { this.progreso = Math.round(p * 100); this.cdr.detectChanges(); });
+      const encontrados: string[] = [];
+      if (r.total !== null) { this.form.patchValue({ total: r.total }); encontrados.push('el total'); }
+      if (r.fecha) { this.form.patchValue({ fecha: r.fecha }); encontrados.push('la fecha'); }
+      if (r.serieNumero) { this.form.patchValue({ serieNumero: r.serieNumero }); encontrados.push('el número'); }
+      this.lectura_ok = encontrados.length > 0;
+      this.leidoPorIa = this.lectura_ok;
+      this.lectura = this.lectura_ok
+        ? `Leí ${encontrados.join(', ').replace(/, ([^,]*)$/, ' y $1')}. Revisa que esté bien antes de guardar.`
+        : 'No pude leer los datos. Prueba con una foto más cerca y con buena luz, o escríbelos tú.';
+    } catch (e) {
+      console.warn('No se pudo leer la boleta', e);
+      this.lectura_ok = false;
+      this.lectura = 'No se pudo leer la foto. Escribe los datos a mano, por favor.';
+    }
+    this.leyendo = false;
+    this.cdr.detectChanges();
+  }
+
   registrar(): void {
     if (this.form.invalid || this.guardando || this.miId === null) {
       this.form.markAllAsTouched();
@@ -85,7 +120,7 @@ export class Comprobantesubircomponent implements OnInit {
       montoRecibido: this.recibido,
       total: Number(v.total),
       fotoUrl: v.fotoUrl || null,
-      leidoPorIa: false,
+      leidoPorIa: this.leidoPorIa,
       idConfirmadoPor: null,
       vueltoRecibido: null,
     };

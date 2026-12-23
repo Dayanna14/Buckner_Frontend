@@ -11,7 +11,7 @@ import { authInterceptor } from './core/interceptors/auth-interceptor';
 import { cargaInterceptor } from './core/interceptors/carga-interceptor';
 import { cacheInterceptor } from './core/interceptors/cache-interceptor';
 import { MatPaginatorIntl } from '@angular/material/paginator';
-import { PaginadorEs } from './core/paginador-es';
+import { PaginadorEs } from './services/paginadorservice';
 
 // Fechas y números en español de Perú ("viernes 11 de diciembre", S/)
 registerLocaleData(localeEsPe);

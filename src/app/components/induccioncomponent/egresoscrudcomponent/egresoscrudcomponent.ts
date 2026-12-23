@@ -6,13 +6,14 @@ import { Egresoservice } from '../../../services/egresoservice';
 import { Usersservice } from '../../../services/usersservice';
 import { UsersListDTO } from '../../../models/UsersListDTO';
 import { hoyISO, opcionesUsuarias, yoDe } from '../../usuarioscomponent/usuarias-util';
-import { ESTADOS_EGRESO, chipEgreso } from '../egresos-reglas';
+import { ESTADOS_EGRESO, chipEgreso } from '../egresos-util';
 
 // Mockup 05_modulo_06: Egresos · /api/egresos
 @Component({
   selector: 'app-egresoscrudcomponent',
   imports: [Crudcomponent, Pestanascomponent],
   templateUrl: './egresoscrudcomponent.html',
+  styleUrl: './egresoscrudcomponent.css',
 })
 export class Egresoscrudcomponent implements OnInit {
   private readonly eS = inject(Egresoservice);

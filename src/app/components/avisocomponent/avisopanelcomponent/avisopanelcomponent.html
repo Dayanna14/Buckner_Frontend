@@ -55,7 +55,7 @@
 
     <aside class="pa-caja nuevo">
       <h2>Nuevo aviso</h2>
-      <textarea [(ngModel)]="texto" name="texto" rows="4" maxlength="500" placeholder="Escribe el aviso…"></textarea>
+      <textarea [(ngModel)]="texto" name="texto" rows="4" maxlength="500" placeholder="Escribe el aviso…" aria-label="Texto del nuevo aviso"></textarea>
       <div class="opciones">
         <span class="campo">Para: Todas</span>
         <select [(ngModel)]="importante" name="importante" aria-label="Tipo de aviso">

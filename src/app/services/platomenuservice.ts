@@ -5,7 +5,6 @@ import { environment } from '../../environments/environment';
 import { PlatoMenuInsertDTO } from '../models/PlatoMenuInsertDTO';
 import { PlatoMenuListDTO } from '../models/PlatoMenuListDTO';
 
-import { campo, filtrar, unoDe } from './consultas-front';
 @Injectable({
   providedIn: 'root',
 })

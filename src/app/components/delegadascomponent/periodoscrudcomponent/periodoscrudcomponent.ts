@@ -8,7 +8,7 @@ import { Usersservice } from '../../../services/usersservice';
 import { UsersListDTO } from '../../../models/UsersListDTO';
 import { ContarDTO } from '../../../models/ContarDTO';
 import { apodoDe, opcionesUsuarias, yoDe } from '../../usuarioscomponent/usuarias-util';
-import { ESTADOS_PERIODO, chipPeriodo, validarPeriodo } from '../periodos-reglas';
+import { ESTADOS_PERIODO, chipPeriodo, validarPeriodo } from '../periodos-util';
 
 // Mockup 05_modulo_08: Periodos de delegada · /api/periodos-delegada
 @Component({

@@ -2,10 +2,10 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { forkJoin } from 'rxjs';
 import { Entregasservice } from '../../../services/entregasservice';
 import { Historialentregaservice } from '../../../services/historialentregaservice';
 import { Fotosservice } from '../../../services/fotosservice';
+import { revisarFoto } from '../foto-util';
 import { EntregaDTO } from '../../../models/EntregaDTO';
 import { ItemRevisionDTO } from '../../../models/ItemRevisionDTO';
 import { hoyISO, textoError } from '../../usuarioscomponent/usuarias-util';
@@ -47,6 +47,8 @@ export class Milimpiezacomponent implements OnInit {
   fotos = signal<string[]>([]);
   comentario = '';
   subiendo = signal(0);
+  // Avisos de «la foto salió oscura o borrosa» (se revisa en el mismo celular)
+  avisosFoto = signal<string[]>([]);
   enviando = signal(false);
   error = signal<string | null>(null);
 
@@ -189,6 +191,9 @@ export class Milimpiezacomponent implements OnInit {
       if (!f.type.startsWith('image/')) { this.error.set(`"${f.name}" no es una imagen.`); continue; }
       if (f.size > MAX_MB * 1024 * 1024) { this.error.set(`"${f.name}" pesa más de ${MAX_MB} MB.`); continue; }
       this.subiendo.update((n) => n + 1);
+      revisarFoto(f).then((r) => {
+        if (r.aviso) this.avisosFoto.update((l) => [...l.filter((x) => !x.startsWith(f.name)), `${f.name}: ${r.aviso}.`].slice(-3));
+      }).catch(() => {});
       this.fotosS.subir(f, 'limpieza').subscribe({
         next: (url) => { this.subiendo.update((n) => n - 1); this.fotos.update((l) => [...l, url]); },
         error: () => { this.subiendo.update((n) => n - 1); this.error.set(`No se pudo subir "${f.name}". Revisa tu conexión e intenta otra vez.`); },
@@ -251,6 +256,7 @@ export class Milimpiezacomponent implements OnInit {
     this.enviando.set(false);
     this.marcados.set(new Set());
     this.fotos.set([]);
+    this.avisosFoto.set([]);
     this.comentario = '';
     this.ui.exito(msg);
     this.cargar();

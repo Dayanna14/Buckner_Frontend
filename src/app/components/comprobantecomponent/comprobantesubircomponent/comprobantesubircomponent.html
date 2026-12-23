@@ -11,7 +11,14 @@
       } @else {
         <label class="campo"><span>Link de la foto (opcional)</span><input formControlName="fotoUrl" placeholder="https://…" /></label>
       }
-      <div class="nota"><mat-icon>lightbulb</mat-icon><span>Ponla sobre la mesa, con buena luz, y que se lean el total y el número.</span></div>
+      @if (form.value.fotoUrl) {
+        <button type="button" class="btn leer" (click)="leer()" [disabled]="leyendo">
+          <mat-icon>document_scanner</mat-icon>{{ leyendo ? 'Leyendo… ' + progreso + '%' : 'Leer la boleta' }}
+        </button>
+        @if (leyendo) { <div class="barra" role="progressbar" [attr.aria-valuenow]="progreso" aria-valuemin="0" aria-valuemax="100"><i [style.width.%]="progreso"></i></div> }
+        @if (lectura) { <div class="nota" [class.ver]="lectura_ok" [class.oro]="!lectura_ok" role="status"><mat-icon>{{ lectura_ok ? 'auto_awesome' : 'info' }}</mat-icon><span>{{ lectura }}</span></div> }
+      }
+      <div class="nota"><mat-icon>lightbulb</mat-icon><span>Ponla sobre la mesa, con buena luz, y que se lean el total y el número. Luego toca «Leer la boleta» y se llenan solos los datos.</span></div>
     </section>
 
     <section class="card">

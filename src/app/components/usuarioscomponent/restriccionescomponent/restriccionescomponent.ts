@@ -12,6 +12,7 @@ import { apodoDe, opcionesUsuarias } from '../usuarias-util';
   selector: 'app-restriccionescomponent',
   imports: [Crudcomponent, Pestanascomponent],
   templateUrl: './restriccionescomponent.html',
+  styleUrl: './restriccionescomponent.css',
 })
 export class Restriccionescomponent implements OnInit {
   private readonly rS = inject(Restriccionservice);

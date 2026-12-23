@@ -12,7 +12,6 @@ import { Loginservice } from '../../services/loginservice';
 })
 export class Landingcomponent implements OnInit, AfterViewInit, OnDestroy {
   private relojes: ReturnType<typeof setInterval>[] = [];
-  private cuadro = 0;
   private quitar: (() => void)[] = [];
   private observadores: (IntersectionObserver | ResizeObserver)[] = [];
   private vivo = true;
@@ -77,9 +76,9 @@ export class Landingcomponent implements OnInit, AfterViewInit, OnDestroy {
     // Aparecen al bajar
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add('ve'); io.unobserve(e.target); }
-    }), { threshold: 0.12 });
+    }), { threshold: 0.01, rootMargin: '0px 0px 80px 0px' }); // aparecen justo antes de llegar, sin huecos vacíos
     this.observadores.push(io);
-    $$('.rv, .flip, .sg2, .nucleo').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 90 + 'ms'; io.observe(el); });
+    $$('.rv, .flip, .sg2, .nucleo').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 60 + 'ms'; io.observe(el); });
 
     // Cifras que cuentan
     $$('.cifra b').forEach((b) => {

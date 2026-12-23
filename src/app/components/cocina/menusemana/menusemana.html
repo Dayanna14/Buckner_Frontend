@@ -7,9 +7,12 @@
         <span>Semana {{ semana() }}@if (aprobadoEl()) { · aprobado {{ aprobadoEl() }} }</span>
         <button type="button" class="ib" (click)="mover(1)" aria-label="Semana siguiente"><mat-icon>chevron_right</mat-icon></button>
       </div>
-      @if (menu()) {
-        <button type="button" class="compartir-m" (click)="compartir()"><mat-icon>share</mat-icon>Compartir por WhatsApp</button>
-      }
+      <div class="acciones-m">
+        @if (menu()) {
+          <button type="button" class="compartir-m" (click)="compartir()"><mat-icon>share</mat-icon>Compartir por WhatsApp</button>
+        }
+        <a class="compartir-m" routerLink="/cocina/que-cocino"><mat-icon>soup_kitchen</mat-icon>¿Qué cocino con lo que hay?</a>
+      </div>
     </div>
     <app-mascotacomponent class="escena" accion="cocinar" [alto]="110"></app-mascotacomponent>
   </div>

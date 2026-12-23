@@ -1,14 +1,13 @@
 import { Videocomponent } from '../../videocomponent/videocomponent';
-import { ChangeDetectorRef, Component, ElementRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { catchError, forkJoin, of, switchMap } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 import { Ui } from '../../../services/uiservice';
 import { Loginservice } from '../../../services/loginservice';
 import { Avisoservice } from '../../../services/avisoservice';
 import { Avisolecturaservice } from '../../../services/avisolecturaservice';
 import { Notificacionesservice } from '../../../services/notificacionesservice';
-import { Roleservice } from '../../../services/roleservice';
 import { Menussemanalesservice } from '../../../services/menussemanalesservice';
 import { Platosdelmenuservice } from '../../../services/platosdelmenuservice';
 import { DatosLimpieza, Milimpiezadatos, misTurnos, zonasDeTurno } from '../../limpieza/mi-limpieza.datos';
@@ -19,8 +18,10 @@ import { TurnoDTO } from '../../../models/TurnoDTO';
 import { aceptada, deISO, fechasDeEntrega, frecuenciaDe, mesISO, nombreMes, periodoDe } from '../../limpieza/limpieza-util';
 import { hoyISO } from '../../usuarioscomponent/usuarias-util';
 import { diasDeSemana, lunesDe, sumarDias } from '../../cocina/cocina-util';
-import { TIPO_PEDIDO, TIPO_RESPUESTA, idsConRol, pedidosVencidos } from '../../ayudacomponent/pedidos-util';
+import { TIPO_PEDIDO, TIPO_RESPUESTA } from '../../ayudacomponent/pedidos-util';
 import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
+import { callar, hablar, puedeHablar } from '../../yadycomponent/voz-util';
+import { recordatorioAmable } from './recordatorio-util';
 
 interface Tarea { icono: string; color: string; titulo: string; detalle: string; chip: string; chipColor: string; link: string; }
 interface Dia { fecha: string; corto: string; num: number; esHoy: boolean; etiquetas: { texto: string; color: string }[]; }
@@ -36,7 +37,7 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
   templateUrl: './hoycomponent.html',
   styleUrl: './hoycomponent.css',
 })
-export class Hoycomponent implements OnInit {
+export class Hoycomponent implements OnInit, OnDestroy {
   private readonly host = inject(ElementRef<HTMLElement>);
   esDelegada: boolean = false;
   hoy: string = hoyISO();
@@ -60,6 +61,9 @@ export class Hoycomponent implements OnInit {
   semana: Dia[] = [];
   rangoSemana: string = '';
   resumen: string = '';
+  recordatorio: string = '';
+  readonly puedeHablar = puedeHablar();
+  hablando = false;
 
   avisos: AvisoListDTO[] = [];
   leidos = new Set<number>();
@@ -73,7 +77,6 @@ export class Hoycomponent implements OnInit {
     private aS: Avisoservice,
     private lS: Avisolecturaservice,
     private nS: Notificacionesservice,
-    private rS: Roleservice,
     private mS: Menussemanalesservice,
     private pmS: Platosdelmenuservice,
     private cdr: ChangeDetectorRef,
@@ -82,6 +85,24 @@ export class Hoycomponent implements OnInit {
 
   // Tarjeta "Instala RedBeca": sale si el navegador lo permite y ella no la cerró antes
   verInstalar = typeof localStorage !== 'undefined' && localStorage.getItem('rb-instalar-cerrado') !== 'si';
+  // «Escuchar mi día»: Yady lee en voz alta lo que te toca, con la voz del navegador
+  escucharDia(): void {
+    if (this.hablando) { callar(); this.hablando = false; this.cdr.detectChanges(); return; }
+    const partes: string[] = [`Hola, ${this.apodo}. Hoy es ${this.fechaTexto}.`, this.resumen];
+    for (const t of this.tareas) partes.push(`${t.titulo}: ${t.detalle}.`);
+    if (this.platoHoy) partes.push(`Hoy se come ${this.platoHoy}.`);
+    const sinLeer = this.avisos.filter((a) => !this.leidos.has(a.idAviso)).length;
+    if (sinLeer) partes.push(`Tienes ${sinLeer} aviso${sinLeer === 1 ? '' : 's'} sin leer.`);
+    if (this.recordatorio) partes.push(this.recordatorio);
+    this.hablando = true;
+    this.hablando = hablar(partes.join(' '), () => { this.hablando = false; this.cdr.detectChanges(); }) && this.hablando;
+    this.cdr.detectChanges();
+  }
+
+  ngOnDestroy(): void {
+    callar();
+  }
+
   cerrarInstalar(): void {
     localStorage.setItem('rb-instalar-cerrado', 'si');
     this.verInstalar = false;
@@ -95,7 +116,6 @@ export class Hoycomponent implements OnInit {
     const d = deISO(this.hoy);
     this.fechaTexto = `${DIAS_LARGOS[d.getDay()][0].toUpperCase()}${DIAS_LARGOS[d.getDay()].slice(1)} ${d.getDate()} de ${MESES[d.getMonth()]}`;
     this.mesTexto = nombreMes(mesISO()).split(' ')[0].toUpperCase();
-    this.escalarPedidos();
     this.listar();
     this.listarMenu();
   }
@@ -140,22 +160,6 @@ export class Hoycomponent implements OnInit {
     });
   }
 
-  // Pedidos de ayuda con 2 días sin respuesta: pasan solos a la administración
-  escalarPedidos(): void {
-    forkJoin({ todas: this.nS.list(), roles: this.rS.list() }).pipe(
-      switchMap(({ todas, roles }) => {
-        const vencidos = pedidosVencidos(todas, roles);
-        const admins = idsConRol(roles, 'ADMIN');
-        if (!vencidos.length || !admins.length) return of(null);
-        return forkJoin(vencidos.map((n) => forkJoin([
-          this.nS.avisarVarias(admins, TIPO_PEDIDO, n.mensaje + ' · (pasó solo: 2 días sin respuesta)', n.idEvento),
-          this.nS.marcarLeida(n.idNotificacion),
-        ])));
-      }),
-      catchError(() => of(null)),
-    ).subscribe();
-  }
-
   // Calcula todo lo que muestra la pantalla
   armar(): void {
     const d = this.d;
@@ -191,6 +195,14 @@ export class Hoycomponent implements OnInit {
     this.rangoSemana = a.getMonth() === b.getMonth() ? `Del ${a.getDate()} al ${b.getDate()} de ${MESES[b.getMonth()]}` : `Del ${a.getDate()} de ${MESES[a.getMonth()]} al ${b.getDate()} de ${MESES[b.getMonth()]}`;
     const n = this.tareas.length;
     this.resumen = n === 0 ? 'Hoy no tienes pendientes. ¡Todo al día!' : `Tienes ${n} cosa${n === 1 ? '' : 's'} por hacer. Lo demás está al día.`;
+    this.recordatorio = recordatorioAmable({
+      nombre: this.apodo,
+      hoy: this.hoy,
+      limpieza: this.turno && (this.paso === 'nueva' || this.paso === 'corregir') ? { zona: this.nombreZona, dias: this.faltan.dias, corregir: this.paso === 'corregir' } : null,
+      semanales: d ? misTurnos(d).filter((t) => t.estado === 'PENDIENTE' && (t.tipoActividad === 'BASURA' || t.tipoActividad === 'COMPRAS') && t.fechaProgramada >= this.hoy && t.fechaProgramada <= diasDeSemana(lunesDe())[6]).map((t) => t.tipoActividad) : [],
+      cocinaHoy: d ? misTurnos(d).some((t) => t.tipoActividad === 'COCINA' && t.estado === 'PENDIENTE' && t.fechaProgramada === this.hoy) : false,
+      porRevisar: this.porRevisar.length,
+    });
     this.cdr.detectChanges();
     this.verHoyEnSemana();
   }

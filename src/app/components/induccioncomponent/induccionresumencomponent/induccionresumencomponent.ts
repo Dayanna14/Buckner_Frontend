@@ -12,7 +12,7 @@ import { UsersListDTO } from '../../../models/UsersListDTO';
 import { SeguimientoInduccionDTO } from '../../../models/SeguimientoInduccionDTO';
 import { EgresoDTO } from '../../../models/EgresoDTO';
 import { PASOS_INDUCCION, fechaCorta, iniciales, textoError } from '../../usuarioscomponent/usuarias-util';
-import { chipEgreso } from '../egresos-reglas';
+import { chipEgreso } from '../egresos-util';
 
 // Mockup 04_admin_12: Inducción y egresos (resumen)
 @Component({

@@ -88,6 +88,12 @@
               </label>
             }
           </div>
+          @if (avisosFoto().length) {
+            <div class="nota oro" role="status"><mat-icon>tips_and_updates</mat-icon>
+              <span>Yady revisó tus fotos: @for (a of avisosFoto(); track a) { <span class="aviso-foto">{{ a }}</span> } Si quieres, quítala y toma otra para que la revisora vea bien la zona.</span>
+              <button type="button" class="cerrar-aviso" (click)="avisosFoto.set([])" aria-label="Cerrar aviso"><mat-icon>close</mat-icon></button>
+            </div>
+          }
           <label class="l" for="com">Comentario (opcional)</label>
           <textarea id="com" class="in" rows="3" maxlength="255" [(ngModel)]="comentario" placeholder="Ej.: Cambié la bolsa del tacho grande, falta comprar bolsas pequeñas."></textarea>
           @if (error()) { <div class="nota mal" role="alert"><mat-icon>error</mat-icon>{{ error() }}</div> }

@@ -1,5 +1,6 @@
 /* ===== Paleta Cosmos de RedBeca (guía de estilo en Figma) ===== */
 :root {
+  color-scheme: only light;
   /* Fondos y superficies */
   --rb-medianoche: #101c29;
   --rb-azul-noche: #0a1c3d;

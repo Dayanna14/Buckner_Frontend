@@ -6,7 +6,7 @@ import { ListaCompraInsertDTO } from '../models/ListaCompraInsertDTO';
 import { CalculoCompraDTO } from '../models/CalculoCompraDTO';
 import { ListaCompraListDTO } from '../models/ListaCompraListDTO';
 
-import { campo, filtrar, unoDe } from './consultas-front';
+import { campo, filtrar } from './consultas-util';
 @Injectable({
   providedIn: 'root',
 })

@@ -11,7 +11,7 @@ import { Usersservice } from '../../../services/usersservice';
 import { PeriodoDelegadaDTO } from '../../../models/PeriodoDelegadaDTO';
 import { UsersListDTO } from '../../../models/UsersListDTO';
 import { apodoDe, fechaCorta, hoyISO, iniciales, opcionesUsuarias, textoError, yoDe } from '../../usuarioscomponent/usuarias-util';
-import { chipPeriodo, validarPeriodo } from '../periodos-reglas';
+import { chipPeriodo, validarPeriodo } from '../periodos-util';
 
 // Mockup 04_admin_11: Periodos de delegada (resumen)
 @Component({

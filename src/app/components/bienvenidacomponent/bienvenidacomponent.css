@@ -323,3 +323,7 @@
   justify-content: center;
   margin: 12px 0 0;
 }
+
+/* Los puntitos se ven de 8px, pero se tocan en un área de 32px */
+.puntos { gap: 0; margin: 6px 0; }
+.punto { box-sizing: content-box; border: 12px solid transparent; background-clip: padding-box; }

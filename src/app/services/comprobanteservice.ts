@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ComprobanteInsertDTO } from '../models/ComprobanteInsertDTO';
 import { ComprobanteListDTO } from '../models/ComprobanteListDTO';
 
-import { campo, filtrar, unoDe } from './consultas-front';
+import { campo, filtrar, unoDe } from './consultas-util';
 @Injectable({
   providedIn: 'root',
 })

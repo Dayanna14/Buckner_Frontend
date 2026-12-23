@@ -18,6 +18,7 @@ const ROLES = [
   selector: 'app-rolescomponent',
   imports: [Crudcomponent, Pestanascomponent],
   templateUrl: './rolescomponent.html',
+  styleUrl: './rolescomponent.css',
 })
 export class Rolescomponent implements OnInit {
   private readonly rS = inject(Roleservice);

@@ -5,7 +5,7 @@ import { environment } from '../../environments/environment';
 import { ReporteDespensaDTO } from '../models/ReporteDespensaDTO';
 
 // /api/reportes-despensa (bloque 4: despensa)
-import { campo, filtrar, unoDe } from './consultas-front';
+import { unoDe } from './consultas-util';
 @Injectable({
   providedIn: 'root',
 })

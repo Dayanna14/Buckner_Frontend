@@ -107,3 +107,5 @@ textarea.in { resize:vertical; }
 .vacio-c { text-align:center; padding:40px; }
 .vacio-c mat-icon { font-size:40px; width:40px; height:40px; color:#b7a8d8; }
 @media (max-width:1000px) { .rej { grid-template-columns:minmax(0,1fr); } .acciones { grid-template-columns:minmax(0,1fr); } }
+.aviso-foto { display:block; font-weight:800; margin:2px 0; }
+.cerrar-aviso { margin-left:auto; flex:none; border:0; background:none; color:inherit; cursor:pointer; width:32px; height:32px; display:grid; place-items:center; border-radius:10px; }

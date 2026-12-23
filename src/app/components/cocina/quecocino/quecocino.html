@@ -1,0 +1,62 @@
+<main class="pagina">
+  <div class="top">
+    <div>
+      <a class="volver" routerLink="/cocina/menu"><mat-icon>chevron_left</mat-icon>Menú de la semana</a>
+      <h1>¿Qué cocino?</h1>
+      <p>Toca lo que hay en la cocina y te digo qué platos del recetario salen.</p>
+    </div>
+    <app-mascotacomponent class="escena" accion="cocinar" [alto]="100"></app-mascotacomponent>
+  </div>
+
+  @if (cargando()) {
+    <section class="c"><p class="vacio">Cargando el recetario…</p></section>
+  } @else if (error()) {
+    <section class="c"><p class="vacio mal">{{ error() }}</p></section>
+  } @else {
+    <div class="rejilla">
+      <section class="c">
+        <div class="c-cab">
+          <span class="ico oro"><mat-icon>kitchen</mat-icon></span>
+          <div><h2>¿Qué hay?</h2><p>{{ hay().size }} marcado{{ hay().size === 1 ? '' : 's' }} · la sal, el aceite y el ajo ya se cuentan</p></div>
+          @if (hay().size) { <button type="button" class="enlace" (click)="limpiar()">Borrar todo</button> }
+        </div>
+        <label class="buscar"><mat-icon>search</mat-icon>
+          <input type="search" placeholder="Buscar: pollo, papa, arroz…" [ngModel]="buscar()" (ngModelChange)="buscar.set($event)" aria-label="Buscar un producto" />
+        </label>
+        <div class="chips" role="group" aria-label="Productos que hay en la cocina">
+          @for (p of visibles(); track p.idProducto) {
+            <button type="button" class="chip" [class.si]="hay().has(p.idProducto!)" [attr.aria-pressed]="hay().has(p.idProducto!)" (click)="cambiar(p.idProducto)">
+              @if (hay().has(p.idProducto!)) { <mat-icon>check</mat-icon> }{{ p.nombre }}
+            </button>
+          } @empty { <p class="vacio">No encontré «{{ buscar() }}».</p> }
+        </div>
+        @if (!verTodos() && !buscar() && filtrados().length > visibles().length) {
+          <button type="button" class="enlace mas" (click)="verTodos.set(true)">Ver los {{ filtrados().length }} productos</button>
+        }
+      </section>
+
+      <section class="c">
+        <div class="c-cab">
+          <span class="ico ver"><mat-icon>restaurant</mat-icon></span>
+          <div><h2>Puedes cocinar</h2><p>Primero lo que tiene casi todo, y lo que hace más tiempo no se come</p></div>
+        </div>
+        @for (r of resultados(); track r.idPlato) {
+          <article class="plato">
+            <div class="p-cab">
+              <span class="ico"><mat-icon>{{ icono(r.tipoProteina) }}</mat-icon></span>
+              <div class="p-t"><h3>{{ r.nombre }}</h3><small>{{ haceCuanto(r.ultimaVez) }}</small></div>
+              <span class="pct" [class.lleno]="r.porcentaje === 100">{{ r.porcentaje === 100 ? '¡Tienes todo!' : r.porcentaje + '%' }}</span>
+            </div>
+            <div class="barra" aria-hidden="true"><i [style.width.%]="r.porcentaje"></i></div>
+            @if (r.faltan.length) { <p class="faltan"><mat-icon>shopping_basket</mat-icon><span>Falta: {{ r.faltan.join(', ') }}</span></p> }
+          </article>
+        } @empty {
+          <div class="vacio-yady">
+            <app-mascotacomponent accion="saludo" [alto]="64" [animada]="false"></app-mascotacomponent>
+            <p>{{ hay().size ? 'Con eso no sale ningún plato del recetario. Marca algo más, como una carne o una verdura.' : 'Marca lo que hay en la cocina y aquí aparecen los platos.' }}</p>
+          </div>
+        }
+      </section>
+    </div>
+  }
+</main>

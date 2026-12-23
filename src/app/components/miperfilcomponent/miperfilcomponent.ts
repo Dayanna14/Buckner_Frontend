@@ -77,7 +77,7 @@ export class Miperfilcomponent implements OnInit {
 
   // Oculta parte del correo, como en el mockup: d•••@gmail.com
   correo(email: string | undefined): string {
-    if (!email || !email.includes('@')) return email ?? '—';
+    if (!email || !email.includes('@')) return email || '—';
     const [nombre, dominio] = email.split('@');
     return `${nombre[0]}•••@${dominio}`;
   }

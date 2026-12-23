@@ -11,3 +11,7 @@
 .cambio small, .sin { color:var(--c-gris); font:600 12px Nunito,sans-serif; margin:0; }
 .cambio p { margin:4px 0 0; color:var(--c-gris); }
 @media (max-width:600px) { .detalle { margin-left:0; } }
+
+/* Casilla más fácil de tocar */
+.chk { display:inline-flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; }
+.chk input { width:22px; height:22px; accent-color:#3f3381; }

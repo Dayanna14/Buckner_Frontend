@@ -9,6 +9,7 @@ import { Loginservice } from '../../services/loginservice';
   selector: 'app-iniciocomponent',
   imports: [Menucomponent, Resumencomponent, Hoycomponent],
   templateUrl: './iniciocomponent.html',
+  styleUrl: './iniciocomponent.css',
 })
 export class Iniciocomponent {
   readonly esAdmin = inject(Loginservice).hasAnyRole(['ADMIN']);

@@ -5,7 +5,7 @@ import { environment } from '../../environments/environment';
 import { EntregaLimpiezaInsertDTO } from '../models/EntregaLimpiezaInsertDTO';
 import { EntregaLimpiezaListDTO } from '../models/EntregaLimpiezaListDTO';
 
-import { campo, filtrar, unoDe } from './consultas-front';
+import { campo, filtrar } from './consultas-util';
 @Injectable({
   providedIn: 'root',
 })

@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { ModoYady, Yadyservice } from '../../services/yadyservice';
+import { callar, hablar, puedeHablar } from './voz-util';
 import { Loginservice } from '../../services/loginservice';
 
 interface Mensaje {
@@ -53,7 +54,7 @@ export class Yadycomponent implements OnInit, OnDestroy {
   // Preguntar hablando (Chrome en Android y laptop, Safari en iPhone) y escuchar la respuesta.
   private readonly Reconocedor: any = typeof window !== 'undefined' ? ((window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition) : null;
   readonly puedeEscuchar = !!this.Reconocedor;
-  readonly puedeLeer = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  readonly puedeLeer = puedeHablar();
   escuchando = false;
   leyendo: Mensaje | null = null;
   private reconocedor: any = null;
@@ -95,23 +96,14 @@ export class Yadycomponent implements OnInit, OnDestroy {
   }
 
   leer(m: Mensaje): void {
-    const voz = window.speechSynthesis;
-    voz.cancel();
-    if (this.leyendo === m) { this.leyendo = null; return; }
-    const texto = this.lineas(m.texto).join('. ').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}✦]/gu, '');
-    const u = new SpeechSynthesisUtterance(texto);
-    u.lang = 'es-PE';
-    const es = voz.getVoices().find((v) => v.lang?.toLowerCase().startsWith('es'));
-    if (es) u.voice = es;
-    u.rate = 1;
-    u.onend = () => { this.leyendo = null; this.cdr.detectChanges(); };
+    if (this.leyendo === m) { callar(); this.leyendo = null; return; }
     this.leyendo = m;
-    voz.speak(u);
+    hablar(this.lineas(m.texto).join('. '), () => { this.leyendo = null; this.cdr.detectChanges(); });
   }
 
   ngOnDestroy(): void {
     this.reconocedor?.abort?.();
-    if (this.puedeLeer) window.speechSynthesis.cancel();
+    callar();
   }
 
   ngOnInit(): void {

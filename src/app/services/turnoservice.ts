@@ -5,7 +5,7 @@ import { environment } from '../../environments/environment';
 import { TurnoInsertDTO } from '../models/TurnoInsertDTO';
 import { TurnoListDTO } from '../models/TurnoListDTO';
 
-import { campo, filtrar, unoDe } from './consultas-front';
+import { campo, filtrar } from './consultas-util';
 @Injectable({
   providedIn: 'root',
 })

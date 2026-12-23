@@ -5,7 +5,7 @@ import { environment } from '../../environments/environment';
 import { ItemListaCompraInsertDTO } from '../models/ItemListaCompraInsertDTO';
 import { ItemListaCompraListDTO } from '../models/ItemListaCompraListDTO';
 
-import { campo, filtrar, unoDe } from './consultas-front';
+import { unoDe } from './consultas-util';
 @Injectable({
   providedIn: 'root',
 })

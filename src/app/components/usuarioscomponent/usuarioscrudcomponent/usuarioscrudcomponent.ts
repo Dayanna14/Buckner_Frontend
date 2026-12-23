@@ -10,6 +10,7 @@ import { generarTemporal, hoyISO } from '../usuarias-util';
   selector: 'app-usuarioscrudcomponent',
   imports: [Crudcomponent],
   templateUrl: './usuarioscrudcomponent.html',
+  styleUrl: './usuarioscrudcomponent.css',
 })
 export class Usuarioscrudcomponent implements OnInit {
   private readonly uS = inject(Usersservice);

@@ -5,7 +5,7 @@ import { environment } from '../../environments/environment';
 import { AvisoInsertDTO } from '../models/AvisoInsertDTO';
 import { AvisoListDTO } from '../models/AvisoListDTO';
 
-import { campo, filtrar, unoDe } from './consultas-front';
+import { campo, unoDe } from './consultas-util';
 @Injectable({
   providedIn: 'root',
 })

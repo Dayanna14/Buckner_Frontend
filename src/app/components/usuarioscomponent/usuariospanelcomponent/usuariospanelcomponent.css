@@ -1,3 +1,15 @@
+/* Esta pantalla nació con colores para fondo oscuro; aquí la pasamos a los colores claros del resto */
+:host {
+  display: block;
+  --rb-blanco: #1d1f5a; --rb-niebla: #1d1f3a; --rb-gris-lunar: #5b5f86;
+  --rb-celeste: #1f6f9b; --rb-exito: #13795b; --rb-atencion: #8a5a00; --rb-error: #c0392f;
+  color: #1d1f3a;
+}
+:host h1, :host h2, :host h3 { color: #1d1f5a; }
+:host .pa-caja { background: #fff; border: 1px solid #ece6f6; box-shadow: 0 8px 24px rgba(63, 51, 129, .08); }
+:host .pa-btn { background: #fff; border: 1.5px solid #ddd6ee; color: #1d1f5a; }
+:host input, :host select { background: #fff; border-color: #ddd6ee; color: #1d1f3a; color-scheme: light; }
+
 /* ===== Chicas de la asistenta (Figma) ===== */
 .rejilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-content: start; }
 .chica { display: flex; flex-direction: column; gap: 12px; }

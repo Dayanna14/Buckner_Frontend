@@ -88,6 +88,7 @@ import { Casoentregacomponent } from './components/limpieza/casoentrega/casoentr
 
 import { Turnoscasacomponent } from './components/limpieza/turnoscasa/turnoscasa';
 import { Cocinaresumencomponent } from './components/cocina/cocinaresumen/cocinaresumen';
+import { Quecocinocomponent } from './components/cocina/quecocino/quecocino';
 
 import { Sorteocomponent } from './components/delegadascomponent/sorteocomponent/sorteocomponent';
 import { Listacompragenerarcomponent } from './components/listacompracomponent/listacompragenerarcomponent/listacompragenerarcomponent';
@@ -288,6 +289,7 @@ export const routes: Routes = [
       { path: '', redirectTo: () => inject(Loginservice).hasAnyRole(['ADMIN']) ? 'resumen' : 'menu', pathMatch: 'full' },
       { path: 'resumen', component: Cocinaresumencomponent, title: 'RedBeca | Cocina y compras', canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
       { path: 'menu', component: Menusemanacomponent, title: 'RedBeca | Menú de la semana' },
+      { path: 'que-cocino', component: Quecocinocomponent, title: 'RedBeca | ¿Qué cocino?' },
       { path: 'armar', component: Armarmenucomponent, title: 'RedBeca | Armar menú', canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
       { path: 'platos', component: Platosrecetascomponent, title: 'RedBeca | Platos y recetas', canActivate: [roleGuard], data: { roles: ['ADMIN', 'DELEGADA'] } },
       { path: 'aprobar', component: Aprobarmenucomponent, title: 'RedBeca | Aprobar menú', canActivate: [roleGuard], data: { roles: ['ADMIN'] } },

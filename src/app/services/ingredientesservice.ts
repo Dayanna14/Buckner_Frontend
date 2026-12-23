@@ -5,7 +5,7 @@ import { environment } from '../../environments/environment';
 import { IngredienteDTO } from '../models/IngredienteDTO';
 
 // /api/ingredientes-plato (bloque 5: cocina)
-import { campo, filtrar, unoDe } from './consultas-front';
+import { unoDe } from './consultas-util';
 @Injectable({
   providedIn: 'root',
 })

@@ -19,6 +19,7 @@ function vigente(c: any): boolean {
   selector: 'app-cargoscomponent',
   imports: [Crudcomponent, Pestanascomponent],
   templateUrl: './cargoscomponent.html',
+  styleUrl: './cargoscomponent.css',
 })
 export class Cargoscomponent implements OnInit {
   private readonly cS = inject(Cargoservice);

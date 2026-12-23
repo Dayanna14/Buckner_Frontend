@@ -1,6 +1,4 @@
-import { NotificacionListDTO } from '../../models/NotificacionListDTO';
 import { RoleListDTO } from '../../models/RoleListDTO';
-import { ahoraLocal } from '../limpieza/limpieza-util';
 
 // «¿Algo no está bien?»: pedidos de ayuda guardados como notificaciones (el backend no se modifica).
 // La usuaria le escribe a la delegada; la delegada responde o lo pasa a la administración.
@@ -13,14 +11,7 @@ export function idsConRol(roles: RoleListDTO[], rol: string): number[] {
   return [...new Set(roles.filter((r) => r.rol === rol).map((r) => r.userId))];
 }
 
-// Pedidos a una delegada con más de 2 días sin atender
-export function pedidosVencidos(todas: NotificacionListDTO[], roles: RoleListDTO[]): NotificacionListDTO[] {
-  const delegadas = idsConRol(roles, 'DELEGADA');
-  const admins = idsConRol(roles, 'ADMIN');
-  const limite = ahoraLocal(-24 * DIAS_PARA_ESCALAR);
-  return todas.filter((n) => n.tipo === TIPO_PEDIDO && !n.leida && delegadas.includes(n.idUsuario)
-    && !admins.includes(n.idUsuario) && (n.fecha ?? '') < limite);
-}
+// Los pedidos con 2 días sin atender los pasa el backend a la administración (tareas diarias)
 
 // Qué puede pedir una chica en «¿Algo no está bien?»
 export const MOTIVOS_PEDIDO: Record<string, string> = {

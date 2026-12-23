@@ -13,6 +13,7 @@ import { PASOS_INDUCCION, hoyISO, opcionesUsuarias, yoDe } from '../../usuariosc
   selector: 'app-seguimientoscrudcomponent',
   imports: [Crudcomponent, Pestanascomponent],
   templateUrl: './seguimientoscrudcomponent.html',
+  styleUrl: './seguimientoscrudcomponent.css',
 })
 export class Seguimientoscrudcomponent implements OnInit {
   private readonly sS = inject(Seguimientoservice);

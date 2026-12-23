@@ -26,3 +26,10 @@ h1 { font:700 30px Fraunces,serif; margin:0; color:var(--c-texto); }
 .nota mat-icon { color:var(--c-morado); flex:none; font-size:20px; width:20px; height:20px; }
 @media (max-width:1023px) { .rejilla { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:639px) { h1 { font-size:26px; } .dos, .botones { grid-template-columns:minmax(0,1fr); } }
+
+/* Leer la boleta */
+.btn.leer { width:100%; justify-content:center; margin-top:12px; background:#1d1f5a; color:#fff; }
+.nota.ver { background:#dff7ec; color:#13795b; } .nota.ver mat-icon { color:#13795b; }
+.nota.oro { background:#fff4d6; color:#7a5300; } .nota.oro mat-icon { color:#7a5300; }
+.barra { height:8px; border-radius:8px; background:#ece9f8; overflow:hidden; margin-top:8px; }
+.barra i { display:block; height:100%; background:linear-gradient(90deg,#8b6ee8,#e66fa0); transition:width .2s; }

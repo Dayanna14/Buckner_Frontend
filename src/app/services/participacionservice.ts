@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ParticipacionActividadDTO } from '../models/ParticipacionActividadDTO';
 
-import { campo, filtrar, unoDe } from './consultas-front';
+import { unoDe } from './consultas-util';
 @Injectable({
   providedIn: 'root',
 })

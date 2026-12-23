@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 import { DatosMenu, Menudatos } from '../menu.datos';
 import { agrupar, diaCorto, diaLargo, diaMes, diasDeSemana, iconoProteina, lunesDe, semanaTexto, sumarDias } from '../cocina-util';
 import { hoyISO, textoError, yoDe } from '../../usuarioscomponent/usuarias-util';
@@ -11,7 +12,7 @@ import { Videocomponent } from '../../videocomponent/videocomponent';
 // Mockup 02_usuaria_07: Menú de la semana (lo que ve toda la casa cuando el menú está publicado)
 @Component({
   selector: 'app-menusemana',
-  imports: [Videocomponent, Mascotacomponent, MatIconModule],
+  imports: [Videocomponent, Mascotacomponent, MatIconModule, RouterLink],
   templateUrl: './menusemana.html',
   styleUrl: './menusemana.css',
 })

@@ -56,7 +56,7 @@ footer{background:#0b0a1f}
 .btn{cursor:pointer;transition:transform .2s}.btn:hover{transform:translateY(-2px)}.b1:hover{box-shadow:0 0 30px rgba(203,162,234,.6)}
 .paso,.tarea,.rol{transition:transform .25s,box-shadow .25s,opacity .7s}
 .paso:hover,.tarea:hover,.rol:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(63,51,129,.35)}
-.rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .45s ease,transform .45s ease}
 .rv.ve{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 
@@ -64,6 +64,7 @@ footer{background:#0b0a1f}
 .prog{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--brillo);z-index:50}
 .hero{animation:none}.hero canvas{position:absolute;inset:0;z-index:0;pointer-events:none}
 .hero>.w{position:relative;z-index:2}
+.hero>.w.navw{display:block;min-height:0;z-index:30}
 .rot{display:inline-block;height:1.15em;overflow:hidden;vertical-align:bottom;transition:width .5s cubic-bezier(.7,0,.2,1)}
 .rl{display:block;transition:transform .6s cubic-bezier(.7,0,.2,1)}.rl em{display:block;height:1.15em;line-height:1.15em;white-space:nowrap}
 .pulso{position:relative}.pulso::after{content:'';position:absolute;inset:-4px;border-radius:inherit;border:2px solid rgba(203,162,234,.8);animation:pulso 2.4s ease-out infinite;pointer-events:none}
@@ -302,3 +303,6 @@ nav a{color:inherit;text-decoration:none}nav a:hover{color:#fff}
  footer .w{flex-direction:column;align-items:flex-start;gap:18px}.fcols{flex-wrap:wrap;gap:30px}}
 /* Ligaduras de los íconos (Material Icons) */
 .mi { font-weight:normal; font-style:normal; letter-spacing:normal; text-transform:none; white-space:nowrap; word-wrap:normal; direction:ltr; -webkit-font-feature-settings:'liga'; font-feature-settings:'liga'; -webkit-font-smoothing:antialiased; }
+@media (pointer:coarse){.pista{display:none}}
+@media(max-width:480px){.orbita{grid-template-columns:1fr!important}.orbita .nucleo{grid-column:auto!important;height:170px}.sg2.o p,.orbita .sg2.o p{font-size:14px}.sg2.o h3{font-size:17px}}
+@media(max-width:900px){nav>.btn{order:2;margin-left:auto;margin-right:8px}.hamb{order:3}}
