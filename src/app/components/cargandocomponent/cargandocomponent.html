@@ -1,3 +1,19 @@
+@if (caja(); as c) {
+  <!-- Esqueleto del contenido mientras llegan los datos de la pantalla -->
+  <div class="esq" [class.ancho]="c.ancho" [style.top.px]="c.top" [style.left.px]="c.left" [style.width.px]="c.width" [style.height.px]="c.height" aria-hidden="true">
+    <i class="b titulo"></i>
+    <i class="b sub"></i>
+    <div class="fila">
+      @for (t of tarjetas; track t) { <i class="b chica"></i> }
+    </div>
+    <div class="grande">
+      <i class="b tarjeta"></i>
+      <i class="b tarjeta"></i>
+    </div>
+  </div>
+  <span class="lector" role="status">Cargando…</span>
+}
+
 @if (visible()) {
   <div class="cargando" role="status" aria-live="polite">
     <app-mascotacomponent [accion]="accion()" [alto]="lento() ? 96 : 64"></app-mascotacomponent>
