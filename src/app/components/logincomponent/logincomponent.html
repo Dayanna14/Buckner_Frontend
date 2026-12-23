@@ -12,7 +12,7 @@
   <section class="lado">
     <form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <h1>Iniciar sesión</h1>
-      <p class="s">Ingresa con el usuario que te entregó el administrativo.</p>
+      <p class="s">Ingresa con el usuario que te entregó la administración.</p>
 
       @if (sesionExpirada) {
         <div class="ayuda" role="status"><mat-icon>schedule</mat-icon><span>Tu sesión expiró. Vuelve a ingresar para seguir donde estabas.</span></div>
@@ -52,7 +52,7 @@
         <div class="ayuda" role="status"><mat-icon>hourglass_top</mat-icon><span>Despertando el servidor. La primera vez del día puede tardar hasta un minuto…</span></div>
       }
       <p class="nueva">¿No tienes cuenta? <a class="enlace" routerLink="/registro">Regístrate</a></p>
-      <div class="ayuda"><mat-icon>help</mat-icon><span>¿Olvidaste tu contraseña? Pídele al administrativo que la restablezca. Te dará una contraseña temporal.</span></div>
+      <div class="ayuda"><mat-icon>help</mat-icon><span>¿Olvidaste tu contraseña? Pídele a la administración que la restablezca. Te dará una contraseña temporal.</span></div>
       <div class="pie">Red de Residentado Juvenil · con el apoyo de Buckner Perú</div>
     </form>
   </section>

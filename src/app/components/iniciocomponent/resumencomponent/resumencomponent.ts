@@ -110,7 +110,7 @@ export class Resumencomponent implements OnInit {
       const activa = periodos.find((p) => p.estado === 'ACTIVA');
       const siguiente = periodos.some((p) => p.estado === 'PROGRAMADA' || p.estado === 'PROPUESTA');
       if (activa && !siguiente && activa.fechaFin <= en30) {
-        d.push({ icono: 'groups', color: 'verde', titulo: `Delegada de ${nombreMes(activa.fechaFin.slice(0, 7)) === nombreMes(this.mes) ? 'el próximo mes' : nombreMes(activa.fechaFin.slice(0, 7))}`, detalle: `Termina el periodo de ${this.apodos.get(activa.idUsuario ?? 0) ?? 'la delegada'} · haz el sorteo`, chip: 'Sorteo', chipColor: 'verde', link: '/delegadas/sorteo' });
+        d.push({ icono: 'groups', color: 'verde', titulo: nombreMes(activa.fechaFin.slice(0, 7)) === nombreMes(this.mes) ? 'Delegada del próximo mes' : `Delegada de ${nombreMes(activa.fechaFin.slice(0, 7))}`, detalle: `Termina el periodo de ${this.apodos.get(activa.idUsuario ?? 0) ?? 'la delegada'} · haz el sorteo`, chip: 'Sorteo', chipColor: 'verde', link: '/delegadas/sorteo' });
       }
       this.decisiones = d;
 

@@ -24,6 +24,8 @@ interface Dia { fecha: string; turnos: TurnoDTO[]; }
 export class Turnoscasacomponent implements OnInit {
   lunes: Date = this.lunesDe(new Date());
   dias: Dia[] = [];
+  // Basura y compras son de toda la semana (lunes a domingo); se guardan con la fecha del domingo
+  semanales: TurnoDTO[] = [];
   usuarias: UsersListDTO[] = [];
   filtro: string = 'TODOS';
   cargando: boolean = true;
@@ -61,8 +63,10 @@ export class Turnoscasacomponent implements OnInit {
       this.dias = Array.from({ length: 7 }, (_, i) => {
         const d = new Date(this.lunes); d.setDate(d.getDate() + i);
         const f = aISO(d);
-        return { fecha: f, turnos: casa.filter((x) => x.fechaProgramada.slice(0, 10) === f) };
+        return { fecha: f, turnos: casa.filter((x) => x.tipoActividad === 'COCINA' && x.fechaProgramada.slice(0, 10) === f) };
       });
+      this.semanales = casa.filter((x) => x.tipoActividad === 'BASURA' || x.tipoActividad === 'COMPRAS')
+        .sort((a, b) => a.tipoActividad.localeCompare(b.tipoActividad) || this.apodo(a.idUsuario).localeCompare(this.apodo(b.idUsuario)));
       this.cargando = false;
       this.cdr.detectChanges();
     });
@@ -79,8 +83,18 @@ export class Turnoscasacomponent implements OnInit {
     this.listar();
   }
 
+  // Un turno semanal se puede marcar cumplido desde el lunes de su semana
+  puedeCumplir(t: TurnoDTO): boolean {
+    if (t.tipoActividad === 'COCINA') return false;
+    return aISO(this.lunes) <= this.hoy || t.fechaProgramada.slice(0, 10) <= this.hoy;
+  }
+
+  get hayCocina(): boolean {
+    return this.dias.some((d) => d.turnos.length);
+  }
+
   get vacia(): boolean {
-    return this.dias.every((d) => !d.turnos.length);
+    return !this.semanales.length && this.dias.every((d) => !d.turnos.length);
   }
 
   get titulo(): string {

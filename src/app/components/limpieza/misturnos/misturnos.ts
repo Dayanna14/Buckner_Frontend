@@ -49,6 +49,10 @@ export class Misturnoscomponent implements OnInit {
       if (t.tipoActividad === 'LIMPIEZA' && d) {
         const m = t.fechaProgramada.slice(0, 7);
         for (const f of fechasDeEntrega(m, frecuenciaDe(zonasDeTurno(t, d)))) poner(f, { texto: 'Entrega limpieza', tipo: 'LIMPIEZA', reemplazo });
+      } else if (t.tipoActividad === 'BASURA' || t.tipoActividad === 'COMPRAS') {
+        // Toda la semana: de lunes a domingo
+        const texto = t.tipoActividad === 'BASURA' ? 'Basura' : 'Compras';
+        for (let f = this.lunesDeTurno(t); f <= t.fechaProgramada.slice(0, 10); f = this.diaSig(f)) poner(f, { texto, tipo: t.tipoActividad, reemplazo });
       } else {
         poner(t.fechaProgramada, { texto: t.tipoActividad.charAt(0) + t.tipoActividad.slice(1).toLowerCase(), tipo: t.tipoActividad, reemplazo });
       }
@@ -75,9 +79,10 @@ export class Misturnoscomponent implements OnInit {
   });
 
   readonly proximaBasura = computed(() => this.proximo('BASURA'));
-  // RF-106: el turno de basura de hoy (o uno pasado sin cumplir) se puede avisar como hecho
+  // RF-106: el turno de basura de esta semana (o uno pasado sin cumplir) se puede avisar como hecho.
+  // Es de lunes a domingo y se guarda con la fecha del domingo: vale desde el lunes de esa semana.
   readonly basuraHoy = computed(() => this.mios()
-    .filter((t) => t.tipoActividad === 'BASURA' && t.estado === 'PENDIENTE' && t.fechaProgramada <= hoyISO())
+    .filter((t) => t.tipoActividad === 'BASURA' && t.estado === 'PENDIENTE' && this.lunesDeTurno(t) <= hoyISO())
     .sort((a, b) => b.fechaProgramada.localeCompare(a.fechaProgramada))[0] ?? null);
 
   yaSaque(): void {
@@ -104,6 +109,22 @@ export class Misturnoscomponent implements OnInit {
     return this.mios().filter((t) => t.tipoActividad === tipo && t.fechaProgramada >= hoyISO()).sort((a, b) => a.fechaProgramada.localeCompare(b.fechaProgramada))[0] ?? null;
   }
 
+  esEstaSemana(t: TurnoDTO): boolean {
+    return this.lunesDeTurno(t) <= hoyISO();
+  }
+
+  diaSig(f: string): string {
+    const d = deISO(f);
+    d.setDate(d.getDate() + 1);
+    return aISO(d);
+  }
+
+  lunesDeTurno(t: TurnoDTO): string {
+    const l = deISO(t.fechaProgramada);
+    l.setDate(l.getDate() - ((l.getDay() + 6) % 7));
+    return aISO(l);
+  }
+
   semanaDe(t: TurnoDTO): string {
     const l = deISO(t.fechaProgramada);
     l.setDate(l.getDate() - ((l.getDay() + 6) % 7));
@@ -122,8 +143,13 @@ export class Misturnoscomponent implements OnInit {
         for (const f of fechasDeEntrega(t.fechaProgramada.slice(0, 7), frecuenciaDe(zonasDeTurno(t, d))))
           if (f >= hoy) r.push({ fecha: f, titulo: 'Entregar limpieza' + (zonas ? ': ' + zonas : ''), detalle: 'Sube tus fotos en RedBeca para que tu compañera la revise.' });
       } else if (t.fechaProgramada >= hoy) {
-        const titulo = t.tipoActividad === 'BASURA' ? 'Sacar la basura' : t.tipoActividad === 'COMPRAS' ? 'Compras de la semana' : t.tipoActividad.charAt(0) + t.tipoActividad.slice(1).toLowerCase();
-        r.push({ fecha: t.fechaProgramada, titulo });
+        if (t.tipoActividad === 'BASURA' || t.tipoActividad === 'COMPRAS') {
+          // Toda la semana, de lunes a domingo
+          const titulo = t.tipoActividad === 'BASURA' ? 'Sacar la basura (esta semana)' : 'Compras de la semana';
+          r.push({ fecha: this.lunesDeTurno(t), hasta: t.fechaProgramada.slice(0, 10), titulo, detalle: 'Turno de lunes a domingo.' });
+        } else {
+          r.push({ fecha: t.fechaProgramada, titulo: t.tipoActividad.charAt(0) + t.tipoActividad.slice(1).toLowerCase() });
+        }
       }
     }
     return r.sort((a, b) => a.fecha.localeCompare(b.fecha));

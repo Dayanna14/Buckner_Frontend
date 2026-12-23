@@ -13,7 +13,7 @@
   </div>
 
   @if (devuelto(); as a) {
-    <p class="nota mal dev"><mat-icon>undo</mat-icon><span><b>{{ a.apodoRegistradoPor ?? 'El administrativo' }} lo devolvió:</b> {{ a.observacion || 'sin observación.' }}</span></p>
+    <p class="nota mal dev"><mat-icon>undo</mat-icon><span><b>{{ a.apodoRegistradoPor ?? 'La administración' }} lo devolvió:</b> {{ a.observacion || 'sin observación.' }}</span></p>
   }
 
   @if (repetidos().length) {

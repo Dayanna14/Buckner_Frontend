@@ -24,7 +24,7 @@
         <datalist id="rp-lista">@for (p of activos(); track p.idProducto) { <option [value]="p.nombre"></option> }</datalist>
         @if (error()) { <div class="err"><mat-icon>error</mat-icon>{{ error() }}</div> }
         @else if (sugerencias().length) {
-          <div class="ayuda-campo sug">Sugerencias:
+          <div class="ayuda-campo sug">{{ texto.trim() ? '¿Es alguno de estos?' : 'Se están acabando:' }}
             @for (p of sugerencias(); track p.idProducto; let ult = $last) { <button type="button" class="enlace" (click)="elegir(p)">{{ p.nombre }}</button>@if (!ult) { · } }
           </div>
         }

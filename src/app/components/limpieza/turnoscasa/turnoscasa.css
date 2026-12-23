@@ -17,3 +17,9 @@
 .turno .ok { color:#2e9e6b; font-size:18px; width:18px; height:18px; }
 .cumplir { border:1px solid var(--c-borde); background:#fff; border-radius:999px; font:700 11px Nunito,sans-serif; color:var(--c-morado); padding:3px 9px; cursor:pointer; }
 .cumplir:hover { background:var(--c-morado-suave); }
+
+.dia.semana-toda { background:var(--c-fondo-suave, #f6f1fb); border-radius:12px; padding:12px; margin-bottom:6px; }
+.dia.semana-toda .nombre { font-weight:800; }
+
+.dia.semana-toda .nombre { text-transform:none; }
+.sin-cocina { margin:10px 4px 0; color:var(--c-texto-suave, #6b6385); font-size:.92rem; }

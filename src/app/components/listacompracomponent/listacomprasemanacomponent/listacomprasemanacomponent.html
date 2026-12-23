@@ -13,9 +13,9 @@
     <div class="col">
       <!-- Mi próximo turno -->
       <section class="card turno">
-        <div class="card-t"><span class="ico ver blanco"><mat-icon>shopping_cart</mat-icon></span><h2>Tu próximo turno de compras</h2></div>
+        <div class="card-t"><span class="ico ver blanco"><mat-icon>shopping_cart</mat-icon></span><h2>Tu turno de compras</h2></div>
         @if (proximoTurno; as t) {
-          <h3>{{ t.fechaProgramada <= hoy ? 'Esta semana' : 'El ' + diaLargo(t.fechaProgramada) }}</h3>
+          <h3>{{ semanaDeTurno(t) }}</h3>
           @if (companera) {
             <div class="con"><span class="av">{{ iniciales(companera) }}</span><span><b>Compras con {{ companera }}</b>
               @if (recibido > 0) { <small>Recibieron {{ soles(recibido) }} para la semana</small> }</span></div>

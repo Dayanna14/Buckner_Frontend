@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -23,7 +23,7 @@ interface Atajo { emoji: string; texto: string; modo: ModoYady; pregunta?: strin
   templateUrl: './yadycomponent.html',
   styleUrl: './yadycomponent.css',
 })
-export class Yadycomponent implements OnInit {
+export class Yadycomponent implements OnInit, OnDestroy {
   @Input() vista: 'panel' | 'pagina' = 'pagina';
   @Output() cerrar = new EventEmitter<void>();
   @ViewChild('lista') lista?: ElementRef<HTMLElement>;
@@ -44,12 +44,75 @@ export class Yadycomponent implements OnInit {
       ]
     : [
         { emoji: '🍳', texto: '¿Qué cocino hoy con lo que hay?', modo: 'CHAT' },
-        { emoji: '👩‍🍳', texto: '¿Quién cocina hoy?', modo: 'CHAT' },
+        { emoji: '🗓️', texto: '¿A quién le toca esta semana?', modo: 'CHAT' },
         { emoji: '🧽', texto: '¿Cómo limpio el baño?', modo: 'CHAT' },
         { emoji: '🛒', texto: '¿Qué falta comprar?', modo: 'CHAT' },
       ];
 
+  // ===== Voz (la trae el navegador: no usa cuentas, claves ni servidores nuestros) =====
+  // Preguntar hablando (Chrome en Android y laptop, Safari en iPhone) y escuchar la respuesta.
+  private readonly Reconocedor: any = typeof window !== 'undefined' ? ((window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition) : null;
+  readonly puedeEscuchar = !!this.Reconocedor;
+  readonly puedeLeer = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  escuchando = false;
+  leyendo: Mensaje | null = null;
+  private reconocedor: any = null;
+
   constructor(private yS: Yadyservice, private router: Router, private cdr: ChangeDetectorRef) {}
+
+  dictar(): void {
+    if (this.escuchando) { this.reconocedor?.stop(); return; }
+    const r = new this.Reconocedor();
+    r.lang = 'es-PE';
+    r.interimResults = true;
+    r.maxAlternatives = 1;
+    let final = '';
+    r.onresult = (e: any) => {
+      let parcial = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) final += e.results[i][0].transcript;
+        else parcial += e.results[i][0].transcript;
+      }
+      this.texto = (final + parcial).trim();
+      this.cdr.detectChanges();
+    };
+    r.onerror = (e: any) => {
+      this.escuchando = false;
+      if (e?.error === 'not-allowed') this.mensajes.push({ de: 'yady', texto: 'Para hablarme, permite el micrófono en tu navegador 🎤', error: true });
+      this.bajar();
+    };
+    r.onend = () => {
+      this.escuchando = false;
+      this.reconocedor = null;
+      if (this.texto.trim()) this.enviarTexto();
+      else this.cdr.detectChanges();
+    };
+    this.reconocedor = r;
+    this.escuchando = true;
+    this.texto = '';
+    this.cdr.detectChanges();
+    r.start();
+  }
+
+  leer(m: Mensaje): void {
+    const voz = window.speechSynthesis;
+    voz.cancel();
+    if (this.leyendo === m) { this.leyendo = null; return; }
+    const texto = this.lineas(m.texto).join('. ').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}✦]/gu, '');
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = 'es-PE';
+    const es = voz.getVoices().find((v) => v.lang?.toLowerCase().startsWith('es'));
+    if (es) u.voice = es;
+    u.rate = 1;
+    u.onend = () => { this.leyendo = null; this.cdr.detectChanges(); };
+    this.leyendo = m;
+    voz.speak(u);
+  }
+
+  ngOnDestroy(): void {
+    this.reconocedor?.abort?.();
+    if (this.puedeLeer) window.speechSynthesis.cancel();
+  }
 
   ngOnInit(): void {
     this.mensajes.push({

@@ -50,3 +50,6 @@ button.sw:focus-visible { outline:3px solid rgba(63,51,129,.35); outline-offset:
 .btn-inst { margin-left:auto; display:inline-flex; align-items:center; gap:6px; border:0; border-radius:99px; padding:9px 16px; background:var(--rb-boton-brillo, linear-gradient(90deg,#91d2f4,#cba2ea 50%,#ed9e6f)); color:#1d1f5a; font:800 14px Nunito,sans-serif; cursor:pointer; }
 .btn-inst mat-icon { font-size:20px; width:20px; height:20px; }
 mat-icon.mini { font-size:15px; width:15px; height:15px; vertical-align:-3px; }
+
+.fila.simple .act { flex:1; min-width:0; }
+.cada { font-style:normal; font-size:11px; font-weight:800; color:#6b52c7; background:#efe9fb; border-radius:999px; padding:2px 8px; margin-left:6px; vertical-align:middle; }

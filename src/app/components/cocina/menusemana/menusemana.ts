@@ -6,11 +6,12 @@ import { hoyISO, textoError, yoDe } from '../../usuarioscomponent/usuarias-util'
 import { Ui } from '../../../services/uiservice';
 import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 import { videoDe } from '../videos-util';
+import { Videocomponent } from '../../videocomponent/videocomponent';
 
 // Mockup 02_usuaria_07: Menú de la semana (lo que ve toda la casa cuando el menú está publicado)
 @Component({
   selector: 'app-menusemana',
-  imports: [Mascotacomponent, MatIconModule],
+  imports: [Videocomponent, Mascotacomponent, MatIconModule],
   templateUrl: './menusemana.html',
   styleUrl: './menusemana.css',
 })
@@ -82,7 +83,7 @@ export class Menusemanacomponent implements OnInit {
     for (const d of this.dias()) {
       if (!d.pm) continue;
       const v = this.video(d.pm.nombrePlato);
-      l.push(`• ${this.diaLargo(d.fecha)}: ${d.pm.nombrePlato}` + (v ? ` (receta: ${v})` : ''));
+      l.push(`• ${this.diaLargo(d.fecha)}: ${d.pm.nombrePlato}` + (v ? ` (receta: ${v.link})` : ''));
     }
     return l.join('\n');
   }

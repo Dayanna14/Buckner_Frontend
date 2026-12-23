@@ -1,0 +1,23 @@
+@if (video(); as v) {
+  <button type="button" class="ver-video" [class.chico]="chico()" (click)="abrir($event)">
+    <mat-icon>play_circle</mat-icon>Ver cómo se prepara
+  </button>
+
+  @if (abierto()) {
+    <div class="velo-video" (click)="cerrar()">
+      <div class="caja" role="dialog" aria-modal="true" [attr.aria-label]="'Cómo se prepara ' + v.plato" (click)="$event.stopPropagation()">
+        <div class="cab">
+          <div><small>Cómo se prepara</small><b>{{ v.plato }}</b></div>
+          <button type="button" class="cerrar" (click)="cerrar()" aria-label="Cerrar video"><mat-icon>close</mat-icon></button>
+        </div>
+        <div class="marco">
+          <iframe [src]="url()" title="Video de cómo se prepara {{ v.plato }}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+        <div class="pie">
+          <span>Video de <b>{{ v.canal }}</b></span>
+          <a [href]="v.link" target="_blank" rel="noopener noreferrer"><mat-icon>open_in_new</mat-icon>Abrir en YouTube</a>
+        </div>
+      </div>
+    </div>
+  }
+}

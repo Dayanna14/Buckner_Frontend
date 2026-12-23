@@ -84,8 +84,11 @@ export class Fichacomponent implements OnInit {
   errorDlg = signal<string | null>(null);
 
   ngOnInit(): void {
-    this.id = Number(this.route.snapshot.paramMap.get('id'));
-    this.cargar();
+    // Si se pasa de una ficha a otra sin salir de la pantalla, se vuelve a cargar con la nueva usuaria
+    this.route.paramMap.subscribe((p) => {
+      this.id = Number(p.get('id'));
+      this.cargar();
+    });
   }
 
   cargar(): void {
@@ -186,7 +189,7 @@ export class Fichacomponent implements OnInit {
       this.avisar('No puedes quitarte tu propio rol administrativo.', 'error');
       return;
     }
-    this.confirmar('¿Quitar este rol?', `${this.u()?.apodo} dejará de ser ${r.rol === 'ADMIN' ? 'administrativo' : r.rol.toLowerCase()}.`, 'Sí, quitar', () =>
+    this.confirmar('¿Quitar este rol?', `${this.u()?.apodo} dejará de ser ${r.rol === 'ADMIN' ? 'administradora' : r.rol.toLowerCase()}.`, 'Sí, quitar', () =>
       this.rS.delete(r.id).subscribe({
         next: () => { this.roles.update((l) => l.filter((x) => x.id !== r.id)); this.avisar('Rol quitado.', 'exito'); },
         error: (err) => this.avisar(textoError(err, 'No se pudo quitar el rol.'), 'error'),

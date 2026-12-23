@@ -5,10 +5,10 @@
     <div class="msg">
       @if (creada) {
         <h2>¡Ya casi! Solo falta <em>que te activen</em></h2>
-        <p>El administrativo revisará tu cuenta y la activará.</p>
+        <p>La administración revisará tu cuenta y la activará.</p>
       } @else {
         <h2>¡Bienvenida! Crea tu cuenta <em>en un minuto</em></h2>
-        <p>Usa tu apodo de la casa. El administrativo activará tu cuenta.</p>
+        <p>Usa tu apodo de la casa. La administración activará tu cuenta.</p>
       }
     </div>
     @if (creada) { <img class="masc" src="/img/acceso/saludo3.webp" alt="Mascota de RedBeca saludando" /> }
@@ -20,14 +20,14 @@
       <div class="card listo">
         <div class="circulo"><mat-icon>mark_email_read</mat-icon></div>
         <h1>Tu cuenta fue creada</h1>
-        <p class="s">El administrativo tiene que activarla. Cuando lo haga, podrás ingresar con tu usuario y contraseña.</p>
+        <p class="s">La administración tiene que activarla. Cuando lo haga, podrás ingresar con tu usuario y contraseña.</p>
         <a class="btn" routerLink="/login"><mat-icon>login</mat-icon>Ir a iniciar sesión</a>
         <div class="pie">Red de Residentado Juvenil · con el apoyo de Buckner Perú</div>
       </div>
     } @else {
       <form class="card ancha" [formGroup]="form" (ngSubmit)="registrar()" novalidate>
         <h1>Crear cuenta</h1>
-        <p class="s">Completa tus datos. Tu cuenta quedará pendiente hasta que el administrativo la active.</p>
+        <p class="s">Completa tus datos. Tu cuenta quedará pendiente hasta que la administración la active.</p>
 
         @if (errorMessage) {
           <div class="alerta" role="alert"><mat-icon>error</mat-icon><span><b>{{ errorMessage }}</b></span></div>

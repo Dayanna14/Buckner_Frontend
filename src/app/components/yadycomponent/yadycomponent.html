@@ -5,7 +5,7 @@
     }
     <img class="ava grande" src="img/yady/yady.svg" alt="" aria-hidden="true" />
     <div class="nombre">
-      <h2>Yady</h2>
+      @if (vista === 'pagina') { <h1>Yady</h1> } @else { <h2>Yady</h2> }
       <p><span class="en-linea"></span>Tu asistente de la casa</p>
     </div>
     @if (vista === 'panel') {
@@ -30,8 +30,8 @@
               <ul>@for (l of lineas(m.texto); track $index) { <li>{{ l }}</li> }</ul>
               @if (esAdmin) {
                 <div class="botones">
-                  <a class="btn-grad" routerLink="/limpieza" (click)="cerrar.emit()">Ver limpieza</a>
-                  <a class="btn-osc" routerLink="/compras" (click)="cerrar.emit()">Ver gastos</a>
+                  <a class="btn-grad" routerLink="/turnos" (click)="cerrar.emit()">Ver limpieza</a>
+                  <a class="btn-osc" routerLink="/gastos" (click)="cerrar.emit()">Ver gastos</a>
                 </div>
               }
             } @else if (m.modo === 'AVISO') {
@@ -42,6 +42,11 @@
               </div>
             } @else {
               @for (l of lineas(m.texto); track $index) { <p>{{ l }}</p> }
+            }
+            @if (puedeLeer && !m.error) {
+              <button type="button" class="leer" (click)="leer(m)" [attr.aria-label]="leyendo === m ? 'Dejar de leer' : 'Escuchar respuesta'">
+                <span aria-hidden="true">{{ leyendo === m ? '⏹' : '🔊' }}</span>{{ leyendo === m ? 'Parar' : 'Escuchar' }}
+              </button>
             }
           </div>
         </div>
@@ -59,7 +64,10 @@
   </div>
 
   <form class="entrada" (ngSubmit)="enviarTexto()">
-    <input [(ngModel)]="texto" name="texto" maxlength="500" placeholder="Pregúntale a Yady…" autocomplete="off" />
+    <input [(ngModel)]="texto" name="texto" maxlength="500" [placeholder]="escuchando ? 'Te escucho… habla ahora' : 'Pregúntale a Yady…'" autocomplete="off" />
+    @if (puedeEscuchar) {
+      <button type="button" class="mic" [class.on]="escuchando" (click)="dictar()" [attr.aria-label]="escuchando ? 'Dejar de escuchar' : 'Preguntar con la voz'" [attr.aria-pressed]="escuchando">🎤</button>
+    }
     <button type="submit" class="enviar" [disabled]="escribiendo || !texto.trim()" aria-label="Enviar">➤</button>
   </form>
   <p class="pie">Yady responde con lo que hay en la app. Si dudas, pregúntale a la delegada.</p>

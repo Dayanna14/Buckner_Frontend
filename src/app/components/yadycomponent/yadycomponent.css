@@ -10,7 +10,7 @@
 
 .cab { display: flex; align-items: center; gap: 12px; }
 .nombre { flex: 1; min-width: 0; }
-.nombre h2 { margin: 0; font: 700 24px 'Fraunces', serif; }
+.nombre h1, .nombre h2 { margin: 0; font: 700 24px 'Fraunces', serif; }
 .nombre p { margin: 0; color: var(--rb-gris-lunar); font-size: 13px; display: flex; align-items: center; gap: 6px; }
 .en-linea { width: 8px; height: 8px; border-radius: 50%; background: var(--rb-exito); }
 .ava { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--rb-boton-brillo); color: var(--rb-medianoche); font-size: 13px; box-shadow: 0 0 14px rgba(203, 162, 234, 0.45); }
@@ -42,7 +42,7 @@
 .escribiendo i:nth-child(3) { animation-delay: 0.3s; margin-right: 4px; }
 @keyframes salto { 50% { transform: translateY(-3px); opacity: 0.5; } }
 
-.atajos { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.atajos { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
 .atajos button { flex: none; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(203, 162, 234, 0.35); background: rgba(203, 162, 234, 0.1); color: var(--rb-niebla); font: 700 12px 'Nunito', sans-serif; cursor: pointer; }
 .atajos button:disabled, .enviar:disabled { opacity: 0.5; cursor: default; }
 .entrada { display: flex; gap: 8px; padding: 6px 6px 6px 16px; border-radius: 18px; border: 1px solid rgba(159, 179, 209, 0.3); background: rgba(5, 8, 22, 0.4); }
@@ -52,3 +52,11 @@
 
 /* Cara de Yady (ícono crema aprobado el 18/12) */
 img.ava { display:block; object-fit:cover; padding:0; background:#fbf6ef; border-radius:30%; box-shadow:0 0 14px rgba(203,162,234,.45); }
+
+/* Voz */
+.mic { width:40px; height:40px; flex:0 0 auto; border:none; border-radius:12px; background:rgba(203,162,234,.16); font-size:17px; cursor:pointer; }
+.mic.on { background:#e46b8a; animation:latido 1.1s ease-in-out infinite; }
+@keyframes latido { 0%,100% { box-shadow:0 0 0 0 rgba(228,107,138,.55); } 50% { box-shadow:0 0 0 8px rgba(228,107,138,0); } }
+.leer { display:inline-flex; align-items:center; gap:6px; margin-top:8px; padding:4px 10px; border-radius:999px; border:1px solid rgba(203,162,234,.35); background:transparent; color:var(--rb-niebla); font:700 12px 'Nunito', sans-serif; cursor:pointer; }
+.leer:hover { background:rgba(203,162,234,.12); }
+@media (prefers-reduced-motion: reduce) { .mic.on { animation:none; } }

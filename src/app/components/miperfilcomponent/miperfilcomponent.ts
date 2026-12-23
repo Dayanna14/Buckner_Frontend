@@ -1,3 +1,4 @@
+import { FRECUENCIA_ACTIVIDAD } from '../usuarioscomponent/usuarias-util';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -83,6 +84,10 @@ export class Miperfilcomponent implements OnInit {
 
   rolTexto(rol: string): string {
     return rol === 'ADMIN' ? 'ADMINISTRATIVO' : rol;
+  }
+
+  frecuencia(tipo: string) {
+    return FRECUENCIA_ACTIVIDAD[(tipo ?? '').toUpperCase()] ?? null;
   }
 
   actividadTexto(tipo: string): string {

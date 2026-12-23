@@ -40,7 +40,7 @@ export class Yadyservice {
     if (modo === 'RESUMEN') return this.resumen();
     if (modo === 'AVISO') return of(this.redactarAviso(pregunta));
     const q = this.normal(pregunta);
-    if (/(quien|a quien|le toca).*(cocin|compr|basur)|(cocin|compr|basur).*(hoy|toca)/.test(q) && !q.includes('que cocino')) return this.turnosDeHoy();
+    if (/(quien|a quien|le toca).*(cocin|compr|basur|semana)|(cocin|compr|basur).*(hoy|toca|semana)/.test(q) && !q.includes('que cocino')) return this.turnosDeHoy();
     if (/(que|q) (cocino|cocinar|preparo|hago de comer)|menu|almuerzo|comida de hoy/.test(q)) return this.queCocinar();
     if (/falta|comprar|compras|se acab|agot/.test(q)) return this.queFalta();
     if (/limpi|bano|cocina sucia|zona/.test(q)) return this.comoLimpiar(q);
@@ -53,14 +53,24 @@ export class Yadyservice {
   // ===== Consultas propias =====
 
   private turnosDeHoy(): Observable<string> {
+    // Basura y compras son turnos de toda la semana (lunes a domingo): se guardan con la fecha del domingo.
+    // Cocina es por día.
     const hoy = this.hoy();
-    return forkJoin({ t: this.tS.listarPorFechas(hoy, hoy).pipe(catchError(() => of([]))), u: this.uS.list().pipe(catchError(() => of([]))) }).pipe(
+    const [lunes, domingo] = this.semana(hoy);
+    return forkJoin({ t: this.tS.listarPorFechas(lunes, domingo).pipe(catchError(() => of([]))), u: this.uS.list().pipe(catchError(() => of([]))) }).pipe(
       map(({ t, u }) => {
-        const casa = t.filter((x) => x.tipoActividad !== 'LIMPIEZA');
-        if (!casa.length) return 'Hoy no hay turnos de cocina, compras ni basura. ¡Día libre! 🎉';
+        const vivos = t.filter((x) => x.estado !== 'CANCELADO');
         const nombre = (id: number | null) => u.find((x) => x.id === id)?.apodo ?? 'alguien';
-        const etiqueta: Record<string, string> = { COCINA: '👩‍🍳 Cocina', COMPRAS: '🛒 Compras', BASURA: '🗑️ Basura' };
-        return 'Hoy le toca:\n' + casa.map((x) => `- ${etiqueta[x.tipoActividad] ?? x.tipoActividad}: ${nombre(x.idUsuario)}`).join('\n');
+        const de = (tipo: string) => this.unir([...new Set(vivos.filter((x) => x.tipoActividad === tipo).map((x) => nombre(x.idUsuario)))]);
+        const cocina = this.unir([...new Set(vivos.filter((x) => x.tipoActividad === 'COCINA' && x.fechaProgramada.slice(0, 10) === hoy).map((x) => nombre(x.idUsuario)))]);
+        const basura = de('BASURA');
+        const compras = de('COMPRAS');
+        const l: string[] = [];
+        if (cocina) l.push(`👩‍🍳 Cocina hoy: ${cocina}`);
+        if (basura) l.push(`🗑️ Basura esta semana: ${basura}`);
+        if (compras) l.push(`🛒 Compras esta semana: ${compras}`);
+        if (!l.length) return 'Esta semana todavía no hay turnos de basura ni de compras. La administración los genera desde «Turnos de la casa».';
+        return `Del ${this.fecha(lunes)} al ${this.fecha(domingo)}:\n` + l.map((x) => `- ${x}`).join('\n');
       }),
     );
   }
@@ -121,9 +131,15 @@ export class Yadyservice {
     return this.uS.yo().pipe(
       switchMap((yo) => this.tS.listarPorUsuario(yo.id).pipe(catchError(() => of([])))),
       map((t) => {
-        const prox = t.filter((x) => x.fechaProgramada.slice(0, 10) >= hoy).sort((a, b) => a.fechaProgramada.localeCompare(b.fechaProgramada)).slice(0, 4);
+        const prox = t.filter((x) => x.estado !== 'CANCELADO' && (x.tipoActividad === 'LIMPIEZA' ? x.fechaProgramada.slice(0, 7) >= hoy.slice(0, 7) : x.fechaProgramada.slice(0, 10) >= hoy)).sort((a, b) => a.fechaProgramada.localeCompare(b.fechaProgramada)).slice(0, 4);
         if (!prox.length) return 'No tienes turnos próximos. 😌';
-        return 'Tus próximos turnos:\n' + prox.map((x) => `- ${this.fecha(x.fechaProgramada)}: ${x.tipoActividad.toLowerCase()}`).join('\n');
+        const semanal = (x: { tipoActividad: string }) => x.tipoActividad === 'BASURA' || x.tipoActividad === 'COMPRAS';
+        const mes = (f: string) => new Date(f.slice(0, 10) + 'T12:00:00').toLocaleDateString('es-PE', { month: 'long', year: 'numeric' });
+        return 'Tus próximos turnos:\n' + prox.map((x) => x.tipoActividad === 'LIMPIEZA'
+          ? `- Todo ${mes(x.fechaProgramada)}: limpieza de tu zona`
+          : semanal(x)
+          ? `- Semana del ${this.fecha(this.semana(x.fechaProgramada.slice(0, 10))[0])} al ${this.fecha(x.fechaProgramada)}: ${x.tipoActividad.toLowerCase()}`
+          : `- ${this.fecha(x.fechaProgramada)}: ${x.tipoActividad.toLowerCase()}`).join('\n');
       }),
       catchError(() => of('No pude ver tus turnos ahora. Míralos en «Mi limpieza».')),
     );
@@ -191,6 +207,16 @@ export class Yadyservice {
   private hoy(): string {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  // Lunes y domingo de la semana de una fecha (AAAA-MM-DD)
+  private semana(f: string): [string, string] {
+    const d = new Date(f + 'T12:00:00');
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    const iso = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+    const lunes = iso(d);
+    d.setDate(d.getDate() + 6);
+    return [lunes, iso(d)];
   }
 
   private fecha(f: string): string {

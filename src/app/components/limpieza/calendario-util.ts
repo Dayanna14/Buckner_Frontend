@@ -2,6 +2,7 @@
 // Se arma un archivo .ics (formato estándar y abierto): no necesita cuentas ni claves.
 export interface EventoCalendario {
   fecha: string; // AAAA-MM-DD
+  hasta?: string; // último día, para turnos de toda la semana
   titulo: string;
   detalle?: string;
 }
@@ -23,7 +24,7 @@ export function crearIcs(eventos: EventoCalendario[]): string {
       `UID:redbeca-${compacta(e.fecha)}-${i}-${e.titulo.length}@redbeca`,
       `DTSTAMP:${ahora}`,
       `DTSTART;VALUE=DATE:${compacta(e.fecha)}`,
-      `DTEND;VALUE=DATE:${diaSiguiente(e.fecha)}`,
+      `DTEND;VALUE=DATE:${diaSiguiente(e.hasta ?? e.fecha)}`,
       `SUMMARY:${esc(e.titulo)}`,
       `DESCRIPTION:${esc((e.detalle ? e.detalle + '\n' : '') + 'Turno de RedBeca')}`,
       // Recordatorio la noche anterior (20:00)

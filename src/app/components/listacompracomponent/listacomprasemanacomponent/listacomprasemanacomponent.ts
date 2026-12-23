@@ -51,6 +51,15 @@ export class Listacomprasemanacomponent implements OnInit {
   agotados = new Set<number>();
 
   proximoTurno: TurnoDTO | null = null;
+
+  // Compras es de toda la semana (lunes a domingo); el turno se guarda con la fecha del domingo
+  semanaDeTurno(t: TurnoDTO): string {
+    const lunes = sumarDias(t.fechaProgramada.slice(0, 10), -6);
+    const a = deISO(lunes); const b = deISO(t.fechaProgramada.slice(0, 10));
+    const mes = (d: Date) => d.toLocaleDateString('es-PE', { month: 'long' }).toLowerCase();
+    const rango = a.getMonth() === b.getMonth() ? `del ${a.getDate()} al ${b.getDate()} de ${mes(b)}` : `del ${a.getDate()} de ${mes(a)} al ${b.getDate()} de ${mes(b)}`;
+    return lunes <= this.hoy ? `Esta semana, ${rango}` : `Semana ${rango}`;
+  }
   companera: string = '';
   quienesCompran: string = '';
   puedoMarcar: boolean = false;

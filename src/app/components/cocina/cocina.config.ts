@@ -248,7 +248,7 @@ export function configAprobaciones(): ConfigCrud {
   let ms: MenuSemanalDTO[] = [], us: UsersListDTO[] = [];
   return {
     titulo: 'Aprobaciones',
-    subtitulo: 'Cada vez que el administrativo aprueba o devuelve un menú.',
+    subtitulo: 'Cada vez que la administración aprueba o devuelve un menú.',
     nuevoTexto: 'Nueva decisión',
     nombre: 'aprobación',
     idCampo: 'idAprobacion',

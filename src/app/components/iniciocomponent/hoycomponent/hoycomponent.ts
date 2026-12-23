@@ -1,4 +1,5 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { Videocomponent } from '../../videocomponent/videocomponent';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { catchError, forkJoin, of, switchMap } from 'rxjs';
@@ -17,7 +18,7 @@ import { EntregaDTO } from '../../../models/EntregaDTO';
 import { TurnoDTO } from '../../../models/TurnoDTO';
 import { aceptada, deISO, fechasDeEntrega, frecuenciaDe, mesISO, nombreMes, periodoDe } from '../../limpieza/limpieza-util';
 import { hoyISO } from '../../usuarioscomponent/usuarias-util';
-import { diasDeSemana, lunesDe } from '../../cocina/cocina-util';
+import { diasDeSemana, lunesDe, sumarDias } from '../../cocina/cocina-util';
 import { TIPO_PEDIDO, TIPO_RESPUESTA, idsConRol, pedidosVencidos } from '../../ayudacomponent/pedidos-util';
 import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
@@ -31,11 +32,12 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 // Inicio de usuaria y delegada (mockup «Usuaria · Inicio»): tu limpieza, lo que te toca, la comida de hoy, avisos y tu semana
 @Component({
   selector: 'app-hoycomponent',
-  imports: [Mascotacomponent, RouterLink, MatIconModule],
+  imports: [Videocomponent, Mascotacomponent, RouterLink, MatIconModule],
   templateUrl: './hoycomponent.html',
   styleUrl: './hoycomponent.css',
 })
 export class Hoycomponent implements OnInit {
+  private readonly host = inject(ElementRef<HTMLElement>);
   esDelegada: boolean = false;
   hoy: string = hoyISO();
   fechaTexto: string = '';
@@ -187,6 +189,16 @@ export class Hoycomponent implements OnInit {
     const n = this.tareas.length;
     this.resumen = n === 0 ? 'Hoy no tienes pendientes. ¡Todo al día!' : `Tienes ${n} cosa${n === 1 ? '' : 's'} por hacer. Lo demás está al día.`;
     this.cdr.detectChanges();
+    this.verHoyEnSemana();
+  }
+
+  // En el celular la semana se desliza de costado: se deja a la vista el día de hoy
+  private verHoyEnSemana(): void {
+    setTimeout(() => {
+      const caja = this.host.nativeElement.querySelector('.semana') as HTMLElement | null;
+      const hoy = caja?.querySelector('.dia.hoy') as HTMLElement | null;
+      if (caja && hoy && caja.scrollWidth > caja.clientWidth) caja.scrollLeft = Math.max(0, hoy.offsetLeft - caja.offsetLeft - 8);
+    });
   }
 
   armarTareas(d: DatosLimpieza | null): Tarea[] {
@@ -212,6 +224,11 @@ export class Hoycomponent implements OnInit {
     for (const t of misTurnos(d).filter((x) => x.estado === 'PENDIENTE' && x.fechaProgramada >= this.hoy && x.fechaProgramada <= fin)) {
       const i = info[t.tipoActividad];
       if (!i) continue;
+      if (t.tipoActividad === 'BASURA' || t.tipoActividad === 'COMPRAS') {
+        // Turno de toda la semana (lunes a domingo), guardado con la fecha del domingo
+        r.push({ ...i, detalle: `Toda la semana · hasta el dom ${deISO(t.fechaProgramada).getDate()}`, chip: 'Semana', chipColor: 'c-mor' });
+        continue;
+      }
       const esHoy = t.fechaProgramada === this.hoy;
       r.push({ ...i, detalle: this.fechaLarga(t.fechaProgramada), chip: esHoy ? 'Hoy' : DIAS[deISO(t.fechaProgramada).getDay()], chipColor: esHoy ? 'c-mor' : 'c-gris' });
     }
@@ -222,6 +239,10 @@ export class Hoycomponent implements OnInit {
     return r;
   }
 
+  get semanaLibre(): boolean {
+    return this.semana.every((d) => !d.etiquetas.length);
+  }
+
   armarSemana(d: DatosLimpieza | null): Dia[] {
     const mios = d ? misTurnos(d) : [];
     const etiquetas: Record<string, { texto: string; color: string }> = {
@@ -230,7 +251,12 @@ export class Hoycomponent implements OnInit {
     return diasDeSemana(lunesDe()).map((f) => {
       const dia = deISO(f);
       const et: { texto: string; color: string }[] = [];
-      for (const t of mios) if (t.fechaProgramada === f && etiquetas[t.tipoActividad]) et.push(etiquetas[t.tipoActividad]);
+      for (const t of mios) {
+        if (!etiquetas[t.tipoActividad] || t.estado === 'CANCELADO') continue;
+        // Basura y compras van todos los días de su semana; cocina solo su día
+        const semanal = t.tipoActividad === 'BASURA' || t.tipoActividad === 'COMPRAS';
+        if (semanal ? (f <= t.fechaProgramada && f >= sumarDias(t.fechaProgramada, -6)) : t.fechaProgramada === f) et.push(etiquetas[t.tipoActividad]);
+      }
       if (this.turno && f === this.fechaLimite && this.paso !== 'lista') et.push({ texto: 'Limpieza', color: 'c-dur' });
       if (this.porRevisar.some((e) => (e.fechaLimiteRevision ?? '').slice(0, 10) === f)) et.push({ texto: 'Revisar', color: 'c-mor' });
       if (this.avisos.some((a) => a.tipo === 'REUNION' && this.diaReunion(a) === f)) et.push({ texto: 'Reunión', color: 'c-oro' });

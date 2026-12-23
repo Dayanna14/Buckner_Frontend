@@ -31,7 +31,7 @@
       </section>
 
       <section class="c">
-        <div class="ch"><span class="ico dur"><mat-icon>no_food</mat-icon></span><div><h3>Mis restricciones</h3><p class="sub">Las registra el administrativo</p></div></div>
+        <div class="ch"><span class="ico dur"><mat-icon>no_food</mat-icon></span><div><h3>Mis restricciones</h3><p class="sub">Las registra la administración</p></div></div>
         @for (r of restricciones; track r.idRestriccion) {
           <div class="fila">
             <span class="ico dur"><mat-icon>water_drop</mat-icon></span>
@@ -47,7 +47,8 @@
         <div class="ch"><span class="ico lav"><mat-icon>volunteer_activism</mat-icon></span><div><h3>Mis actividades</h3><p class="sub">En qué turnos participas</p></div></div>
         @for (a of actividades; track a.idParticipacion) {
           <div class="fila simple">
-            <b>{{ actividadTexto(a.tipoActividad) }}</b>
+            <div class="act"><b>{{ actividadTexto(a.tipoActividad) }} @if (frecuencia(a.tipoActividad); as f) {<em class="cada">{{ f.cada }}</em>}</b>
+              @if (frecuencia(a.tipoActividad); as f) {<small>{{ f.detalle }}</small>}</div>
             <span class="tag" [class.ok]="a.activa" [class.off]="!a.activa">{{ a.activa ? 'ACTIVA' : 'PAUSADA' }}</span>
           </div>
         } @empty {

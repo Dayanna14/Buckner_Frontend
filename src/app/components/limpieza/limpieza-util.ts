@@ -71,6 +71,23 @@ export function fechaLarga(v: string | null | undefined): string {
   if (!v) return '—';
   return deISO(v).toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' });
 }
+// Cuándo es un turno, según su frecuencia:
+// limpieza = todo el mes · basura y compras = toda la semana (lunes a domingo, se guarda el domingo) · cocina = ese día
+export function periodoTurno(t: { tipoActividad: string; fechaProgramada: string } | null | undefined, corto = false): string {
+  if (!t?.fechaProgramada) return '—';
+  const f = t.fechaProgramada.slice(0, 10);
+  if (t.tipoActividad === 'LIMPIEZA') return (corto ? '' : 'todo ') + nombreMes(f.slice(0, 7)).toLowerCase();
+  if (t.tipoActividad === 'BASURA' || t.tipoActividad === 'COMPRAS') {
+    const dom = deISO(f);
+    const lun = new Date(dom); lun.setDate(dom.getDate() - 6);
+    const mes = (d: Date) => d.toLocaleDateString('es-PE', { month: corto ? 'short' : 'long' }).replace('.', '').toLowerCase();
+    return lun.getMonth() === dom.getMonth()
+      ? `semana del ${lun.getDate()} al ${dom.getDate()} de ${mes(dom)}`
+      : `semana del ${lun.getDate()} de ${mes(lun)} al ${dom.getDate()} de ${mes(dom)}`;
+  }
+  return corto ? deISO(f).toLocaleDateString('es-PE', { weekday: 'short', day: 'numeric', month: 'short' }) : fechaLarga(f);
+}
+
 export function fechaHora(v: string | null | undefined): string {
   if (!v) return '—';
   const d = new Date(v);

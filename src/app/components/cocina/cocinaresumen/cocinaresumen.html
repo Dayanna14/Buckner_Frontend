@@ -44,7 +44,7 @@
         <div class="tarj-t"><span class="ico"><mat-icon>event_repeat</mat-icon></span><h2>Turnos de la semana</h2><a class="enl" routerLink="/turnos/casa">Ver todos</a></div>
         @for (t of turnos; track t.idTurno) {
           <div class="fila-m">
-            <span class="txt"><strong>{{ apodo(t.idUsuario) }}</strong><small>{{ dia(t.fechaProgramada) }}</small></span>
+            <span class="txt"><strong>{{ apodo(t.idUsuario) }}</strong><small>{{ t.tipoActividad === 'COCINA' ? dia(t.fechaProgramada) : 'Toda la semana' }}</small></span>
             <span class="chip-m" [class.naranja]="t.tipoActividad === 'COMPRAS'" [class.morado]="t.tipoActividad !== 'COMPRAS'">{{ nombreAct[t.tipoActividad] || t.tipoActividad }}</span>
           </div>
         } @empty {

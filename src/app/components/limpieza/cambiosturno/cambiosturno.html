@@ -14,11 +14,11 @@
       <div class="sel-turno">
         @if (turnoSel(); as t) {
           <span class="ico rev"><mat-icon>{{ t.tipoActividad === 'BASURA' ? 'delete' : t.tipoActividad === 'COMPRAS' ? 'shopping_cart' : t.tipoActividad === 'COCINA' ? 'restaurant' : 'cleaning_services' }}</mat-icon></span>
-          <div><b>{{ tipo(t) }} · {{ fechaLarga(t.fechaProgramada) }}</b><small>Asignado a {{ apodo(t.idUsuario) }}</small></div>
+          <div><b>{{ tipo(t) }} · {{ periodo(t) }}</b><small>Asignado a {{ apodo(t.idUsuario) }}</small></div>
         }
         <select id="turno" class="in" [class.cubre]="turnoSel()" [value]="idTurno() ?? ''" (change)="elegirTurno($any($event.target).value)">
           <option value="">Elige un turno…</option>
-          @for (t of proximos(); track t.idTurno) { <option [value]="t.idTurno">{{ tipo(t) }} · {{ fechaCorta(t.fechaProgramada) }} · {{ apodo(t.idUsuario) }}</option> }
+          @for (t of proximos(); track t.idTurno) { <option [value]="t.idTurno">{{ tipo(t) }} · {{ periodo(t, true) }} · {{ apodo(t.idUsuario) }}</option> }
         </select>
       </div>
 
@@ -56,7 +56,7 @@
           <span class="ico rev"><mat-icon>swap_horiz</mat-icon></span>
           <div class="tx">
             <b>{{ titular(c) }}@if (c.apodoSustituta) { → {{ c.apodoSustituta }} }</b>
-            <small>{{ tipo(turnoDe(c)) }} · {{ fechaCorta(turnoDe(c)?.fechaProgramada) }}@if (c.apodoAutorizadoPor) { · decidió {{ c.apodoAutorizadoPor }} }</small>
+            <small>{{ tipo(turnoDe(c)) }} · {{ periodo(turnoDe(c), true) }}@if (c.apodoAutorizadoPor) { · decidió {{ c.apodoAutorizadoPor }} }</small>
             <small class="mot">{{ c.motivo }}</small>
           </div>
           <div class="acc">

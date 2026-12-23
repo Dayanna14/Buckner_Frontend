@@ -23,18 +23,16 @@ import { PlatoDelMenuDTO } from '../../../models/PlatoDelMenuDTO';
 import { Choques, PROTEINAS, cant, iconoProteina } from '../cocina-util';
 import { hoyISO, textoError } from '../../usuarioscomponent/usuarias-util';
 import { Ui } from '../../../services/uiservice';
-import { videoDe } from '../videos-util';
+import { Videocomponent } from '../../videocomponent/videocomponent';
 
 // Mockup 03_delegada_04: Platos y recetas (cada cambio de receta es una versión nueva)
 @Component({
   selector: 'app-platosrecetas',
-  imports: [FormsModule, MatIconModule, MatTooltipModule, MatDialogModule, Pestanascomponent],
+  imports: [Videocomponent, FormsModule, MatIconModule, MatTooltipModule, MatDialogModule, Pestanascomponent],
   templateUrl: './platosrecetas.html',
   styleUrl: './platosrecetas.css',
 })
 export class Platosrecetascomponent implements OnInit {
-  // Link al video de cómo se prepara (si el plato tiene)
-  readonly video = videoDe;
   private readonly pS = inject(Platosservice);
   private readonly vS = inject(Versionesservice);
   private readonly iS = inject(Ingredientesservice);

@@ -9,6 +9,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth-interceptor';
 import { cargaInterceptor } from './core/interceptors/carga-interceptor';
+import { cacheInterceptor } from './core/interceptors/cache-interceptor';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { PaginadorEs } from './core/paginador-es';
 
@@ -21,7 +22,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     // Animaciones que usa ngx-charts (gráficos del Resumen)
     provideAnimationsAsync(),
-    provideHttpClient(withFetch(), withInterceptors([cargaInterceptor, authInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors([cacheInterceptor, cargaInterceptor, authInterceptor])),
     // Fechas en formato DD/MM/AAAA (Perú) en todos los datepicker
     provideNativeDateAdapter(),
     { provide: MAT_DATE_LOCALE, useValue: 'es-PE' },

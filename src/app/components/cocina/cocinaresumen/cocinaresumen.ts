@@ -72,7 +72,7 @@ export class Cocinaresumencomponent implements OnInit {
         .reduce((s, x) => s + Math.max(0, Number(x.montoRecibido ?? 0) - Number(x.total)), 0);
       this.entregado = r.dinero.filter((x) => enSemana(x.fecha)).reduce((s, x) => s + Number(x.monto), 0);
       this.vueltos = r.vueltos.length;
-      this.turnos = r.turnos.filter((t) => t.tipoActividad !== 'LIMPIEZA').sort((a, b) => a.fechaProgramada.localeCompare(b.fechaProgramada)).slice(0, 5);
+      this.turnos = r.turnos.filter((t) => t.tipoActividad !== 'LIMPIEZA').sort((a, b) => a.tipoActividad.localeCompare(b.tipoActividad) || a.fechaProgramada.localeCompare(b.fechaProgramada)).slice(0, 6);
       this.faltan = r.faltan.slice(0, 4);
       this.usuarias = r.usuarias;
       this.cargando = false;

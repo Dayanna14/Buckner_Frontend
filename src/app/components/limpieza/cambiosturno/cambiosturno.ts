@@ -12,7 +12,7 @@ import { TurnoDTO } from '../../../models/TurnoDTO';
 import { UsersListDTO } from '../../../models/UsersListDTO';
 import { ParticipacionActividadDTO } from '../../../models/ParticipacionActividadDTO';
 import { apodoDe, hoyISO, iniciales, textoError, yoDe } from '../../usuarioscomponent/usuarias-util';
-import { TIPOS_TURNO, chipExcepcion, fechaLarga, deISO, ahoraLocal } from '../limpieza-util';
+import { TIPOS_TURNO, chipExcepcion, fechaLarga, deISO, ahoraLocal, periodoTurno } from '../limpieza-util';
 import { pasarTurnoA, titularDe } from '../turnos.config';
 import { Notificacionesservice } from '../../../services/notificacionesservice';
 import { Ui } from '../../../services/uiservice';
@@ -38,6 +38,7 @@ export class Cambiosturnocomponent implements OnInit {
   readonly iniciales = iniciales;
   readonly chip = chipExcepcion;
   readonly fechaLarga = fechaLarga;
+  readonly periodo = periodoTurno;
 
   cargando = signal(true);
   cambios = signal<ExcepcionTurnoDTO[]>([]);
@@ -97,7 +98,7 @@ export class Cambiosturnocomponent implements OnInit {
   }
 
   private etiqueta(t: TurnoDTO | undefined): string {
-    return t ? `${this.tipo(t).toLowerCase()} del ${this.fechaCorta(t.fechaProgramada)}` : 'un turno';
+    return t ? `${this.tipo(t).toLowerCase()} (${periodoTurno(t, true)})` : 'un turno';
   }
 
   turnoDe(c: ExcepcionTurnoDTO): TurnoDTO | undefined {
@@ -114,7 +115,7 @@ export class Cambiosturnocomponent implements OnInit {
     if (!t) return '';
     const sig = this.turnos().filter((x) => x.idUsuario === u.id && x.tipoActividad === t.tipoActividad && x.fechaProgramada > t.fechaProgramada)
       .sort((a, b) => a.fechaProgramada.localeCompare(b.fechaProgramada))[0];
-    return sig ? `Su próximo turno de ${this.tipo(t).toLowerCase()} es el ${fechaLarga(sig.fechaProgramada)}` : `No tiene otro turno de ${this.tipo(t).toLowerCase()} programado`;
+    return sig ? `Su próximo turno de ${this.tipo(t).toLowerCase()}: ${periodoTurno(sig)}` : `No tiene otro turno de ${this.tipo(t).toLowerCase()} programado`;
   }
 
   elegirTurno(v: string): void {

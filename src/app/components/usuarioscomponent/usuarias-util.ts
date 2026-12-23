@@ -65,6 +65,13 @@ export const PASOS_INDUCCION = [
 
 export const ACTIVIDADES = ['LIMPIEZA', 'COCINA', 'COMPRAS', 'BASURA'];
 export const NOMBRE_ACTIVIDAD: Record<string, string> = { LIMPIEZA: 'Limpieza', COCINA: 'Cocina', COMPRAS: 'Compras', BASURA: 'Basura' };
+// Cada cuánto toca cada actividad y qué significa estar a cargo
+export const FRECUENCIA_ACTIVIDAD: Record<string, { cada: string; detalle: string }> = {
+  LIMPIEZA: { cada: 'Mensual', detalle: 'Te encargas de una zona de la casa todo el mes.' },
+  COMPRAS: { cada: 'Semanal', detalle: 'Te encargas de las compras toda la semana, de lunes a domingo.' },
+  BASURA: { cada: 'Semanal', detalle: 'Te encargas de sacar la basura toda la semana, de lunes a domingo.' },
+  COCINA: { cada: 'Diaria', detalle: 'Cocinas el día que te toca, según el menú de la semana.' },
+};
 
 // Mensaje del backend (BusinessException, @Valid) o uno por defecto
 export function textoError(err: any, porDefecto: string): string {

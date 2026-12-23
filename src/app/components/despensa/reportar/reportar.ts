@@ -19,6 +19,8 @@ import { Ui } from '../../../services/uiservice';
 import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 // Mockup 02_usuaria_10: Reportar despensa (avisarle a la delegada que algo se acabó)
+const sinTildes = (s: string) => (s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
 @Component({
   selector: 'app-reportar',
   imports: [Mascotacomponent, FormsModule, MatIconModule],
@@ -49,7 +51,14 @@ export class Reportarcomponent implements OnInit {
 
   readonly yo = computed(() => yoDe(this.usuarias()));
   readonly activos = computed(() => this.productos().filter((p) => p.activo).sort((a, b) => a.nombre.localeCompare(b.nombre)));
-  readonly sugerencias = computed(() => this.activos().filter((p) => porAgotarse(p)).slice(0, 3));
+  // Sugerencias: lo que coincide con lo que escribe; si no escribió nada, lo que se está acabando primero
+  sugerencias(): ProductoDTO[] {
+    const q = sinTildes(this.texto);
+    const lista = q
+      ? this.activos().filter((p) => sinTildes(p.nombre).includes(q))
+      : this.activos().filter((p) => porAgotarse(p)).sort((a, b) => a.stockEstimado - b.stockEstimado || a.nombre.localeCompare(b.nombre));
+    return lista.slice(0, 4);
+  }
   readonly mios = computed(() => this.reportes().filter((r) => r.idUsuario === this.yo()?.id)
     .sort((a, b) => b.fecha.localeCompare(a.fecha) || (b.idReporte ?? 0) - (a.idReporte ?? 0)).slice(0, 10));
 
@@ -73,8 +82,10 @@ export class Reportarcomponent implements OnInit {
   }
 
   enviar(): void {
-    const n = this.texto.trim().toLowerCase();
-    const p = this.activos().find((x) => x.nombre.trim().toLowerCase() === n);
+    const n = sinTildes(this.texto);
+    // Acepta el nombre sin tildes ni mayúsculas, o el único producto que coincide con lo escrito
+    const parecidos = n ? this.activos().filter((x) => sinTildes(x.nombre).includes(n)) : [];
+    const p = this.activos().find((x) => sinTildes(x.nombre) === n) ?? (parecidos.length === 1 ? parecidos[0] : undefined);
     const yo = this.yo();
     if (!n) { this.error.set('Escribe o elige el producto.'); return; }
     if (!p) { this.error.set('Ese producto no está en la despensa. Elige uno de la lista.'); return; }

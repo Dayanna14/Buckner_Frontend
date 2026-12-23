@@ -66,7 +66,8 @@ textarea.in { resize:vertical; min-height:90px; }
 .heroe .mascota { position:absolute; right:12px; bottom:0; width:140px; opacity:.95; }
 .plato { background:#fdf3ea; border-radius:14px; padding:14px 16px; }
 .plato b { display:block; font-weight:800; }
-.plato small { color:#5b5f86; }
+.plato small { display:block; color:#5b5f86; }
+.plato .ver-video { margin-top:10px; }
 .aviso { display:flex; align-items:center; gap:12px; padding:10px 2px; text-decoration:none; color:inherit; border-bottom:1px solid #f0edf8; }
 .aviso:last-child { border-bottom:0; }
 .aviso .txt { flex:1; }
@@ -83,7 +84,9 @@ textarea.in { resize:vertical; min-height:90px; }
 .respuesta span { flex:1; }
 .respuesta .btn { padding:8px 14px; font-size:13px; }
 @media (max-width:1023px) {
-  .semana { grid-template-columns:repeat(7,minmax(64px,1fr)); overflow-x:auto; padding-bottom:4px; }
+  .semana { grid-template-columns:repeat(7,minmax(64px,1fr)); overflow-x:auto; padding-bottom:4px; scrollbar-width:none; scroll-snap-type:x proximity; -webkit-mask-image:linear-gradient(90deg,#000 90%,transparent); mask-image:linear-gradient(90deg,#000 90%,transparent); }
+  .semana::-webkit-scrollbar { display:none; }
+  .semana .dia { scroll-snap-align:start; }
   .heroe { min-height:0; }
   .heroe .mascota { width:100px; }
 }
@@ -119,3 +122,23 @@ textarea.in { resize:vertical; min-height:90px; }
 .instalar-app { align-items:center; margin-bottom:16px; }
 .instalar-app span { flex:1; }
 .cerrar-i { border:0; background:none; color:inherit; cursor:pointer; padding:4px; display:grid; place-items:center; }
+
+/* Mientras carga: líneas grises en lugar de textos que todavía no se saben */
+.esqueleto { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+.esqueleto i { display:block; border-radius:10px; background:linear-gradient(90deg, rgba(120,100,170,.10), rgba(120,100,170,.22), rgba(120,100,170,.10)); background-size:200% 100%; animation:brillo 1.2s ease-in-out infinite; }
+.esqueleto.claro i { background:linear-gradient(90deg, rgba(255,255,255,.12), rgba(255,255,255,.26), rgba(255,255,255,.12)); background-size:200% 100%; }
+.esqueleto .l1 { height:30px; width:60%; }
+.esqueleto .l2 { height:14px; width:85%; }
+.esqueleto .l3 { height:14px; width:45%; }
+.esqueleto .fila-e { height:62px; }
+@keyframes brillo { 0% { background-position:100% 0; } 100% { background-position:-100% 0; } }
+@media (prefers-reduced-motion: reduce) { .esqueleto i { animation:none; } }
+
+/* Cierre de "Lo que te toca" cuando hay pocas cosas */
+.al-dia { margin-top:auto; padding-top:14px; display:flex; align-items:center; gap:12px; color:var(--c-texto-suave, #6b6385); font-size:.9rem; }
+.al-dia app-mascotacomponent { flex:0 0 auto; }
+
+/* Semana sin turnos */
+.semana-libre { display:flex; align-items:center; gap:8px; margin:14px 0 0; color:var(--c-texto-suave, #6b6385); font-size:.92rem; }
+.semana-libre mat-icon { font-size:20px; width:20px; height:20px; color:#7c5cc4; }
+.card { display:flex; flex-direction:column; }

@@ -27,7 +27,9 @@
   <!-- Tu limpieza -->
   <section class="heroe">
     <span class="etq"><mat-icon>cleaning_services</mat-icon>TU LIMPIEZA DE {{ mesTexto }}</span>
-    @if (turno) {
+    @if (cargando) {
+      <div class="esqueleto claro"><i class="l1"></i><i class="l2"></i><i class="l3"></i></div>
+    } @else if (turno) {
       <h2>{{ nombreZona }}</h2>
       <p>{{ textoLimpieza }}</p>
       <div class="pasos">
@@ -60,6 +62,9 @@
   <!-- Lo que te toca -->
   <section class="card">
     <div class="card-t"><span class="ico"><mat-icon>task_alt</mat-icon></span><h2>Lo que te toca</h2></div>
+    @if (cargando) {
+      <div class="esqueleto"><i class="fila-e"></i><i class="fila-e"></i></div>
+    } @else {
     @for (t of tareas; track $index) {
       <a class="fila" [routerLink]="t.link">
         <span class="ico" [class]="'ico ' + t.color"><mat-icon>{{ t.icono }}</mat-icon></span>
@@ -68,7 +73,11 @@
         <mat-icon class="flecha">chevron_right</mat-icon>
       </a>
     } @empty {
-      <div class="vacio"><app-mascotacomponent accion="saludo" [alto]="90"></app-mascotacomponent>{{ cargando ? 'Cargando…' : 'No tienes nada pendiente. ¡Bien hecho!' }}</div>
+      <div class="vacio"><app-mascotacomponent accion="saludo" [alto]="90"></app-mascotacomponent>No tienes nada pendiente. ¡Bien hecho!</div>
+    }
+    @if (tareas.length) {
+      <div class="al-dia"><app-mascotacomponent accion="saludo" [alto]="70"></app-mascotacomponent><span>Eso es todo por ahora. Lo demás está al día ✨</span></div>
+    }
     }
   </section>
 
@@ -76,7 +85,7 @@
   <section class="card">
     <div class="card-t"><span class="ico dur"><mat-icon>restaurant</mat-icon></span><h2>Hoy se come</h2><a routerLink="/cocina/menu">Ver menú</a></div>
     @if (platoHoy) {
-      <div class="plato"><b>{{ platoHoy }}</b><small>Almuerzo</small></div>
+      <div class="plato"><b>{{ platoHoy }}</b><small>Almuerzo</small><app-videocomponent [plato]="platoHoy" [chico]="true"></app-videocomponent></div>
     } @else {
       <div class="vacio">Todavía no hay menú publicado para hoy.</div>
     }
@@ -107,5 +116,8 @@
         </div>
       }
     </div>
+    @if (!cargando && semanaLibre) {
+      <p class="semana-libre"><mat-icon>event_available</mat-icon>Esta semana no tienes turnos de cocina, basura ni compras.</p>
+    }
   </section>
 </div>

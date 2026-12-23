@@ -588,10 +588,23 @@ app-mascotacomponent.escena { margin-left:auto; flex:none; align-self:flex-end; 
 }
 
 /* Botón "Ver cómo se prepara" (video del plato) */
-.ver-video { display:inline-flex; align-items:center; gap:6px; margin-top:8px; padding:7px 14px; border-radius:99px; background:#1d1f5a; color:#fff; font:800 13px Nunito,sans-serif; text-decoration:none; }
+.ver-video { display:inline-flex; align-items:center; gap:6px; margin-top:8px; padding:7px 14px; border-radius:99px; background:#1d1f5a; color:#fff; font:800 13px Nunito,sans-serif; text-decoration:none; border:0; cursor:pointer; }
 .ver-video:hover { background:#3f3381; }
 .ver-video .mat-icon, .ver-video mat-icon { font-size:18px; width:18px; height:18px; color:#f2c38b; }
+.ver-video.chico { margin-top:6px; padding:5px 11px; font-size:12px; }
 /* En pantallas angostas el título se encoge para que la mascota quede a su lado y no debajo */
 .top:has(> app-mascotacomponent.escena) > div:first-child { flex:1 1 0; min-width:0; }
 .top > app-mascotacomponent.escena { order:1; }
 .top > .der { order:2; }
+
+/* ===== Pantallas táctiles: área para el dedo de al menos ~44px ===== */
+/* El botón se ve igual; solo crece la zona que recibe el toque (invisible). */
+@media (pointer: coarse) {
+  .ib, .sw, .enlace, .btn-hecho, .ver-video.chico, .ojo { position:relative; }
+  .ib::before, .sw::before, .enlace::before, .btn-hecho::before, .ver-video.chico::before, .ojo::before { content:''; position:absolute; inset:-9px; }
+  .enlace::before { inset:-12px -4px; }
+}
+
+/* Listas que se deslizan de costado: sin barra fea, con sombra que avisa que hay más */
+.atajos, .semana-scroll { scrollbar-width:none; }
+.atajos::-webkit-scrollbar, .semana-scroll::-webkit-scrollbar { display:none; }

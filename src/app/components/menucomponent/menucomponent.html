@@ -10,7 +10,7 @@
       <a class="opcion" [routerLink]="op.ruta" [class.activa]="esActiva(op)" [attr.aria-current]="esActiva(op) ? 'page' : null">
         <mat-icon aria-hidden="true">{{ op.icono }}</mat-icon>
         <span class="texto">{{ op.texto }}</span>
-        @if (contador()[op.ruta]) { <span class="contador">{{ contador()[op.ruta] }}</span> }
+        @if (contador()[op.ruta]) { <span class="contador">{{ contador()[op.ruta] > 9 ? '9+' : contador()[op.ruta] }}</span> }
       </a>
     }
 
@@ -20,7 +20,7 @@
         <a class="opcion" [routerLink]="op.ruta" [class.activa]="esActiva(op)" [attr.aria-current]="esActiva(op) ? 'page' : null">
           <mat-icon aria-hidden="true">{{ op.icono }}</mat-icon>
           <span class="texto">{{ op.texto }}</span>
-          @if (contador()[op.ruta]) { <span class="contador">{{ contador()[op.ruta] }}</span> }
+          @if (contador()[op.ruta]) { <span class="contador">{{ contador()[op.ruta] > 9 ? '9+' : contador()[op.ruta] }}</span> }
         </a>
       }
     }

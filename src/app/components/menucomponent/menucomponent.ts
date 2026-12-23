@@ -175,7 +175,7 @@ export class Menucomponent implements OnInit {
     }
     if (this.esDelegada) {
       this.pS.list().subscribe({
-        next: (l) => this.poner('/cocina/armar', l.filter((p) => p.activo && porAgotarse(p)).length),
+        next: (l) => this.poner('/cocina/armar', l.filter((p) => p.activo && (p.stockMinimo != null || !!p.consumoDiario) && porAgotarse(p)).length),
         error: () => {},
       });
     }

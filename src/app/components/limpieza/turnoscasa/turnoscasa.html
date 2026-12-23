@@ -30,6 +30,22 @@
         <button class="btn-m chico" [disabled]="generando" (click)="generar()"><mat-icon>play_arrow</mat-icon>{{ generando ? 'Generando…' : 'Generarlos ahora' }}</button>
       </div>
     } @else {
+      @if (semanales.length) {
+        <div class="dia semana-toda">
+          <span class="nombre">Toda la semana</span>
+          <div class="turnos">
+            @for (t of semanales; track t.idTurno) {
+              <span class="turno"><span class="chip-m" [class.naranja]="t.tipoActividad === 'COMPRAS'" [class.morado]="t.tipoActividad === 'BASURA'">{{ nombreAct[t.tipoActividad] || t.tipoActividad }}</span>{{ apodo(t.idUsuario) }}
+                @if (t.estado === 'CUMPLIDO') { <mat-icon class="ok" title="Cumplido">check_circle</mat-icon> }
+                @else if (puedeCumplir(t)) { <button type="button" class="cumplir" (click)="cumplido(t)" title="Marcar como cumplido">Cumplido</button> }
+              </span>
+            }
+          </div>
+        </div>
+      }
+      @if (!hayCocina) {
+        @if (filtro === 'TODOS' || filtro === 'COCINA') { <p class="sin-cocina">Cocina no tiene turnos por día esta semana.</p> }
+      } @else {
       @for (d of dias; track d.fecha) {
         <div class="dia">
           <span class="nombre">{{ nombreDia(d.fecha) }}</span>
@@ -37,13 +53,14 @@
             @for (t of d.turnos; track t.idTurno) {
               <span class="turno"><span class="chip-m" [class.naranja]="t.tipoActividad === 'COMPRAS'" [class.verde]="t.tipoActividad === 'COCINA'" [class.morado]="t.tipoActividad === 'BASURA'">{{ nombreAct[t.tipoActividad] || t.tipoActividad }}</span>{{ apodo(t.idUsuario) }}
                 @if (t.estado === 'CUMPLIDO') { <mat-icon class="ok" title="Cumplido">check_circle</mat-icon> }
-                @else if (t.fechaProgramada <= hoy && t.tipoActividad !== 'COCINA') { <button type="button" class="cumplir" (click)="cumplido(t)" title="Marcar como cumplido">Cumplido</button> }
+                @else if (puedeCumplir(t)) { <button type="button" class="cumplir" (click)="cumplido(t)" title="Marcar como cumplido">Cumplido</button> }
               </span>
             } @empty {
               <span class="libre">Libre</span>
             }
           </div>
         </div>
+      }
       }
     }
   </section>
