@@ -16,11 +16,12 @@ import { Roleservice } from '../../../services/roleservice';
 import { Usersservice } from '../../../services/usersservice';
 import { Ui } from '../../../services/uiservice';
 import { TIPO_PEDIDO, TIPO_RESPUESTA, idsConRol, leerPedido } from '../../ayudacomponent/pedidos-util';
+import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 // Avisos y turnos (delegada): pedidos de las chicas, sus avisos y los cambios de turno
 @Component({
   selector: 'app-avisolistcomponent',
-  imports: [DatePipe, FormsModule, RouterLink, MatIconModule],
+  imports: [Mascotacomponent, DatePipe, FormsModule, RouterLink, MatIconModule],
   templateUrl: './avisolistcomponent.html',
   styleUrl: './avisolistcomponent.css',
 })

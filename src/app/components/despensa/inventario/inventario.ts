@@ -22,6 +22,7 @@ import { cant, num, porAgotarse } from '../../cocina/cocina-util';
 import { mesISO, nombreMes, fechaLarga } from '../../limpieza/limpieza-util';
 import { hoyISO, textoError, yoDe } from '../../usuarioscomponent/usuarias-util';
 import { Ui } from '../../../services/uiservice';
+import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 interface FilaInv { p: ProductoDTO; inicial: number; usado: number; queda: number; bajo: boolean }
 interface FilaConteo { p: ProductoDTO; contado: number | null; detalle: InventarioDetalleDTO | null }
@@ -29,7 +30,7 @@ interface FilaConteo { p: ProductoDTO; contado: number | null; detalle: Inventar
 // Mockup 03_delegada_06: Inventario del mes (cuánto hay, qué se usó y qué se está acabando) + conteo mensual
 @Component({
   selector: 'app-inventario',
-  imports: [RouterLink, FormsModule, MatIconModule, MatTooltipModule, MatDialogModule],
+  imports: [Mascotacomponent, RouterLink, FormsModule, MatIconModule, MatTooltipModule, MatDialogModule],
   templateUrl: './inventario.html',
   styleUrl: './inventario.css',
 })

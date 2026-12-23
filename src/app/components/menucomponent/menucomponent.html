@@ -74,7 +74,7 @@
 <!-- ===== Yady: botón flotante ===== -->
 @if (!url().startsWith('/yady')) {
   <button type="button" class="yady-boton" (click)="abrirYady()" [attr.aria-label]="t.yady">
-    <span class="yady-avatar" aria-hidden="true">✦</span>
+    <img class="yady-avatar" src="img/yady/yady.svg" alt="" aria-hidden="true" />
     <span class="yady-texto">{{ t.yady }}</span>
   </button>
 }

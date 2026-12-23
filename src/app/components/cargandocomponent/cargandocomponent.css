@@ -1,0 +1,11 @@
+.cargando {
+  position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+  z-index:1200; display:flex; align-items:flex-end; gap:12px; max-width:min(420px, calc(100vw - 24px));
+  padding:8px 18px 8px 10px; border-radius:20px; background:#fff; color:#1d1f5a;
+  box-shadow:0 10px 30px rgba(10,28,61,.22); animation:entra .25s ease-out;
+}
+.txt { display:flex; flex-direction:column; gap:2px; padding-bottom:10px; font-size:14px; }
+.txt small { color:#5b5f86; font-size:12.5px; line-height:1.35; }
+@keyframes entra { from { opacity:0; transform:translate(-50%, 10px); } to { opacity:1; transform:translate(-50%, 0); } }
+@media (min-width:900px) { .cargando { bottom:28px; } }
+@media (prefers-reduced-motion: reduce) { .cargando { animation:none; } }

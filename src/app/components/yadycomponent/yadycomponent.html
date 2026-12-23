@@ -3,7 +3,7 @@
     @if (vista === 'pagina') {
       <a class="volver" routerLink="/inicio" aria-label="Volver"><mat-icon>chevron_left</mat-icon></a>
     }
-    <span class="ava grande">✦</span>
+    <img class="ava grande" src="img/yady/yady.svg" alt="" aria-hidden="true" />
     <div class="nombre">
       <h2>Yady</h2>
       <p><span class="en-linea"></span>Tu asistente de la casa</p>
@@ -23,7 +23,7 @@
         <p class="burbuja yo">{{ m.texto }}</p>
       } @else {
         <div class="fila-yady">
-          <span class="ava">✦</span>
+          <img class="ava" src="img/yady/yady.svg" alt="" aria-hidden="true" />
           <div class="burbuja ella" [class.error]="m.error">
             @if (m.modo === 'RESUMEN') {
               <h3>Esta semana en la casa ✦</h3>
@@ -48,7 +48,7 @@
       }
     }
     @if (escribiendo) {
-      <div class="fila-yady"><span class="ava">✦</span><p class="escribiendo"><i></i><i></i><i></i> Yady está escribiendo…</p></div>
+      <div class="fila-yady"><img class="ava" src="img/yady/yady.svg" alt="" aria-hidden="true" /><p class="escribiendo"><i></i><i></i><i></i> Yady está escribiendo…</p></div>
     }
   </div>
 

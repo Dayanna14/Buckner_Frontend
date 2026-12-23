@@ -8,11 +8,12 @@ import { Gastoservice } from '../../../services/gastoservice';
 import { Categoriagastoservice } from '../../../services/categoriagastoservice';
 import { descargarExcel, mesActual, mesAnterior, nombreMes, pendienteRevision, rangoMes } from '../gasto-util';
 import { Comprobanteservice } from '../../../services/comprobanteservice';
+import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 // Todos los gastos: por mes y por categoría
 @Component({
   selector: 'app-gastolistcomponent',
-  imports: [CurrencyPipe, DatePipe, RouterLink, MatIconModule],
+  imports: [Mascotacomponent, CurrencyPipe, DatePipe, RouterLink, MatIconModule],
   templateUrl: './gastolistcomponent.html',
   styleUrl: './gastolistcomponent.css',
 })

@@ -15,11 +15,12 @@ import { Productoservice } from '../../../services/productoservice';
 import { Usersservice } from '../../../services/usersservice';
 import { lunesDe } from '../cocina-util';
 import { NOMBRE_ACTIVIDAD } from '../../usuarioscomponent/usuarias-util';
+import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 // Cocina y compras de la administración (mockup «Admin · Cocina y compras»)
 @Component({
   selector: 'app-cocinaresumen',
-  imports: [CurrencyPipe, RouterLink, MatIconModule],
+  imports: [Mascotacomponent, CurrencyPipe, RouterLink, MatIconModule],
   templateUrl: './cocinaresumen.html',
   styleUrl: './cocinaresumen.css',
 })

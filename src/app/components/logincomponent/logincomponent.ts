@@ -4,10 +4,11 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { Loginservice } from '../../services/loginservice';
+import { Mascotacomponent } from '../mascotacomponent/mascotacomponent';
 
 @Component({
   selector: 'app-logincomponent',
-  imports: [ReactiveFormsModule, MatIconModule, RouterLink],
+  imports: [Mascotacomponent, ReactiveFormsModule, MatIconModule, RouterLink],
   templateUrl: './logincomponent.html',
   styleUrl: './logincomponent.css',
 })

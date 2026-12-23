@@ -4,15 +4,19 @@ import { DatosMenu, Menudatos } from '../menu.datos';
 import { agrupar, diaCorto, diaLargo, diaMes, diasDeSemana, iconoProteina, lunesDe, semanaTexto, sumarDias } from '../cocina-util';
 import { hoyISO, textoError, yoDe } from '../../usuarioscomponent/usuarias-util';
 import { Ui } from '../../../services/uiservice';
+import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
+import { videoDe } from '../videos-util';
 
 // Mockup 02_usuaria_07: Menú de la semana (lo que ve toda la casa cuando el menú está publicado)
 @Component({
   selector: 'app-menusemana',
-  imports: [MatIconModule],
+  imports: [Mascotacomponent, MatIconModule],
   templateUrl: './menusemana.html',
   styleUrl: './menusemana.css',
 })
 export class Menusemanacomponent implements OnInit {
+  // Link al video de cómo se prepara (si el plato tiene)
+  readonly video = videoDe;
   private readonly datosS = inject(Menudatos);
   private readonly ui = inject(Ui);
   readonly hoy = hoyISO();
@@ -70,5 +74,25 @@ export class Menusemanacomponent implements OnInit {
   mover(n: number): void {
     this.lunes.set(sumarDias(this.lunes(), n * 7));
     this.fechaSel.set(this.hoy >= this.lunes() && this.hoy <= this.domingo() ? this.hoy : this.lunes());
+  }
+
+  // Compartir el menú por WhatsApp (o la app que ella elija en el celular)
+  textoMenu(): string {
+    const l = [`🍽️ Menú de RedBeca · semana ${this.semana()}`, ''];
+    for (const d of this.dias()) {
+      if (!d.pm) continue;
+      const v = this.video(d.pm.nombrePlato);
+      l.push(`• ${this.diaLargo(d.fecha)}: ${d.pm.nombrePlato}` + (v ? ` (receta: ${v})` : ''));
+    }
+    return l.join('\n');
+  }
+
+  async compartir(): Promise<void> {
+    const text = this.textoMenu();
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title: 'Menú de la semana', text }); return; }
+      catch (e) { if ((e as DOMException)?.name === 'AbortError') return; }
+    }
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
   }
 }

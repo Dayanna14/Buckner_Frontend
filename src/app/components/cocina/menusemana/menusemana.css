@@ -197,3 +197,8 @@ button.celda:hover { border-color:#e8c4a8; }
 .mia { background:#eef8f3; }
 .mia b { display:block; color:var(--ind); font-size:15.5px; }
 .mia small { display:block; color:var(--tx2); font-size:13px; margin-top:3px; }
+
+/* Compartir el menú */
+.compartir-m { margin-top:10px; display:inline-flex; align-items:center; gap:6px; border:0; background:#25d366; color:#fff; border-radius:99px; padding:7px 14px; font:800 13px Nunito,sans-serif; cursor:pointer; }
+.compartir-m:hover { background:#1ebe5a; }
+.compartir-m mat-icon { font-size:18px; width:18px; height:18px; }

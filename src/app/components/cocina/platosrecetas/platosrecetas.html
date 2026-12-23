@@ -37,6 +37,7 @@
           <div class="nom-p">
             <h2>{{ p.nombre }}</h2>
             <p>Proteína: {{ p.tipoProteina.toLowerCase() }} · {{ ingVer().length === 1 ? '1 ingrediente' : ingVer().length + ' ingredientes' }} por persona@if (vecesEnMenu()) { · estuvo {{ vecesEnMenu() === 1 ? '1 vez' : vecesEnMenu() + ' veces' }} en el menú }</p>
+            @if (video(p.nombre); as v) { <a class="ver-video" [href]="v" target="_blank" rel="noopener noreferrer"><mat-icon>play_circle</mat-icon>Ver cómo se prepara</a> }
           </div>
           <button type="button" class="tag estado" [class.t-ok]="p.activo" [class.t-rev]="!p.activo" (click)="cambiarActivo()" [disabled]="ocupado()" [matTooltip]="p.activo ? 'Desactivar' : 'Activar'">{{ p.activo ? 'ACTIVO' : 'INACTIVO' }}</button>
         </div>

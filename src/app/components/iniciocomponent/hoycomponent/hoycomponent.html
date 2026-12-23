@@ -6,6 +6,15 @@
   <span class="fecha-chip"><mat-icon>schedule</mat-icon>{{ fechaTexto }}</span>
 </header>
 
+@if (verInstalar && ui.instalable() && !ui.instalada()) {
+  <div class="nota instalar-app">
+    <mat-icon>install_mobile</mat-icon>
+    <span><b>Ten RedBeca en tu celular.</b> Instálala y ábrela desde tu pantalla de inicio, como cualquier app.</span>
+    <button type="button" class="btn" (click)="ui.instalar()">Instalar</button>
+    <button type="button" class="cerrar-i" (click)="cerrarInstalar()" aria-label="Ahora no"><mat-icon>close</mat-icon></button>
+  </div>
+}
+
 @for (r of respuestas; track r.idNotificacion) {
   <div class="nota ver respuesta">
     <mat-icon>chat</mat-icon>
@@ -35,7 +44,7 @@
         </div>
       }
       @if (paso === 'lista' || paso === 'espera') {
-        <img class="mascota" [src]="paso === 'lista' ? 'img/mascota/saludo.png' : 'img/mascota/barrer.png'" alt="" aria-hidden="true" />
+        <app-mascotacomponent class="mascota" [accion]="paso === 'lista' ? 'saludo' : 'barrer'" [alto]="150"></app-mascotacomponent>
       }
       <a class="btn" routerLink="/limpieza/mi-limpieza">
         <mat-icon>{{ paso === 'corregir' ? 'edit' : paso === 'nueva' ? 'photo_camera' : 'visibility' }}</mat-icon>
@@ -44,7 +53,7 @@
     } @else {
       <h2>Este mes estás libre</h2>
       <p>No tienes zona de limpieza asignada este mes.</p>
-      <img class="mascota" src="img/mascota/saludo.png" alt="" aria-hidden="true" />
+      <app-mascotacomponent class="mascota" accion="saludo" [alto]="150"></app-mascotacomponent>
     }
   </section>
 
@@ -59,7 +68,7 @@
         <mat-icon class="flecha">chevron_right</mat-icon>
       </a>
     } @empty {
-      <div class="vacio"><img src="img/mascota/saludo.png" alt="" aria-hidden="true" />{{ cargando ? 'Cargando…' : 'No tienes nada pendiente. ¡Bien hecho!' }}</div>
+      <div class="vacio"><app-mascotacomponent accion="saludo" [alto]="90"></app-mascotacomponent>{{ cargando ? 'Cargando…' : 'No tienes nada pendiente. ¡Bien hecho!' }}</div>
     }
   </section>
 

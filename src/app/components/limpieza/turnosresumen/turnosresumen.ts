@@ -21,13 +21,14 @@ import { apodoDe, hoyISO, textoError } from '../../usuarioscomponent/usuarias-ut
 import { porcentajeAlDia } from '../limpieza-util';
 import { aISO, chipEntrega, deISO, fechaHora, finDeMes, iconoZona, mesISO, nombreMes, sumarMes, textoEntrega } from '../limpieza-util';
 import { Ui } from '../../../services/uiservice';
+import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 const COLORES = ['durazno', 'lavanda', 'celeste', 'menta', 'oro', 'lila'];
 
 // Mockup 04_admin_03: Turnos y zonas (rotación de limpieza del mes y tareas automáticas)
 @Component({
   selector: 'app-turnosresumen',
-  imports: [RouterLink, MatIconModule],
+  imports: [Mascotacomponent, RouterLink, MatIconModule],
   templateUrl: './turnosresumen.html',
   styleUrl: './turnosresumen.css',
 })

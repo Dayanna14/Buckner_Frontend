@@ -6,11 +6,11 @@ h1,h2 { font-family:Fraunces,serif; margin:0; }
 .pant { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); min-height:100vh; }
 .cielo { position:relative; overflow:hidden; background:url(/img/acceso/cielo.webp) center/cover; color:#fff; padding:44px 56px; display:flex; flex-direction:column; }
 .cielo::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg,rgba(18,15,46,.2),rgba(18,15,46,.55)); }
-.cielo > :not(.masc) { position:relative; z-index:1; }
+.cielo > :not(.masc) { position:relative; z-index:2; }
 .logo { font:700 30px Fraunces,serif; background:var(--brillo); -webkit-background-clip:text; background-clip:text; color:transparent; }
 .logo span { font-size:20px; vertical-align:middle; }
 .sub { font-size:11px; letter-spacing:4px; font-weight:800; color:var(--oro); margin-top:2px; }
-.msg { margin-top:auto; max-width:390px; margin-bottom:30px; }
+.msg { margin-top:auto; max-width:min(390px, 58%); margin-bottom:30px; }
 .msg h2 { font-size:42px; line-height:1.1; }
 .msg h2 em { font-style:normal; background:var(--brillo); -webkit-background-clip:text; background-clip:text; color:transparent; }
 .msg p { color:var(--niebla); font-size:17px; line-height:1.6; }
@@ -73,3 +73,6 @@ label { display:block; font-weight:800; font-size:14px; color:var(--ind); margin
 .card.ancha { max-width:460px; }
 
 /* ===== Estilos de esta pantalla ===== */
+
+/* La mascota animada (app-mascotacomponent) se coloca igual que la imagen */
+app-mascotacomponent.masc { width:auto; }

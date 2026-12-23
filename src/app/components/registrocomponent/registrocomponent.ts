@@ -4,6 +4,7 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Va
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { Loginservice } from '../../services/loginservice';
+import { Mascotacomponent } from '../mascotacomponent/mascotacomponent';
 
 // Las dos contraseñas deben coincidir
 function coinciden(grupo: AbstractControl): ValidationErrors | null {
@@ -16,7 +17,7 @@ function coinciden(grupo: AbstractControl): ValidationErrors | null {
 // Su cuenta queda inactiva hasta que el administrativo la active en "Chicas".
 @Component({
   selector: 'app-registrocomponent',
-  imports: [ReactiveFormsModule, RouterLink, MatIconModule],
+  imports: [Mascotacomponent, ReactiveFormsModule, RouterLink, MatIconModule],
   templateUrl: './registrocomponent.html',
   // Mismo diseño que el login (mockup de acceso)
   styleUrl: './registrocomponent.css',
@@ -33,6 +34,16 @@ export class Registrocomponent {
     password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
     confirmar: ['', Validators.required],
   }, { validators: coinciden });
+
+  constructor() {
+    // Si viene de "Solicitar cuenta" en la landing, ya trae su nombre y correo
+    // (por el estado de la navegación, no en la dirección)
+    const st = (typeof history !== 'undefined' ? history.state : null) as { nombre?: string; correo?: string } | null;
+    if (st?.nombre || st?.correo) {
+      const primer = (st.nombre ?? '').trim().split(/\s+/)[0] ?? '';
+      this.form.patchValue({ apodo: primer.slice(0, 30), email: (st.correo ?? '').slice(0, 120) });
+    }
+  }
 
   readonly ocultarClave = signal(true);
   errorMessage = '';

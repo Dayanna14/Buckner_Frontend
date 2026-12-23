@@ -1,0 +1,3 @@
+/* El alto sale de [alto]; la pantalla que la usa puede cambiarlo con su propio CSS */
+:host { display:inline-block; height:var(--alto, 120px); line-height:0; pointer-events:none; }
+img { height:100%; width:auto; display:block; user-select:none; -webkit-user-drag:none; }

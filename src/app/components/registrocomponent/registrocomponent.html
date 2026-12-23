@@ -11,7 +11,8 @@
         <p>Usa tu apodo de la casa. El administrativo activará tu cuenta.</p>
       }
     </div>
-    <img class="masc" [src]="creada ? '/img/acceso/saludo3.webp' : '/img/acceso/saludo1.webp'" alt="Mascota de RedBeca saludando" />
+    @if (creada) { <img class="masc" src="/img/acceso/saludo3.webp" alt="Mascota de RedBeca saludando" /> }
+    @else { <app-mascotacomponent class="masc" accion="saludo"></app-mascotacomponent> }
   </section>
 
   <section class="lado">

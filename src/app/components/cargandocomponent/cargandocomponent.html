@@ -1,0 +1,9 @@
+@if (visible()) {
+  <div class="cargando" role="status" aria-live="polite">
+    <app-mascotacomponent [accion]="accion()" [alto]="lento() ? 96 : 64"></app-mascotacomponent>
+    <div class="txt">
+      <b>Cargando…</b>
+      @if (lento()) { <small>Despertando el servidor. La primera vez del día puede tardar hasta un minuto.</small> }
+    </div>
+  </div>
+}

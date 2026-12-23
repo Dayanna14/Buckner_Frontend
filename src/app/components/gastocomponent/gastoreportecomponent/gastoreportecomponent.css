@@ -10,3 +10,21 @@
 .enlace-f:hover { background:var(--c-morado-suave); }
 .monto { font:800 14px Nunito,sans-serif; white-space:nowrap; }
 .aviso { margin:0; font:600 12px Nunito,sans-serif; color:var(--c-gris); }
+
+.imprimir { margin:0 0 var(--gap); }
+/* Hoja impresa (A4) */
+.impreso { font:400 12px Nunito,sans-serif; color:#1d1f5a; }
+.imp-cab { display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #cba2ea; padding-bottom:10px; margin-bottom:16px; }
+.imp-cab img { height:54px; width:auto; }
+.imp-cab .ong { height:34px; background:#1d1f5a; padding:6px 10px; border-radius:6px; }
+.impreso h1 { font:700 22px Fraunces,serif; margin:0 0 4px; }
+.impreso h2 { font:700 15px Fraunces,serif; margin:18px 0 6px; }
+.imp-sub { margin:0; color:#555; }
+.impreso table { width:100%; border-collapse:collapse; }
+.impreso th, .impreso td { text-align:left; padding:5px 6px; border-bottom:1px solid #ddd; }
+.impreso th { background:#f3eefb; }
+.impreso tfoot td { font-weight:800; border-top:2px solid #1d1f5a; }
+.impreso .num { text-align:right; white-space:nowrap; }
+.firmas { display:flex; justify-content:space-between; gap:40px; margin-top:60px; }
+.firmas span { flex:1; border-top:1px solid #1d1f5a; padding-top:6px; text-align:center; }
+@media print { @page { size:A4; margin:16mm; } .impreso tr { break-inside:avoid; } }

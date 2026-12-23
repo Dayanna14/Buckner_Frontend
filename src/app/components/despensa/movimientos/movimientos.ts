@@ -17,11 +17,12 @@ import { UsersListDTO } from '../../../models/UsersListDTO';
 import { TIPOS_MOVIMIENTO, cant, diaMes, reporteResuelto, tipoMov, tipoRep } from '../../cocina/cocina-util';
 import { textoError, yoDe } from '../../usuarioscomponent/usuarias-util';
 import { Ui } from '../../../services/uiservice';
+import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 // Mockup 03_delegada_07: Movimientos de inventario y reportes de despensa
 @Component({
   selector: 'app-movimientos',
-  imports: [FormsModule, MatIconModule, MatTooltipModule, Pestanascomponent],
+  imports: [Mascotacomponent, FormsModule, MatIconModule, MatTooltipModule, Pestanascomponent],
   templateUrl: './movimientos.html',
   styleUrl: './movimientos.css',
 })

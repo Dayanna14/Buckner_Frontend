@@ -1,7 +1,12 @@
 <main class="pagina pagina-clara">
   @if (esAdmin) { <a class="volver-pag" routerLink="/cocina"><mat-icon>arrow_back</mat-icon>Cocina y compras</a> }
-  <h1 class="titulo-pag">Despensa de {{ nombreMes }}</h1>
-  <p class="sub-pag">Cuánto hay y qué se está acabando. El stock baja solo con lo que se cocina.</p>
+  <div class="cab-escena">
+    <div>
+    <h1 class="titulo-pag">Despensa de {{ nombreMes }}</h1>
+    <p class="sub-pag">Cuánto hay y qué se está acabando. El stock baja solo con lo que se cocina.</p>
+    </div>
+    <app-mascotacomponent class="escena" accion="compras" [alto]="100"></app-mascotacomponent>
+  </div>
 
   <div class="stats">
     <div class="stat"><span class="ico"><mat-icon>inventory_2</mat-icon></span><span><strong>{{ activos().length }}</strong><small>productos</small></span></div>

@@ -19,13 +19,14 @@ import { PlatoDTO } from '../../../models/PlatoDTO';
 import { ESTADOS_MENU, GrupoRestriccion, agrupar, diaCorto, diaLargo, diasDeSemana, iconoProteina, lunesDe, pasoMenu, semanaTexto, sumarDias, textoMenu, usuariasTexto } from '../cocina-util';
 import { hoyISO, textoError, yoDe } from '../../usuarioscomponent/usuarias-util';
 import { Ui } from '../../../services/uiservice';
+import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 interface Dia { fecha: string; pm: PlatoDelMenuDTO | null; pendientes: GrupoRestriccion[]; atendidas: GrupoRestriccion[] }
 
 // Mockup 03_delegada_02 y 03: Armar menú de la semana (solo almuerzo) y atender restricciones
 @Component({
   selector: 'app-armarmenu',
-  imports: [RouterLink, FormsModule, MatIconModule, MatTooltipModule, MatDialogModule, Pestanascomponent],
+  imports: [Mascotacomponent, RouterLink, FormsModule, MatIconModule, MatTooltipModule, MatDialogModule, Pestanascomponent],
   templateUrl: './armarmenu.html',
   styleUrl: './armarmenu.css',
 })

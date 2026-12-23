@@ -1,7 +1,37 @@
 <main class="pagina pagina-clara">
+  <!-- Versión impresa: el reporte que la administración manda a Buckner (Imprimir o Guardar como PDF) -->
+  <section class="solo-impresion impreso">
+    <header class="imp-cab">
+      <img src="img/logo/2-RedBeca-blanco.png" alt="RedBeca, Residencia Juvenil" />
+      <img class="ong" src="img/logo/buckner-peru-blanco.png" alt="Buckner Perú" />
+    </header>
+    <h1>Reporte de gastos de {{ reporte() ? nombreMes(reporte()!.mes) : '' }}</h1>
+    <p class="imp-sub">Versión {{ reporte()?.version }} · {{ aprobado() ? 'Aprobado' : 'Borrador' }} · armado por {{ reporte()?.apodoGeneradoPor }} · impreso el {{ hoyTexto }}</p>
+    <h2>Resumen por categoría</h2>
+    <table>
+      <thead><tr><th>Categoría</th><th class="num">Total</th></tr></thead>
+      <tbody>
+        @for (c of porCategoria(); track c.nombre) { <tr><td>{{ c.nombre }}</td><td class="num">{{ soles(c.total) }}</td></tr> }
+      </tbody>
+      <tfoot><tr><td>Total del mes</td><td class="num">{{ soles(totalActual()) }}</td></tr></tfoot>
+    </table>
+    <h2>Detalle de gastos</h2>
+    <table>
+      <thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th class="num">Monto</th></tr></thead>
+      <tbody>
+        @for (g of gastos(); track g.idGasto) {
+          <tr><td>{{ g.fecha }}</td><td>{{ g.concepto }}</td><td>{{ categorias().get(g.idCategoria) ?? '—' }}</td><td class="num">{{ soles(g.monto) }}</td></tr>
+        } @empty { <tr><td colspan="4">No hay gastos en este mes.</td></tr> }
+      </tbody>
+    </table>
+    <div class="firmas"><span>Firma de la administración</span><span>Firma de revisión Buckner</span></div>
+  </section>
+
+  <div class="no-imprimir">
   <a class="volver-pag" routerLink="/gastos"><mat-icon>chevron_left</mat-icon>Gastos y reportes</a>
   <h1 class="titulo-pag">Reporte de {{ reporte() ? nombreMes(reporte()!.mes) : '…' }}</h1>
   <p class="sub-pag">Versión {{ reporte()?.version }} · armado por {{ reporte()?.apodoGeneradoPor }}</p>
+  <button type="button" class="btn-m chico imprimir" [disabled]="!reporte()" (click)="imprimir()"><mat-icon>print</mat-icon>Imprimir o guardar PDF</button>
 
   <div class="stats-r">
     <div class="st"><small>Total del mes</small><strong>{{ soles(reporte()?.totalGastos) }}</strong></div>
@@ -51,5 +81,6 @@
         } @empty { <p class="vacio-m">Todavía nadie lo revisó.</p> }
       </section>
     </div>
+  </div>
   </div>
 </main>

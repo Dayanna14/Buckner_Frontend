@@ -14,7 +14,8 @@
         <p>Cambia tu contraseña cuando quieras. Nadie más puede verla.</p>
       }
     </div>
-    <img class="masc" [src]="listo ? '/img/acceso/saludo3.webp' : '/img/acceso/saludo1.webp'" alt="Mascota de RedBeca" />
+    @if (listo) { <img class="masc" src="/img/acceso/saludo3.webp" alt="Mascota de RedBeca" /> }
+    @else { <app-mascotacomponent class="masc" accion="saludo"></app-mascotacomponent> }
   </section>
 
   <section class="lado">

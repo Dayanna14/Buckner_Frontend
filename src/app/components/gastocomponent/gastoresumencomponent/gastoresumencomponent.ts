@@ -13,11 +13,12 @@ import { ReporteMensualInsertDTO } from '../../../models/ReporteMensualInsertDTO
 import { Router } from '@angular/router';
 import { Ui } from '../../../services/uiservice';
 import { descargarExcel, mesActual, nombreMes, rangoMes } from '../gasto-util';
+import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 // Gastos y reportes: en qué se gastó este mes, los últimos gastos y los reportes mensuales
 @Component({
   selector: 'app-gastoresumencomponent',
-  imports: [CurrencyPipe, DatePipe, RouterLink, MatIconModule],
+  imports: [Mascotacomponent, CurrencyPipe, DatePipe, RouterLink, MatIconModule],
   templateUrl: './gastoresumencomponent.html',
   styleUrl: './gastoresumencomponent.css',
 })

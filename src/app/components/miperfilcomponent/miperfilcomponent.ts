@@ -9,6 +9,7 @@ import { Menucomponent } from '../menucomponent/menucomponent';
 import { Usersservice } from '../../services/usersservice';
 import { Roleservice } from '../../services/roleservice';
 import { Perfilservice } from '../../services/perfilservice';
+import { Ui } from '../../services/uiservice';
 import { Loginservice } from '../../services/loginservice';
 import { UsersListDTO } from '../../models/UsersListDTO';
 import { RestriccionAlimentariaDTO } from '../../models/RestriccionAlimentariaDTO';
@@ -39,6 +40,7 @@ export class Miperfilcomponent implements OnInit {
     auth: Loginservice,
     private cdr: ChangeDetectorRef,
     private snackBar: MatSnackBar,
+    public ui: Ui,
   ) {
     this.esAdmin = auth.hasAnyRole(['ADMIN']);
   }

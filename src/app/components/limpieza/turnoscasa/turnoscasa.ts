@@ -10,13 +10,14 @@ import { Automatizacionservice } from '../../../services/automatizacionservice';
 import { Ui } from '../../../services/uiservice';
 import { aISO } from '../limpieza-util';
 import { NOMBRE_ACTIVIDAD } from '../../usuarioscomponent/usuarias-util';
+import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 interface Dia { fecha: string; turnos: TurnoDTO[]; }
 
 // Turnos de la casa (mockup «Admin · Turnos de la casa»): cocina, compras y basura semana a semana
 @Component({
   selector: 'app-turnoscasa',
-  imports: [RouterLink, MatIconModule],
+  imports: [Mascotacomponent, RouterLink, MatIconModule],
   templateUrl: './turnoscasa.html',
   styleUrl: './turnoscasa.css',
 })

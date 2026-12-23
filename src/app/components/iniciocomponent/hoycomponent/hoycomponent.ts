@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { catchError, forkJoin, of, switchMap } from 'rxjs';
+import { Ui } from '../../../services/uiservice';
 import { Loginservice } from '../../../services/loginservice';
 import { Avisoservice } from '../../../services/avisoservice';
 import { Avisolecturaservice } from '../../../services/avisolecturaservice';
@@ -18,6 +19,7 @@ import { aceptada, deISO, fechasDeEntrega, frecuenciaDe, mesISO, nombreMes, peri
 import { hoyISO } from '../../usuarioscomponent/usuarias-util';
 import { diasDeSemana, lunesDe } from '../../cocina/cocina-util';
 import { TIPO_PEDIDO, TIPO_RESPUESTA, idsConRol, pedidosVencidos } from '../../ayudacomponent/pedidos-util';
+import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 interface Tarea { icono: string; color: string; titulo: string; detalle: string; chip: string; chipColor: string; link: string; }
 interface Dia { fecha: string; corto: string; num: number; esHoy: boolean; etiquetas: { texto: string; color: string }[]; }
@@ -29,7 +31,7 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 // Inicio de usuaria y delegada (mockup «Usuaria · Inicio»): tu limpieza, lo que te toca, la comida de hoy, avisos y tu semana
 @Component({
   selector: 'app-hoycomponent',
-  imports: [RouterLink, MatIconModule],
+  imports: [Mascotacomponent, RouterLink, MatIconModule],
   templateUrl: './hoycomponent.html',
   styleUrl: './hoycomponent.css',
 })
@@ -73,7 +75,15 @@ export class Hoycomponent implements OnInit {
     private mS: Menussemanalesservice,
     private pmS: Platosdelmenuservice,
     private cdr: ChangeDetectorRef,
+    public ui: Ui,
   ) {}
+
+  // Tarjeta "Instala RedBeca": sale si el navegador lo permite y ella no la cerró antes
+  verInstalar = typeof localStorage !== 'undefined' && localStorage.getItem('rb-instalar-cerrado') !== 'si';
+  cerrarInstalar(): void {
+    localStorage.setItem('rb-instalar-cerrado', 'si');
+    this.verInstalar = false;
+  }
 
   ngOnInit(): void {
     this.esDelegada = this.loginService.hasAnyRole(['DELEGADA']);

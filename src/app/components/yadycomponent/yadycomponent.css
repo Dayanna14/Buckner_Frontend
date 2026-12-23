@@ -49,3 +49,6 @@
 .entrada input { flex: 1; min-width: 0; border: none; background: transparent; color: var(--rb-blanco); font: 15px 'Nunito', sans-serif; outline: none; }
 .enviar { width: 40px; height: 40px; border: none; border-radius: 12px; background: var(--rb-boton-brillo); color: var(--rb-medianoche); font-size: 16px; cursor: pointer; }
 .pie { margin: 0; text-align: center; color: var(--rb-gris-lunar); font-size: 11px; }
+
+/* Cara de Yady (ícono crema aprobado el 18/12) */
+img.ava { display:block; object-fit:cover; padding:0; background:#fbf6ef; border-radius:30%; box-shadow:0 0 14px rgba(203,162,234,.45); }

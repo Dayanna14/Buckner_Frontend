@@ -17,11 +17,12 @@ import { RestriccionAlimentariaDTO } from '../../../models/RestriccionAlimentari
 import { CATEGORIAS_PRODUCTO, Choques, GrupoRestriccion, UNIDADES, agrupar, cant, iconoCategoria, num, porAgotarse, usuariasTexto } from '../../cocina/cocina-util';
 import { textoError } from '../../usuarioscomponent/usuarias-util';
 import { Ui } from '../../../services/uiservice';
+import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 // Mockup 03_delegada_05: Productos (catálogo de la despensa y sus restricciones)
 @Component({
   selector: 'app-productos',
-  imports: [FormsModule, MatIconModule, MatTooltipModule, MatDialogModule, Pestanascomponent],
+  imports: [Mascotacomponent, FormsModule, MatIconModule, MatTooltipModule, MatDialogModule, Pestanascomponent],
   templateUrl: './productos.html',
   styleUrl: './productos.css',
 })

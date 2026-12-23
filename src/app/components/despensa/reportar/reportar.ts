@@ -16,11 +16,12 @@ import { Roleservice } from '../../../services/roleservice';
 import { RoleListDTO } from '../../../models/RoleListDTO';
 import { conRoles, hoyISO, textoError, yoDe } from '../../usuarioscomponent/usuarias-util';
 import { Ui } from '../../../services/uiservice';
+import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 // Mockup 02_usuaria_10: Reportar despensa (avisarle a la delegada que algo se acabó)
 @Component({
   selector: 'app-reportar',
-  imports: [FormsModule, MatIconModule],
+  imports: [Mascotacomponent, FormsModule, MatIconModule],
   templateUrl: './reportar.html',
   styleUrl: './reportar.css',
 })

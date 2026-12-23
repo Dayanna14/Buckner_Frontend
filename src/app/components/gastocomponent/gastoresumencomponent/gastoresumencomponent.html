@@ -1,6 +1,11 @@
 <main class="pagina pagina-clara">
-  <h1 class="titulo-pag">Gastos y reportes</h1>
-  <p class="sub-pag"><span class="cap">{{ nombreDelMes }}</span> · lo que se gastó y los reportes para descargar.</p>
+  <div class="cab-escena">
+    <div>
+    <h1 class="titulo-pag">Gastos y reportes</h1>
+    <p class="sub-pag"><span class="cap">{{ nombreDelMes }}</span> · lo que se gastó y los reportes para descargar.</p>
+    </div>
+    <app-mascotacomponent class="escena" accion="compras" [alto]="100"></app-mascotacomponent>
+  </div>
   <div class="acciones">
     <a class="btn-m" routerLink="/gastos/registrar"><mat-icon>add</mat-icon>Registrar gasto</a>
     <button class="btn-m sec" (click)="descargarMes()" [disabled]="!gastos.length"><mat-icon>download</mat-icon>Descargar Excel</button>

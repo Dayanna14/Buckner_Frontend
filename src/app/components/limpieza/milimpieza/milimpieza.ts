@@ -16,6 +16,7 @@ import { DatosLimpieza, Milimpiezadatos, misTurnos, receptoraDe, zonasDeTurno } 
 import { registrarHistorial } from '../turnos.config';
 import { Ui } from '../../../services/uiservice';
 import { Notificacionesservice } from '../../../services/notificacionesservice';
+import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 interface Borrador { idTurno: number; hasta: string; marcados: number[]; fotos: string[]; comentario: string; }
 const MAX_FOTOS = 3;
@@ -24,7 +25,7 @@ const MAX_MB = 15;
 // Mockup 02_usuaria_03: Entregar limpieza
 @Component({
   selector: 'app-milimpieza',
-  imports: [FormsModule, RouterLink, MatIconModule],
+  imports: [Mascotacomponent, FormsModule, RouterLink, MatIconModule],
   templateUrl: './milimpieza.html',
   styleUrl: './milimpieza.css',
 })

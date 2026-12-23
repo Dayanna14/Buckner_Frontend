@@ -4,6 +4,7 @@
       <h1>Entregar limpieza</h1>
       <p>@if (turno()) { {{ nombresZonas() }} · {{ textoPeriodo() }} } @else { Tu limpieza del mes }</p>
     </div>
+    <app-mascotacomponent class="escena" accion="barrer" [alto]="110"></app-mascotacomponent>
   </div>
 
   @if (cargando()) {

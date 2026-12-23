@@ -3,7 +3,11 @@
     <div>
       <h1>Mis turnos</h1>
       <p>{{ nombreMes(mes()) }} · se generan solos cada mes y cada semana.</p>
+      @if (proximos().length) {
+        <button type="button" class="al-cal" (click)="alCalendario()"><mat-icon>event_available</mat-icon>Pasar a mi calendario</button>
+      }
     </div>
+    <app-mascotacomponent class="escena" accion="basura" [alto]="110"></app-mascotacomponent>
   </div>
 
   <section class="c cal">

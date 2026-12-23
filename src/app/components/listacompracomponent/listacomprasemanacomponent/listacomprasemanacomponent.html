@@ -31,7 +31,7 @@
         <div class="card-t"><span class="ico ver"><mat-icon>shopping_cart</mat-icon></span><h2>Lista de esta semana</h2><span class="quien">{{ quienesCompran }}</span></div>
         @if (lista && puedoMarcar) { <a class="rendir" [routerLink]="['/compras/rendicion', lista.idLista]"><mat-icon>payments</mat-icon>Rendir la compra (precios y vuelto)</a> }
         @if (!lista) {
-          <div class="vacio"><img src="img/mascota/compras.png" alt="" aria-hidden="true" />Todavía no hay lista de compras.</div>
+          <div class="vacio"><app-mascotacomponent accion="compras" [alto]="100"></app-mascotacomponent>Todavía no hay lista de compras.</div>
         } @else {
           @if (!puedoMarcar) { <p class="ayuda">Solo las que compran esta semana marcan lo comprado.</p> }
           @for (i of items; track i.idItem) {
@@ -56,7 +56,7 @@
           @for (b of porConfirmar; track b.idComprobante) {
             <div class="fila">
               <span class="ico oro"><mat-icon>receipt_long</mat-icon></span>
-              <span class="txt"><b>{{ soles(b.total) }} · {{ b.apodoUsuario ?? apodo(b.idUsuario) }}</b>
+              <span class="txt"><b>{{ soles(b.total) }} · {{ b.apodoUsuario || apodo(b.idUsuario) }}</b>
                 <small>{{ fecha(b.fecha) }} · {{ b.serie }}-{{ b.numero }}@if (vuelto(b) > 0) { · vuelto {{ soles(vuelto(b)) }}}</small></span>
               @if (b.fotoUrl) { <a class="ver-foto" [href]="b.fotoUrl" target="_blank" rel="noopener">Ver foto</a> }
               <button type="button" class="btn mor chico" (click)="confirmar(b)">Confirmar</button>

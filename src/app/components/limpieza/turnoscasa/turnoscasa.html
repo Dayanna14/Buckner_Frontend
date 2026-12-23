@@ -1,7 +1,12 @@
 <main class="pagina pagina-clara">
   <a class="volver-pag" routerLink="/cocina"><mat-icon>arrow_back</mat-icon>Cocina y compras</a>
-  <h1 class="titulo-pag">Turnos de la casa</h1>
-  <p class="sub-pag">Cocina, compras y basura. La app los reparte sola cada lunes.</p>
+  <div class="cab-escena">
+    <div>
+    <h1 class="titulo-pag">Turnos de la casa</h1>
+    <p class="sub-pag">Cocina, compras y basura. La app los reparte sola cada lunes.</p>
+    </div>
+    <app-mascotacomponent class="escena" accion="basura" [alto]="110"></app-mascotacomponent>
+  </div>
 
   <div class="barra">
     <div class="semana">

@@ -21,6 +21,7 @@ import { TurnoDTO } from '../../../models/TurnoDTO';
 import { deISO } from '../../limpieza/limpieza-util';
 import { hoyISO, iniciales, textoError } from '../../usuarioscomponent/usuarias-util';
 import { sumarDias } from '../../cocina/cocina-util';
+import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -30,7 +31,7 @@ const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', '
 // La delegada además confirma las boletas (y el vuelto).
 @Component({
   selector: 'app-listacomprasemanacomponent',
-  imports: [RouterLink, MatIconModule, MatSnackBarModule],
+  imports: [Mascotacomponent, RouterLink, MatIconModule, MatSnackBarModule],
   templateUrl: './listacomprasemanacomponent.html',
   styleUrl: './listacomprasemanacomponent.css',
 })

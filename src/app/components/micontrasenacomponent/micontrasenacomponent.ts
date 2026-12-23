@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Loginservice } from '../../services/loginservice';
+import { Mascotacomponent } from '../mascotacomponent/mascotacomponent';
 
 // Mismas reglas que el backend (CambioPasswordDTO y UsersController.cambiarMiPassword)
 function reglas(grupo: AbstractControl): ValidationErrors | null {
@@ -22,7 +23,7 @@ function reglas(grupo: AbstractControl): ValidationErrors | null {
 // Cambiar mi contraseña. También aparece sola cuando la asistenta puso una contraseña temporal.
 @Component({
   selector: 'app-micontrasenacomponent',
-  imports: [ReactiveFormsModule, RouterLink, MatIconModule, MatSnackBarModule],
+  imports: [Mascotacomponent, ReactiveFormsModule, RouterLink, MatIconModule, MatSnackBarModule],
   templateUrl: './micontrasenacomponent.html',
   styleUrl: './micontrasenacomponent.css',
 })

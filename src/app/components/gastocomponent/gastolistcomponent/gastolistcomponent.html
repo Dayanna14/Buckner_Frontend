@@ -1,7 +1,12 @@
 <main class="pagina pagina-clara">
   <a class="volver-pag" routerLink="/gastos"><mat-icon>chevron_left</mat-icon>Gastos y reportes</a>
-  <h1 class="titulo-pag">Todos los gastos</h1>
-  <p class="sub-pag"><span class="cap">{{ nombreMes(mes) }}</span> · {{ total | currency: 'PEN' : 'S/ ' : '1.2-2' }} en {{ activos === 1 ? '1 gasto' : activos + ' gastos' }}{{ filtrados.length > activos ? ' (' + (filtrados.length - activos === 1 ? '1 anulado' : (filtrados.length - activos) + ' anulados') + ')' : '' }}.</p>
+  <div class="cab-escena">
+    <div>
+    <h1 class="titulo-pag">Todos los gastos</h1>
+    <p class="sub-pag"><span class="cap">{{ nombreMes(mes) }}</span> · {{ total | currency: 'PEN' : 'S/ ' : '1.2-2' }} en {{ activos === 1 ? '1 gasto' : activos + ' gastos' }}{{ filtrados.length > activos ? ' (' + (filtrados.length - activos === 1 ? '1 anulado' : (filtrados.length - activos) + ' anulados') + ')' : '' }}.</p>
+    </div>
+    <app-mascotacomponent class="escena" accion="compras" [alto]="100"></app-mascotacomponent>
+  </div>
 
   <div class="filtros">
     @for (m of meses; track m) { <button class="filtro cap" [class.activo]="mes === m" (click)="elegirMes(m)">{{ nombreMes(m) }}</button> }

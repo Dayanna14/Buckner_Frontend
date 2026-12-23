@@ -7,7 +7,11 @@
         <span>Semana {{ semana() }}@if (aprobadoEl()) { · aprobado {{ aprobadoEl() }} }</span>
         <button type="button" class="ib" (click)="mover(1)" aria-label="Semana siguiente"><mat-icon>chevron_right</mat-icon></button>
       </div>
+      @if (menu()) {
+        <button type="button" class="compartir-m" (click)="compartir()"><mat-icon>share</mat-icon>Compartir por WhatsApp</button>
+      }
     </div>
+    <app-mascotacomponent class="escena" accion="cocinar" [alto]="110"></app-mascotacomponent>
   </div>
 
   @if (!menu()) {
@@ -24,6 +28,7 @@
           <small class="cuando">Almuerzo · {{ diaLargo(sel().fecha) }}</small>
           <h2>{{ pm.nombrePlato }}</h2>
           <p>Proteína: {{ pm.tipoProteina }}</p>
+          @if (video(pm.nombrePlato); as v) { <a class="ver-video" [href]="v" target="_blank" rel="noopener noreferrer"><mat-icon>play_circle</mat-icon>Ver cómo se prepara</a> }
           @if (ingredientes()) { <p>Lleva: {{ ingredientes() }}</p> }
         </div>
       } @else { <p class="vacio">No hay almuerzo programado para el {{ diaLargo(sel().fecha) }}.</p> }

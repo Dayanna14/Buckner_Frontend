@@ -2,6 +2,7 @@ import { Micontrasenacomponent } from './components/micontrasenacomponent/micont
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { Loginservice } from './services/loginservice';
+import { Landingcomponent } from './components/landingcomponent/landingcomponent';
 import { Bienvenidacomponent } from './components/bienvenidacomponent/bienvenidacomponent';
 import { Logincomponent } from './components/logincomponent/logincomponent';
 import { Iniciocomponent } from './components/iniciocomponent/iniciocomponent';
@@ -98,7 +99,9 @@ import { Consultascomponent } from './components/consultascomponent/consultascom
 import { Avisohistorialcomponent } from './components/avisocomponent/avisohistorialcomponent/avisohistorialcomponent';
 export const routes: Routes = [
   // ---------- General ----------
-  { path: '', component: Bienvenidacomponent, title: 'RedBeca' },
+  // Landing aprobada; la bienvenida en escenas queda en /bienvenida
+  { path: '', component: Landingcomponent, title: 'RedBeca | Gestión de la residencia' },
+  { path: 'bienvenida', component: Bienvenidacomponent, title: 'RedBeca | Bienvenida' },
   { path: 'login', component: Logincomponent, title: 'RedBeca | Iniciar sesión' },
   // Registro público: la chica nueva crea su cuenta (la asistenta la activa)
   { path: 'registro', component: Registrocomponent, title: 'RedBeca | Crear cuenta' },

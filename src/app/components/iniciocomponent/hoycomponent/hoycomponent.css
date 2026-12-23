@@ -114,3 +114,8 @@ textarea.in { resize:vertical; min-height:90px; }
   .cab h1 { font-size:28px; }
 }
 @media (max-width:639px) { .heroe .mascota { display:none; } }
+
+/* Tarjeta para instalar la app */
+.instalar-app { align-items:center; margin-bottom:16px; }
+.instalar-app span { flex:1; }
+.cerrar-i { border:0; background:none; color:inherit; cursor:pointer; padding:4px; display:grid; place-items:center; }

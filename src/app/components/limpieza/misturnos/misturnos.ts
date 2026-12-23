@@ -4,9 +4,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { TurnoDTO } from '../../../models/TurnoDTO';
 import { hoyISO, textoError } from '../../usuarioscomponent/usuarias-util';
 import { aISO, aceptada, deISO, fechaLarga, fechasDeEntrega, finDeMes, frecuenciaDe, mesISO, nombreMes, sumarMes } from '../limpieza-util';
+import { guardarEnCalendario, EventoCalendario } from '../calendario-util';
 import { DatosLimpieza, Milimpiezadatos, misTurnos, zonasDeTurno } from '../mi-limpieza.datos';
 import { Ui } from '../../../services/uiservice';
 import { Notificacionesservice } from '../../../services/notificacionesservice';
+import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 interface Evento { texto: string; tipo: string; reemplazo: boolean; }
 interface Dia { fecha: string; num: number; otroMes: boolean; hoy: boolean; eventos: Evento[]; }
@@ -14,7 +16,7 @@ interface Dia { fecha: string; num: number; otroMes: boolean; hoy: boolean; even
 // Mockup 02_usuaria_02: Mis turnos (calendario del mes)
 @Component({
   selector: 'app-misturnos',
-  imports: [RouterLink, MatIconModule],
+  imports: [Mascotacomponent, RouterLink, MatIconModule],
   templateUrl: './misturnos.html',
   styleUrl: './misturnos.css',
 })
@@ -106,6 +108,32 @@ export class Misturnoscomponent implements OnInit {
     const l = deISO(t.fechaProgramada);
     l.setDate(l.getDate() - ((l.getDay() + 6) % 7));
     return 'Semana del ' + l.toLocaleDateString('es-PE', { day: 'numeric', month: 'long' });
+  }
+
+  // Sus turnos que faltan (desde hoy), para pasarlos al calendario del celular
+  readonly proximos = computed<EventoCalendario[]>(() => {
+    const d = this.d();
+    const hoy = hoyISO();
+    const r: EventoCalendario[] = [];
+    for (const t of this.mios()) {
+      if (t.estado !== 'PENDIENTE') continue;
+      if (t.tipoActividad === 'LIMPIEZA' && d) {
+        const zonas = zonasDeTurno(t, d).map((z) => z.nombre).join(' y ');
+        for (const f of fechasDeEntrega(t.fechaProgramada.slice(0, 7), frecuenciaDe(zonasDeTurno(t, d))))
+          if (f >= hoy) r.push({ fecha: f, titulo: 'Entregar limpieza' + (zonas ? ': ' + zonas : ''), detalle: 'Sube tus fotos en RedBeca para que tu compañera la revise.' });
+      } else if (t.fechaProgramada >= hoy) {
+        const titulo = t.tipoActividad === 'BASURA' ? 'Sacar la basura' : t.tipoActividad === 'COMPRAS' ? 'Compras de la semana' : t.tipoActividad.charAt(0) + t.tipoActividad.slice(1).toLowerCase();
+        r.push({ fecha: t.fechaProgramada, titulo });
+      }
+    }
+    return r.sort((a, b) => a.fecha.localeCompare(b.fecha));
+  });
+
+  async alCalendario(): Promise<void> {
+    const ev = this.proximos();
+    if (!ev.length) return;
+    await guardarEnCalendario(ev);
+    this.ui.exito(ev.length === 1 ? 'Listo: 1 turno para tu calendario.' : `Listo: ${ev.length} turnos para tu calendario.`);
   }
 
   mover(n: number): void {
