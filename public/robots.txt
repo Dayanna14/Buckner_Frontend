@@ -1,0 +1,6 @@
+# RedBeca es una app privada de la casa: los buscadores solo ven la portada (landing)
+User-agent: *
+Allow: /$
+Allow: /img/
+Allow: /icons/
+Disallow: /
