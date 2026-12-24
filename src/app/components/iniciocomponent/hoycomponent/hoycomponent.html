@@ -20,9 +20,13 @@
   </div>
 }
 
-@if (pushS.estado() !== 'activo') { <app-avisoscelularcomponent class="avisos-cel" /> }
+<!-- Quién cocina, basura y compras: lo primero que se ve -->
+<app-casahoycomponent />
 
-@if (verInstalar && ui.instalable() && !ui.instalada()) {
+<!-- Una sola tarjeta a la vez, para no llenar la pantalla: primero los avisos y después instalar -->
+@if (pushS.estado() !== 'activo' && !(pushS.estado() === 'no-soportado' && ui.instalable())) {
+  <app-avisoscelularcomponent class="avisos-cel" />
+} @else if (verInstalar && ui.instalable() && !ui.instalada()) {
   <div class="nota instalar-app">
     <mat-icon>install_mobile</mat-icon>
     <span><b>Ten RedBeca en tu celular.</b> Instálala y ábrela desde tu pantalla de inicio, como cualquier app.</span>
@@ -38,8 +42,6 @@
     <button type="button" class="btn sec" (click)="entendido(r)">Entendido</button>
   </div>
 }
-
-<a class="reportar" routerLink="/pendientes/reportar"><mat-icon>add_a_photo</mat-icon><span><b>¿Platos sucios o algo sin guardar?</b>Tómale foto y avisa. Todas tienen que responder.</span><mat-icon>chevron_right</mat-icon></a>
 
 <div class="rejilla">
   <!-- Tu limpieza -->
@@ -78,7 +80,7 @@
   </section>
 
   <!-- Lo que te toca -->
-  <section class="card">
+  <section class="card lila">
     <div class="card-t"><span class="ico"><mat-icon>task_alt</mat-icon></span><h2>Lo que te toca</h2><a routerLink="/pendientes">Pendientes de la casa</a></div>
     @if (cargando) {
       <div class="esqueleto"><i class="fila-e"></i><i class="fila-e"></i></div>
@@ -99,18 +101,8 @@
     }
   </section>
 
-  <!-- Hoy se come -->
-  <section class="card">
-    <div class="card-t"><span class="ico dur"><mat-icon>restaurant</mat-icon></span><h2>Hoy se come</h2><a routerLink="/cocina/menu">Ver menú</a></div>
-    @if (platoHoy) {
-      <div class="plato"><b>{{ platoHoy }}</b><small>Almuerzo</small><app-videocomponent [plato]="platoHoy" [chico]="true"></app-videocomponent></div>
-    } @else {
-      <div class="vacio">Todavía no hay menú publicado para hoy.</div>
-    }
-  </section>
-
   <!-- Avisos -->
-  <section class="card">
+  <section class="card crema">
     <div class="card-t"><span class="ico oro"><mat-icon>notifications</mat-icon></span><h2>Avisos</h2><a routerLink="/avisos">Ver todos</a></div>
     @for (a of avisos.slice(0, 3); track a.idAviso) {
       <a class="aviso" routerLink="/avisos">
@@ -122,6 +114,16 @@
     }
   </section>
 
+  <!-- Reportar algo de la casa -->
+  <a class="reportar" routerLink="/pendientes/reportar">
+    <span class="rep-i"><mat-icon>add_a_photo</mat-icon></span>
+    <span class="rep-t"><b>¿Platos sucios o algo sin guardar?</b>Tómale foto y avisa. Todas tienen que responder.</span>
+    <span class="rep-b">Reportar<mat-icon>chevron_right</mat-icon></span>
+  </a>
+
+  <!-- Cumpleaños -->
+  <app-cumpleanosproximoscomponent class="ancho" />
+
   <!-- Tu semana -->
   <section class="card ancho">
     <div class="card-t"><h2>Tu semana</h2><span class="rango">{{ rangoSemana }}</span></div>
@@ -132,15 +134,10 @@
           <b>{{ d.num }}</b>
           @for (e of d.etiquetas; track $index) { <span class="chip" [class]="'chip ' + e.color">{{ e.texto }}</span> }
           @if (d.plato) { <span class="plato-dia" [title]="d.plato"><mat-icon>restaurant</mat-icon>{{ d.plato }}</span> }
+          @if (d.cocina) { <span class="cocina-dia" [title]="'Cocina: ' + d.cocina"><mat-icon>soup_kitchen</mat-icon>{{ d.cocina }}</span> }
         </div>
       }
     </div>
-    @if (casaSemana.length) {
-      <div class="casa-semana">
-        <span class="cs-t">Esta semana en la casa</span>
-        @for (c of casaSemana; track c.texto) { <span class="cs-i"><mat-icon>{{ c.icono }}</mat-icon><b>{{ c.texto }}:</b> {{ c.quienes }}</span> }
-      </div>
-    }
     @if (!cargando && semanaLibre) {
       <p class="semana-libre"><mat-icon>event_available</mat-icon>Esta semana no tienes turnos de basura ni compras. ¡Semana tranquila! 🎉</p>
     }

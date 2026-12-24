@@ -1,0 +1,15 @@
+:host { display:block; font-family:Nunito,sans-serif; color:#1d1f5a; }
+.cumples { border-radius:22px; padding:20px 22px; background:linear-gradient(120deg,#fde3ec,#f9c9dc); box-shadow:0 8px 24px rgba(29,31,90,.08); }
+.cab { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.cab h2 { flex:1; margin:0; font:700 20px Fraunces,serif; color:#1d1f5a; }
+.cab a { color:#7a2450; font-weight:800; font-size:14px; min-height:40px; display:inline-flex; align-items:center; }
+.ico { width:36px; height:36px; border-radius:11px; display:grid; place-items:center; flex:none; background:#fff; color:#b03a72; }
+.lista { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:10px; }
+.cumple { display:flex; align-items:center; gap:10px; min-width:0; padding:12px 14px; border-radius:16px; background:rgba(255,255,255,.82); }
+.cumple.hoy { background:#1d1f5a; color:#fff; }
+.av { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; flex:none; font:700 13px Fraunces,serif; color:#1d1f5a; background:linear-gradient(135deg,#91d2f4,#cba2ea 55%,#ed9e6f); }
+.cumple.hoy .av { font-size:20px; }
+.tx { flex:1; min-width:0; } .tx b { display:block; font-size:15px; font-weight:800; } .tx small { font-size:13px; color:#5b4a68; }
+.cumple.hoy small { color:#fde3ec; }
+.chip { flex:none; padding:4px 10px; border-radius:20px; background:#fde3ec; color:#7a2450; font-size:12px; font-weight:800; }
+p { margin:0; font-size:14px; }

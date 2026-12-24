@@ -1,10 +1,16 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { catchError, forkJoin, of } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { DatosMenu, Menudatos } from '../menu.datos';
 import { agrupar, diaCorto, diaLargo, diaMes, diasDeSemana, iconoProteina, lunesDe, semanaTexto, sumarDias } from '../cocina-util';
 import { hoyISO, textoError, yoDe } from '../../usuarioscomponent/usuarias-util';
 import { Ui } from '../../../services/uiservice';
+import { Turnosservice } from '../../../services/turnosservice';
+import { Excepcionservice } from '../../../services/excepcionservice';
+import { TurnoDTO } from '../../../models/TurnoDTO';
+import { ExcepcionTurnoDTO } from '../../../models/ExcepcionTurnoDTO';
+import { cocineraDe } from '../cocinera-util';
 import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 import { videoDe } from '../videos-util';
 import { Videocomponent } from '../../videocomponent/videocomponent';
@@ -21,6 +27,8 @@ export class Menusemanacomponent implements OnInit {
   readonly video = videoDe;
   private readonly datosS = inject(Menudatos);
   private readonly ui = inject(Ui);
+  private readonly tS = inject(Turnosservice);
+  private readonly xS = inject(Excepcionservice);
   readonly hoy = hoyISO();
   readonly diaCorto = diaCorto;
   readonly diaLargo = diaLargo;
@@ -28,6 +36,8 @@ export class Menusemanacomponent implements OnInit {
 
   cargando = signal(true);
   datos = signal<DatosMenu | null>(null);
+  turnos = signal<TurnoDTO[]>([]);
+  cambios = signal<ExcepcionTurnoDTO[]>([]);
   lunes = signal(lunesDe());
   fechaSel = signal(this.hoy);
 
@@ -38,6 +48,12 @@ export class Menusemanacomponent implements OnInit {
     const d = this.datos(), m = this.menu();
     return diasDeSemana(this.lunes()).map((fecha) => ({ fecha, pm: d && m ? d.platosMenu.find((x) => x.idMenu === m.idMenuSemanal && x.fecha === fecha) ?? null : null }));
   });
+  // Quién cocina cada día de la semana que se está viendo
+  readonly cocineras = computed(() => {
+    const u = this.datos()?.usuarias ?? [];
+    return new Map(diasDeSemana(this.lunes()).map((f) => [f, cocineraDe(f, this.turnos(), u, this.cambios(), yoDe(u)?.id)] as [string, string]));
+  });
+  readonly hayCocineras = computed(() => [...this.cocineras().values()].some(Boolean));
   readonly sel = computed(() => this.dias().find((d) => d.fecha === this.fechaSel()) ?? this.dias()[0]);
   readonly ingredientes = computed(() => {
     const v = this.sel().pm?.idVersion;
@@ -67,6 +83,11 @@ export class Menusemanacomponent implements OnInit {
   });
 
   ngOnInit(): void {
+    // Si esto falla, el menú se ve igual, solo que sin los nombres
+    forkJoin({
+      t: this.tS.list().pipe(catchError(() => of([] as TurnoDTO[]))),
+      c: this.xS.list().pipe(catchError(() => of([] as ExcepcionTurnoDTO[]))),
+    }).subscribe(({ t, c }) => { this.turnos.set(t); this.cambios.set(c); });
     this.datosS.cargar().subscribe({
       next: (d) => { this.datos.set(d); this.cargando.set(false); },
       error: (e) => { this.cargando.set(false); this.ui.error(textoError(e, 'No se pudo cargar el menú.')); },

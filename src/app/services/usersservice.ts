@@ -42,6 +42,11 @@ export class Usersservice {
     return this.http.put<UsersListDTO>(`${this.apiURL}/mis-preferencias`, obj);
   }
 
+  // Cumpleaños «MM-DD» (null lo borra): cada una el suyo, o la administración el de cualquiera
+  cambiarCumpleanos(id: number, cumpleanos: string | null): Observable<UsersListDTO> {
+    return this.http.put<UsersListDTO>(`${this.apiURL}/${id}/cumpleanos`, { cumpleanos });
+  }
+
   // Datos de quien inició sesión. El backend no tiene /yo: se busca por su usuario en la lista
   yo(): Observable<UsersListDTO> {
     const username = (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('username') : '') ?? '';

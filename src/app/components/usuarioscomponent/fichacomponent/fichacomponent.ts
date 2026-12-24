@@ -21,12 +21,13 @@ import { SeguimientoInduccionDTO } from '../../../models/SeguimientoInduccionDTO
 import {
   ACTIVIDADES, NOMBRE_ACTIVIDAD, PASOS_INDUCCION, enmascararCorreo, fechaCorta, generarTemporal, hoyISO, textoError, yoDe,
 } from '../usuarias-util';
+import { Cumpleanoseditorcomponent } from '../../cumpleanoscomponent/cumpleanoseditorcomponent/cumpleanoseditorcomponent';
 import { CARGOS_SUGERIDOS } from '../usuarias-util';
 
 // Mockup 04_admin_08: Ficha de usuaria (todo lo de una usuaria en una sola pantalla)
 @Component({
   selector: 'app-fichacomponent',
-  imports: [RouterLink, ReactiveFormsModule, MatIconModule, MatTooltipModule, MatDialogModule, MatSnackBarModule],
+  imports: [Cumpleanoseditorcomponent, RouterLink, ReactiveFormsModule, MatIconModule, MatTooltipModule, MatDialogModule, MatSnackBarModule],
   templateUrl: './fichacomponent.html',
   styleUrl: './fichacomponent.css',
 })

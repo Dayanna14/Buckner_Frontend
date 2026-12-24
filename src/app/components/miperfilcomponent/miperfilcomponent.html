@@ -43,7 +43,7 @@
         }
       </section>
 
-      <section class="c">
+      <section class="c activ">
         <div class="ch"><span class="ico lav"><mat-icon>volunteer_activism</mat-icon></span><div><h3>Mis actividades</h3><p class="sub">En qué turnos participas</p></div></div>
         @for (a of actividades; track a.idParticipacion) {
           <div class="fila simple">
@@ -54,6 +54,11 @@
         } @empty {
           <p class="nada">Aún no tienes actividades asignadas.</p>
         }
+      </section>
+
+      <section class="c">
+        <div class="ch"><span class="ico dur"><mat-icon>cake</mat-icon></span><div><h3>Mi cumpleaños</h3><p class="sub">Para que la casa te salude</p></div></div>
+        <app-cumpleanoseditorcomponent [usuaria]="yo" />
       </section>
 
       <section class="c pref">

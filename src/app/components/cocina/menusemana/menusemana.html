@@ -30,6 +30,7 @@
         <div class="tx">
           <small class="cuando">Almuerzo · {{ diaLargo(sel().fecha) }}</small>
           <h2>{{ pm.nombrePlato }}</h2>
+          @if (cocineras().get(sel().fecha); as c) { <p class="cocina-q"><mat-icon>soup_kitchen</mat-icon>{{ c === 'Tú' ? 'Cocinas tú' : 'Cocina ' + c }}</p> }
           <p>Proteína: {{ pm.tipoProteina }}</p>
           <app-videocomponent [plato]="pm.nombrePlato"></app-videocomponent>
           @if (ingredientes()) { <p>Lleva: {{ ingredientes() }}</p> }
@@ -45,6 +46,10 @@
         <span class="fila-t">Almuerzo</span>
         @for (d of dias(); track d.fecha) {
           <button type="button" class="celda" [class.vacia]="!d.pm" [class.on]="d.fecha === sel().fecha" (click)="fechaSel.set(d.fecha)">{{ d.pm?.nombrePlato ?? '—' }}</button>
+        }
+        @if (hayCocineras()) {
+          <span class="fila-t">Cocina</span>
+          @for (d of dias(); track d.fecha) { <span class="cocina-c">{{ cocineras().get(d.fecha) || '—' }}</span> }
         }
       </div>
     </section>

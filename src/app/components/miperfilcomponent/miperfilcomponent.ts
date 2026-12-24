@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Avisoscelularcomponent } from '../avisoscelularcomponent/avisoscelularcomponent';
+import { Cumpleanoseditorcomponent } from '../cumpleanoscomponent/cumpleanoseditorcomponent/cumpleanoseditorcomponent';
 import { Menucomponent } from '../menucomponent/menucomponent';
 import { Usersservice } from '../../services/usersservice';
 import { Roleservice } from '../../services/roleservice';
@@ -21,7 +22,7 @@ import { ParticipacionActividadDTO } from '../../models/ParticipacionActividadDT
 // Las preferencias se guardan con PUT /api/users/mis-preferencias; lo demás lo registra el administrativo.
 @Component({
   selector: 'app-miperfilcomponent',
-  imports: [Avisoscelularcomponent, DatePipe, RouterLink, MatIconModule, MatSnackBarModule, Menucomponent],
+  imports: [Avisoscelularcomponent, Cumpleanoseditorcomponent, DatePipe, RouterLink, MatIconModule, MatSnackBarModule, Menucomponent],
   templateUrl: './miperfilcomponent.html',
   styleUrl: './miperfilcomponent.css',
 })

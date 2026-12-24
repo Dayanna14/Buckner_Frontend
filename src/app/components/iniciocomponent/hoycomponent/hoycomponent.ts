@@ -1,4 +1,3 @@
-import { Videocomponent } from '../../videocomponent/videocomponent';
 import { ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -18,18 +17,21 @@ import { TurnoDTO } from '../../../models/TurnoDTO';
 import { aceptada, deISO, fechasDeEntrega, frecuenciaDe, mesISO, nombreMes, periodoDe } from '../../limpieza/limpieza-util';
 import { hoyISO } from '../../usuarioscomponent/usuarias-util';
 import { diasDeSemana, lunesDe, sumarDias } from '../../cocina/cocina-util';
+import { cocineraDe } from '../../cocina/cocinera-util';
 import { TIPO_PEDIDO, TIPO_RESPUESTA } from '../../ayudacomponent/pedidos-util';
 import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 import { callar, hablar, puedeHablar } from '../../yadycomponent/voz-util';
 import { Pendientesservice } from '../../../services/pendientesservice';
 import { Pushservice } from '../../../services/pushservice';
 import { PendienteCasaDTO } from '../../../models/PendienteCasaDTO';
+import { Cumpleanosproximoscomponent } from '../../cumpleanoscomponent/cumpleanosproximoscomponent/cumpleanosproximoscomponent';
+import { Casahoycomponent } from '../casahoycomponent/casahoycomponent';
 import { Avisoscelularcomponent } from '../../avisoscelularcomponent/avisoscelularcomponent';
 import { tipoDe } from '../../pendientescomponent/pendientes-util';
 import { recordatorioAmable } from './recordatorio-util';
 
 interface Tarea { icono: string; color: string; titulo: string; detalle: string; chip: string; chipColor: string; link: string; }
-interface Dia { fecha: string; corto: string; num: number; esHoy: boolean; etiquetas: { texto: string; color: string }[]; plato: string; }
+interface Dia { fecha: string; corto: string; num: number; esHoy: boolean; etiquetas: { texto: string; color: string }[]; plato: string; cocina: string; }
 
 const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const DIAS_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -38,7 +40,7 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 // Inicio de usuaria y delegada (mockup «Usuaria · Inicio»): tu limpieza, lo que te toca, la comida de hoy, avisos y tu semana
 @Component({
   selector: 'app-hoycomponent',
-  imports: [Avisoscelularcomponent, Videocomponent, Mascotacomponent, RouterLink, MatIconModule],
+  imports: [Avisoscelularcomponent, Casahoycomponent, Cumpleanosproximoscomponent, Mascotacomponent, RouterLink, MatIconModule],
   templateUrl: './hoycomponent.html',
   styleUrl: './hoycomponent.css',
 })
@@ -67,9 +69,8 @@ export class Hoycomponent implements OnInit, OnDestroy {
   porRevisar: EntregaDTO[] = [];
   tareas: Tarea[] = [];
   semana: Dia[] = [];
-  // Para que la semana no se vea vacía: lo que se come cada día y quién tiene basura y compras
+  // Para que la semana no se vea vacía: lo que se come cada día
   platosSemana = new Map<string, string>();
-  casaSemana: { icono: string; texto: string; quienes: string }[] = [];
   rangoSemana: string = '';
   resumen: string = '';
   recordatorio: string = '';
@@ -79,6 +80,7 @@ export class Hoycomponent implements OnInit, OnDestroy {
   avisos: AvisoListDTO[] = [];
   leidos = new Set<number>();
   platoHoy: string = '';
+  cocinaHoy: string = ''; // quién cocina hoy (lo ven todas)
   pedidos: NotificacionListDTO[] = [];
   respuestas: NotificacionListDTO[] = [];
 
@@ -102,6 +104,7 @@ export class Hoycomponent implements OnInit, OnDestroy {
     const partes: string[] = [`Hola, ${this.apodo}. Hoy es ${this.fechaTexto}.`, this.resumen];
     for (const t of this.tareas) partes.push(`${t.titulo}: ${t.detalle}.`);
     if (this.platoHoy) partes.push(`Hoy se come ${this.platoHoy}.`);
+    if (this.cocinaHoy) partes.push(this.cocinaHoy === 'Tú' ? 'Hoy cocinas tú.' : `Hoy cocina ${this.cocinaHoy}.`);
     const sinLeer = this.avisos.filter((a) => !this.leidos.has(a.idAviso)).length;
     if (sinLeer) partes.push(`Tienes ${sinLeer} aviso${sinLeer === 1 ? '' : 's'} sin leer.`);
     if (this.recordatorio) partes.push(this.recordatorio);
@@ -208,7 +211,7 @@ export class Hoycomponent implements OnInit, OnDestroy {
     this.porRevisar = (d?.entregas ?? []).filter((x) => x.idRevisora === miId && (x.estadoRevision === 'PENDIENTE' || x.estadoRevision === 'EN_REVISION'));
     this.tareas = this.armarTareas(d);
     this.semana = this.armarSemana(d);
-    this.casaSemana = this.armarCasa(d);
+    this.cocinaHoy = this.cocinera(d, this.hoy);
     const s = diasDeSemana(lunesDe());
     const a = deISO(s[0]); const b = deISO(s[6]);
     this.rangoSemana = a.getMonth() === b.getMonth() ? `Del ${a.getDate()} al ${b.getDate()} de ${MESES[b.getMonth()]}` : `Del ${a.getDate()} de ${MESES[a.getMonth()]} al ${b.getDate()} de ${MESES[b.getMonth()]}`;
@@ -280,21 +283,8 @@ export class Hoycomponent implements OnInit, OnDestroy {
     return this.semana.every((d) => !d.etiquetas.length);
   }
 
-  // Quién saca la basura y quién hace las compras esta semana (turnos semanales guardados con la fecha del domingo)
-  armarCasa(d: DatosLimpieza | null): { icono: string; texto: string; quienes: string }[] {
-    if (!d) return [];
-    const dom = diasDeSemana(lunesDe())[6];
-    const miId = d.yo?.id;
-    const quien = (tipo: string) => d.turnos.filter((t) => t.tipoActividad === tipo && t.estado !== 'CANCELADO' && t.fechaProgramada === dom)
-      .map((t) => t.idUsuario === miId ? 'Tú' : d.usuarias.find((u) => u.id === t.idUsuario)?.apodo ?? '').filter(Boolean);
-    const unir = (n: string[]) => n.length > 1 ? `${n.slice(0, -1).join(', ')} y ${n[n.length - 1]}` : n[0] ?? '';
-    const cocina = d.turnos.filter((t) => t.tipoActividad === 'COCINA' && t.estado !== 'CANCELADO' && t.fechaProgramada === this.hoy)
-      .map((t) => t.idUsuario === miId ? 'Tú' : d.usuarias.find((u) => u.id === t.idUsuario)?.apodo ?? '').filter(Boolean);
-    return [
-      { icono: 'restaurant', texto: 'Cocina hoy', quienes: unir(cocina) },
-      { icono: 'delete', texto: 'Basura', quienes: unir(quien('BASURA')) },
-      { icono: 'shopping_cart', texto: 'Compras', quienes: unir(quien('COMPRAS')) },
-    ].filter((c) => c.quienes);
+  cocinera(d: DatosLimpieza | null, fecha: string): string {
+    return d ? cocineraDe(fecha, d.turnos, d.usuarias, d.cambios, d.yo?.id) : '';
   }
 
   armarSemana(d: DatosLimpieza | null): Dia[] {
@@ -314,7 +304,7 @@ export class Hoycomponent implements OnInit, OnDestroy {
       if (this.turno && f === this.fechaLimite && this.paso !== 'lista') et.push({ texto: 'Limpieza', color: 'c-dur' });
       if (this.porRevisar.some((e) => (e.fechaLimiteRevision ?? '').slice(0, 10) === f)) et.push({ texto: 'Revisar', color: 'c-mor' });
       if (this.avisos.some((a) => a.tipo === 'REUNION' && this.diaReunion(a) === f)) et.push({ texto: 'Reunión', color: 'c-oro' });
-      return { fecha: f, corto: f === this.hoy ? 'Hoy' : DIAS[dia.getDay()], num: dia.getDate(), esHoy: f === this.hoy, etiquetas: et, plato: this.platosSemana.get(f) ?? '' };
+      return { fecha: f, corto: f === this.hoy ? 'Hoy' : DIAS[dia.getDay()], num: dia.getDate(), esHoy: f === this.hoy, etiquetas: et, plato: this.platosSemana.get(f) ?? '', cocina: this.cocinera(d, f) };
     });
   }
 

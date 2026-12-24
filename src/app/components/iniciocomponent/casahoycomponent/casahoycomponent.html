@@ -1,0 +1,47 @@
+@if (cargando() || datos()) {
+<section class="casa" aria-label="Hoy en la casa">
+  <article class="t cocina">
+    <span class="etq"><mat-icon>soup_kitchen</mat-icon>HOY COCINA</span>
+    @if (cargando()) { <i class="hueso"></i><i class="hueso corto"></i> } @else {
+      <strong class="nombre">{{ cocina() || 'Sin turno hoy' }}</strong>
+      <p class="plato"><mat-icon>restaurant</mat-icon>{{ plato() || 'Todavía no hay menú para hoy' }}</p>
+      <div class="acc">
+        @if (plato()) { <app-videocomponent [plato]="plato()" [chico]="true" /> }
+        <a routerLink="/cocina/menu">Ver menú<mat-icon>chevron_right</mat-icon></a>
+      </div>
+      @if (sigue()) { <p class="sigue"><mat-icon>event</mat-icon>{{ sigue() }}</p> }
+    }
+    <app-mascotacomponent class="masc" accion="cocinar" [alto]="170" />
+  </article>
+
+  <article class="t basura">
+    <span class="etq"><mat-icon>delete</mat-icon>BASURA</span>
+    @if (cargando()) { <i class="hueso"></i> } @else {
+      <strong class="nombre">{{ basura() || 'Sin asignar' }}</strong>
+      <p>{{ basura() ? hastaDomingo : 'Nadie la tiene esta semana' }}</p>
+    }
+    <app-mascotacomponent class="masc" accion="basura" [alto]="112" [animada]="false" />
+  </article>
+
+  <article class="t compras">
+    <span class="etq"><mat-icon>shopping_cart</mat-icon>COMPRAS</span>
+    @if (cargando()) { <i class="hueso"></i> } @else {
+      <strong class="nombre">{{ compras() || 'Sin asignar' }}</strong>
+      <p>{{ compras() ? hastaDomingo : 'Nadie las tiene esta semana' }}</p>
+    }
+    <app-mascotacomponent class="masc" accion="compras" [alto]="112" [animada]="false" />
+  </article>
+
+  @if (semana() && !cargando()) {
+    <div class="sem">
+      @for (d of dias(); track d.fecha) {
+        <div class="dia" [class.hoy]="d.fecha === hoy">
+          <small>{{ d.fecha === hoy ? 'Hoy' : diaCorto(d.fecha) }}</small>
+          <b>{{ d.quien || 'Sin turno' }}</b>
+          <span>{{ d.plato || '—' }}</span>
+        </div>
+      }
+    </div>
+  }
+</section>
+}

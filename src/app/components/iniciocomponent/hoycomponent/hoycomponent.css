@@ -64,10 +64,6 @@ textarea.in { resize:vertical; min-height:90px; }
 .cuenta em { font-style:normal; color:#ed9e6f; font-weight:800; font-size:13px; }
 .heroe .btn { margin-top:auto; }
 .heroe .mascota { position:absolute; right:12px; bottom:0; width:140px; opacity:.95; }
-.plato { background:#fdf3ea; border-radius:14px; padding:14px 16px; }
-.plato b { display:block; font-weight:800; }
-.plato small { display:block; color:#5b5f86; }
-.plato .ver-video { margin-top:10px; }
 .aviso { display:flex; align-items:center; gap:12px; padding:10px 2px; text-decoration:none; color:inherit; border-bottom:1px solid #f0edf8; }
 .aviso:last-child { border-bottom:0; }
 .aviso .txt { flex:1; }
@@ -150,17 +146,24 @@ textarea.in { resize:vertical; min-height:90px; }
 .escuchar[aria-pressed="true"] { background:#a3352d; }
 .yady-nota { align-items:center; margin-bottom:18px; background:linear-gradient(90deg,#efeafe,#fde8f1); }
 
-/* La semana con lo que se come cada día y quién tiene basura y compras */
+/* La semana con lo que se come cada día */
 .plato-dia { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; text-align:center; font-size:11px; line-height:1.25; font-weight:700; color:#6b4a2e; margin-top:auto; padding:0 2px; }
 .plato-dia mat-icon { display:block; margin:0 auto 2px; font-size:15px; width:15px; height:15px; color:#c06a2f; }
-.casa-semana { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:14px; padding:10px 14px; border-radius:14px; background:#f8f6fd; border:1.5px solid #eae7f5; font-size:.9rem; }
-.casa-semana .cs-t { font-weight:800; color:#5b5f86; font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; }
-.casa-semana .cs-i { display:inline-flex; align-items:center; gap:5px; }
-.casa-semana mat-icon { font-size:18px; width:18px; height:18px; color:#7c5cc4; }
 
 /* Avisos al celular y reportar algo de la casa */
 .avisos-cel { margin-bottom:16px; }
-.reportar { display:flex; align-items:center; gap:12px; margin-bottom:16px; padding:14px 16px; border-radius:16px; background:#fff; border:1.5px solid #cba2ea; color:#1d1f5a; text-decoration:none; font:600 14px/1.4 Nunito,sans-serif; }
-.reportar:hover { background:#f8f4fd; }
-.reportar span { flex:1; min-width:0; } .reportar b { display:block; font-size:15px; }
-.reportar mat-icon { flex:none; color:#6b52c7; }
+
+/* Quién cocina cada día de la semana */
+.cocina-dia { display:flex; align-items:center; justify-content:center; gap:3px; max-width:100%; text-align:center; font-size:11px; line-height:1.2; font-weight:800; color:#5b3f8f; }
+.cocina-dia mat-icon { flex:none; font-size:14px; width:14px; height:14px; }
+@media (max-width:1023px) { .cocina-dia { flex-direction:column; gap:1px; } }
+.reportar { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:12px; padding:22px 24px; border-radius:22px; background:linear-gradient(135deg,#1d1f5a,#3f3381); color:#fff; text-decoration:none; box-shadow:0 8px 24px rgba(29,31,90,.16); }
+.reportar:hover .rep-b { background:#fff; }
+.rep-i { width:46px; height:46px; border-radius:14px; display:grid; place-items:center; background:rgba(255,255,255,.16); }
+.rep-t { font:600 14.5px/1.45 Nunito,sans-serif; } .rep-t b { display:block; font:700 20px/1.25 Fraunces,serif; margin-bottom:4px; }
+.rep-b { display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:0 18px; border-radius:14px; background:linear-gradient(90deg,#91d2f4,#cba2ea 55%,#ed9e6f); color:#1d1f5a; font:800 15px Nunito,sans-serif; }
+
+/* Los mosaicos se equilibran: colores fuertes en diagonal y los demás con un tono suave */
+.card.lila { background:#efe6fc; } .card.lila .ico { background:#fff; } .card.lila .fila { border-color:#e0d3f7; }
+.card.crema { background:#fff4d9; } .card.crema .card-t .ico { background:#fff; } .card.crema .aviso { border-color:#f1e0b4; }
+.card.crema a { color:#5a3f9e; } .card.crema .aviso { color:#1d1f5a; }

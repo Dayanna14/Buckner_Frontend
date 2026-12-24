@@ -1,0 +1,16 @@
+<div class="campos">
+  <label><span>Día</span>
+    <select [value]="dia()" (change)="dia.set(+$any($event.target).value)">
+      <option value="0" [selected]="!dia()">Día</option>
+      @for (d of dias(); track d) { <option [value]="d" [selected]="d === dia()">{{ d }}</option> }
+    </select>
+  </label>
+  <label class="mes"><span>Mes</span>
+    <select [value]="mes()" (change)="elegirMes($any($event.target).value)">
+      <option value="0" [selected]="!mes()">Mes</option>
+      @for (m of meses; track m; let i = $index) { <option [value]="i + 1" [selected]="i + 1 === mes()">{{ m }}</option> }
+    </select>
+  </label>
+  <button type="button" [disabled]="!puedeGuardar()" (click)="guardar(valor())"><mat-icon>cake</mat-icon>{{ guardando() ? 'Guardando…' : 'Guardar' }}</button>
+</div>
+<p>Se ve en la casa solo el día y el mes, nunca el año.@if (tiene()) { <button type="button" class="borrar" [disabled]="guardando()" (click)="guardar(null)">Borrarlo</button> }</p>

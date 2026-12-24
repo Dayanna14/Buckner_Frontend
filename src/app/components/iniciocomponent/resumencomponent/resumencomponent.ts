@@ -12,10 +12,13 @@ import { Usersservice } from '../../../services/usersservice';
 import { Notificacionesservice } from '../../../services/notificacionesservice';
 import { Roleservice } from '../../../services/roleservice';
 import { Gastoservice } from '../../../services/gastoservice';
-import { Entregalimpiezaservice } from '../../../services/entregalimpiezaservice';
-import { Turnosservice } from '../../../services/turnosservice';
-import { TurnoDTO } from '../../../models/TurnoDTO';
-import { porcentajeAlDia } from '../../limpieza/limpieza-util';
+import { Pendientesservice } from '../../../services/pendientesservice';
+import { PendienteCasaDTO } from '../../../models/PendienteCasaDTO';
+import { DatosLimpieza, Milimpiezadatos, zonasDeTurno } from '../../limpieza/mi-limpieza.datos';
+import { iconoZona, porcentajeAlDia } from '../../limpieza/limpieza-util';
+import { cuando, tipoDe } from '../../pendientescomponent/pendientes-util';
+import { Cumpleanosproximoscomponent } from '../../cumpleanoscomponent/cumpleanosproximoscomponent/cumpleanosproximoscomponent';
+import { Casahoycomponent } from '../casahoycomponent/casahoycomponent';
 import { hoyISO } from '../../usuarioscomponent/usuarias-util';
 import { Menussemanalesservice } from '../../../services/menussemanalesservice';
 import { Periodoservice } from '../../../services/periodoservice';
@@ -24,12 +27,13 @@ import { TIPO_PEDIDO, TIPO_RESPUESTA, idsConRol, leerPedido } from '../../ayudac
 import { mesActual, nombreMes, rangoMes } from '../../gastocomponent/gasto-util';
 
 interface Decision { icono: string; color: string; titulo: string; detalle: string; chip: string; chipColor: string; link: string; }
+interface Limpieza { idTurno: number | null; quien: string; zona: string; icono: string; texto: string; color: string; orden: number; }
 interface Hecho { titulo: string; detalle: string; }
 
 // Panel de la administración (mockup «Admin · Panel»): solo lo que necesita de ella
 @Component({
   selector: 'app-resumencomponent',
-  imports: [CurrencyPipe, FormsModule, RouterLink, MatIconModule],
+  imports: [Casahoycomponent, Cumpleanosproximoscomponent, CurrencyPipe, FormsModule, RouterLink, MatIconModule],
   templateUrl: './resumencomponent.html',
   styleUrl: './resumencomponent.css',
 })
@@ -45,6 +49,10 @@ export class Resumencomponent implements OnInit {
   pedidosDelegada: number = 0;
   decisiones: Decision[] = [];
   hechos: Hecho[] = [];
+  limpiezas: Limpieza[] = [];
+  abiertos: PendienteCasaDTO[] = [];
+  readonly tipoDe = tipoDe;
+  readonly cuando = cuando;
   apodos = new Map<number, string>();
   respondiendo: number | null = null;
   respuesta: string = '';
@@ -55,12 +63,12 @@ export class Resumencomponent implements OnInit {
     private nS: Notificacionesservice,
     private rS: Roleservice,
     private gS: Gastoservice,
-    private eS: Entregalimpiezaservice,
+    private dS: Milimpiezadatos,
+    private peS: Pendientesservice,
     private mS: Menussemanalesservice,
     private pS: Periodoservice,
     private ui: Ui,
     private cdr: ChangeDetectorRef,
-    private tS: Turnosservice,
   ) {}
 
   ngOnInit(): void {
@@ -79,11 +87,14 @@ export class Resumencomponent implements OnInit {
       roles: this.seguro(this.rS.list(), [] as RoleListDTO[]),
       notis: this.seguro(this.nS.list(), [] as NotificacionListDTO[]),
       gastos: this.seguro(this.gS.listarPorRango(r.inicio, r.fin), []),
-      entregas: this.seguro(this.eS.list(), []),
+      limpieza: this.seguro(this.dS.cargar(), null as DatosLimpieza | null),
+      abiertos: this.seguro(this.peS.listarAbiertos(), [] as PendienteCasaDTO[]),
       menus: this.seguro(this.mS.list(), [] as MenuSemanalDTO[]),
       periodos: this.seguro(this.pS.list(), []),
-      turnos: this.seguro(this.tS.list(), [] as TurnoDTO[]),
-    }).subscribe(({ usuarias, roles, notis, gastos, entregas, menus, periodos, turnos }) => {
+    }).subscribe(({ usuarias, roles, notis, gastos, limpieza, abiertos, menus, periodos }) => {
+      const entregas = limpieza?.entregas ?? [];
+      const turnos = limpieza?.turnos ?? [];
+      this.abiertos = abiertos;
       const admins = idsConRol(roles, 'ADMIN');
       const delegadas = idsConRol(roles, 'DELEGADA');
       const activas = usuarias.filter((u) => u.enabled && !admins.includes(u.id));
@@ -94,9 +105,15 @@ export class Resumencomponent implements OnInit {
 
       // Limpiezas al día: misma regla que la pantalla Limpieza (aceptada, o en plazo y sin rechazo)
       const ultima = new Map<number, string>();
-      [...entregas].sort((a, b) => (a.fecha ?? '').localeCompare(b.fecha ?? '')).forEach((e) => ultima.set(e.turnoIdTurno, e.estado));
-      const delMes = turnos.filter((t) => t.tipoActividad === 'LIMPIEZA' && t.fechaProgramada.startsWith(this.mes));
+      [...entregas].sort((a, b) => (a.fechaEntrega ?? '').localeCompare(b.fechaEntrega ?? '')).forEach((e) => { if (e.idTurno) ultima.set(e.idTurno, e.estadoRevision); });
+      const delMes = turnos.filter((t) => t.tipoActividad === 'LIMPIEZA' && t.estado !== 'CANCELADO' && t.fechaProgramada.startsWith(this.mes));
       this.alDia = porcentajeAlDia(delMes, (id) => (id == null ? null : ultima.get(id) ?? null), hoyISO());
+      // Cómo va cada chica: primero lo que necesita atención
+      this.limpiezas = !limpieza ? [] : delMes.map((x) => {
+        const zonas = zonasDeTurno(x, limpieza);
+        return { idTurno: x.idTurno, quien: this.apodos.get(x.idUsuario ?? 0) ?? 'Sin asignar', zona: zonas.map((z) => z.nombre).join(' y ') || 'Sin zona',
+          icono: iconoZona(zonas[0]?.nombre ?? ''), ...this.estadoLimpieza(ultima.get(x.idTurno ?? 0), x.fechaProgramada) };
+      }).sort((a, b) => a.orden - b.orden || a.quien.localeCompare(b.quien));
 
       // Pedidos de ayuda: los míos y los que atiende la delegada
       this.pedidos = notis.filter((n) => n.tipo === TIPO_PEDIDO && !n.leida && n.idUsuario === this.miId).sort((a, b) => a.fecha.localeCompare(b.fecha));
@@ -118,18 +135,26 @@ export class Resumencomponent implements OnInit {
       const h: Hecho[] = [];
       menus.filter((m) => m.publicadoAutomatico && m.fechaPublicacion).sort((a, b) => b.fechaPublicacion!.localeCompare(a.fechaPublicacion!)).slice(0, 1)
         .forEach((m) => h.push({ titulo: `Publicó el menú del ${this.dia(m.fechaInicio)}`, detalle: 'Nadie lo aprobó a tiempo' }));
-      const auto = entregas.filter((e) => e.estado === 'ACEPTADA_AUTOMATICA' && (e.fecha ?? '').startsWith(this.mes)).length;
+      const auto = entregas.filter((e) => e.estadoRevision === 'ACEPTADA_AUTOMATICA' && (e.fechaEntrega ?? '').startsWith(this.mes)).length;
       if (auto) h.push({ titulo: `Aceptó ${auto} ${auto === 1 ? 'limpieza' : 'limpiezas'} que nadie revisó`, detalle: nombreMes(this.mes) });
       const escalados = notis.filter((n) => n.idUsuario === this.miId && n.mensaje.includes('pasó solo')).length;
       if (escalados) h.push({ titulo: `Te pasó ${escalados} ${escalados === 1 ? 'pedido' : 'pedidos'} sin respuesta`, detalle: 'La delegada no respondió en 2 días' });
       const hoy = new Date();
       const dias = 25 - hoy.getDate();
-      h.push({ titulo: `La rotación de ${nombreMes(this.mesSiguiente())} sale el día 25`, detalle: dias > 0 ? `Faltan ${dias} días` : 'Ya salió este mes' });
+      h.push({ titulo: `La rotación de ${nombreMes(this.mesSiguiente())} sale el día 25`, detalle: dias > 0 ? (dias === 1 ? 'Falta 1 día' : `Faltan ${dias} días`) : 'Ya salió este mes' });
       this.hechos = h;
 
       this.cargando = false;
       this.cdr.detectChanges();
     });
+  }
+
+  private estadoLimpieza(e: string | undefined, vence: string): { texto: string; color: string; orden: number } {
+    if (e?.startsWith('ACEPTADA')) return { texto: 'Aceptada', color: 'verde', orden: 4 };
+    if (e === 'RECHAZADA') return { texto: 'Rechazada', color: 'rojo', orden: 0 };
+    if (e === 'OBSERVADA') return { texto: 'Por corregir', color: 'naranja', orden: 1 };
+    if (e) return { texto: 'En revisión', color: 'morado', orden: 2 };
+    return vence.slice(0, 10) < hoyISO() ? { texto: 'Atrasada', color: 'rojo', orden: 0 } : { texto: 'Por entregar', color: 'amarillo', orden: 3 };
   }
 
   get saludo(): string {

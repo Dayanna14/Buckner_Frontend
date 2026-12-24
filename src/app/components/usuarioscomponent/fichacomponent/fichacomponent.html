@@ -37,6 +37,11 @@
         </section>
 
         <section class="tarj">
+          <div class="tarj-t"><span class="ico naranja"><mat-icon>cake</mat-icon></span><h2>Cumpleaños</h2></div>
+          <app-cumpleanoseditorcomponent [usuaria]="u" />
+        </section>
+
+        <section class="tarj">
           <div class="tarj-t"><span class="ico naranja"><mat-icon>workspace_premium</mat-icon></span><h2>Rol y cargos</h2></div>
           <div class="chips">
             @for (r of roles(); track r.id) {

@@ -1,0 +1,53 @@
+/* «Hoy en la casa»: tres tarjetas de color con la mascota, para verlo de un vistazo */
+:host { display:block; margin-bottom:18px; font-family:Nunito,sans-serif; color:#1d1f5a; }
+.casa { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr); gap:18px; }
+.t { position:relative; overflow:hidden; border-radius:24px; padding:20px 22px; min-height:200px; box-sizing:border-box; display:flex; flex-direction:column; align-items:flex-start; gap:8px; box-shadow:0 10px 26px rgba(63,51,129,.14); }
+.t > *:not(.masc) { position:relative; z-index:1; }
+.cocina { background:linear-gradient(120deg,#fbd9bd,#f3ac80); }
+.basura { background:linear-gradient(150deg,#eadcfb,#cba2ea); }
+.compras { background:linear-gradient(150deg,#d5eefb,#91d2f4); }
+.etq { display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.65); border-radius:10px; padding:5px 10px; font-size:12px; font-weight:900; letter-spacing:.5px; }
+.etq mat-icon { font-size:17px; width:17px; height:17px; }
+.nombre { font:700 24px/1.15 Fraunces,serif; overflow-wrap:break-word; max-width:100%; }
+.cocina .nombre { font-size:38px; }
+.t p { margin:0; font-size:14px; font-weight:700; }
+.cocina p { display:flex; align-items:center; gap:7px; }
+.cocina p mat-icon { font-size:19px; width:19px; height:19px; flex:none; }
+.cocina .plato { font-size:17px; font-weight:800; }
+.cocina .sigue { margin-top:auto; padding-top:4px; }
+.cocina > *:not(.masc) { max-width:calc(100% - 130px); }
+.acc { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
+.acc a { display:inline-flex; align-items:center; min-height:40px; color:#1d1f5a; font-weight:800; font-size:14px; text-decoration:none; }
+.acc a:hover { text-decoration:underline; }
+.acc a mat-icon { font-size:19px; width:19px; height:19px; }
+.masc { position:absolute; right:14px; bottom:0; }
+.basura .masc, .compras .masc { right:10px; }
+
+.hueso { display:block; width:55%; height:34px; border-radius:10px; background:rgba(255,255,255,.5); }
+.hueso.corto { width:35%; height:18px; }
+
+/* La semana (solo en el Panel) */
+.sem { grid-column:1 / -1; display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:10px; background:#fff; border-radius:22px; padding:16px; box-shadow:0 8px 24px rgba(29,31,90,.06); }
+.dia { display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; border-radius:14px; padding:10px 6px; background:#f8f6fd; }
+.dia small { font-size:12px; font-weight:800; color:#5b5f86; }
+.dia b { font-size:14px; font-weight:800; overflow-wrap:anywhere; }
+.dia span { font-size:12px; line-height:1.25; color:#6b4a2e; }
+.dia.hoy { background:#1d1f5a; color:#fff; }
+.dia.hoy small, .dia.hoy span { color:#fbd9bd; }
+
+@media (max-width:1180px) {
+  .casa { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
+  .cocina { grid-column:1 / -1; }
+  .basura, .compras { min-height:150px; }
+}
+@media (max-width:700px) {
+  .t { padding:16px; border-radius:20px; }
+  .cocina { min-height:0; }
+  .cocina .nombre { font-size:32px; }
+  .cocina > *:not(.masc) { max-width:calc(100% - 92px); }
+  .cocina .masc { right:4px; --alto:130px !important; height:130px; }
+  .nombre { font-size:20px; }
+  .basura, .compras { min-height:200px; }
+  .basura .masc, .compras .masc { height:76px; right:6px; }
+  .sem { grid-template-columns:repeat(7, minmax(92px,1fr)); overflow-x:auto; padding:12px; }
+}

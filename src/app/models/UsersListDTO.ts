@@ -10,5 +10,6 @@ export class UsersListDTO {
   aceptaCorreo: boolean = false;
   induccionCompleta: boolean = false;
   fechaInduccion: string | null = null; // "AAAA-MM-DD"
+  cumpleanos?: string | null = null; // "MM-DD", sin año
   roles: string[] = [];
 }

@@ -1,0 +1,18 @@
+@if (listo() && (cumples().length || faltaElMio())) {
+<section class="cumples">
+  <div class="cab"><span class="ico"><mat-icon>cake</mat-icon></span><h2>{{ titulo() }}</h2>
+    @if (faltaElMio()) { <a routerLink="/mi-perfil">Poner el mío</a> }
+  </div>
+  @if (cumples().length) {
+    <div class="lista">
+      @for (c of cumples(); track c.id) {
+        <div class="cumple" [class.hoy]="c.dias === 0">
+          <span class="av" aria-hidden="true">{{ c.dias === 0 ? '🎂' : iniciales(c.apodo) }}</span>
+          <span class="tx"><b>{{ c.apodo }}</b><small>{{ c.texto }}</small></span>
+          <span class="chip">{{ c.cuando }}</span>
+        </div>
+      }
+    </div>
+  } @else { <p>Todavía nadie puso su cumpleaños. ¡Empieza tú!</p> }
+</section>
+}

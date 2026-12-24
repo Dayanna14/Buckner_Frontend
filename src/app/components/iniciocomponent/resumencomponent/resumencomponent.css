@@ -21,3 +21,25 @@
 @media (max-width:639px) { .stats { grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; } .stat { min-width:0; } }
 /* Celular chico (320–400 px): el ícono va arriba del número para que entren dos tarjetas por fila */
 @media (max-width:400px) { .stat { flex-direction:column; align-items:flex-start; gap:8px; padding:14px; } .stat strong { font-size:22px; } }
+
+/* Números con color (mockup «Admin · Panel») */
+.stat strong { font-size:28px; }
+.stat .ico { background:rgba(255,255,255,.7); }
+.stat.lila { background:#f1e6fb; } .stat.menta { background:#dff7ec; } .stat.durazno { background:#fdeee1; } .stat.celeste { background:#e4f4fc; }
+.stat small { color:#4a4d75; }
+
+/* Cómo va cada chica con su limpieza */
+.limp { display:flex; flex-direction:column; }
+.limp-f { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--c-borde); }
+.limp-f:last-child { border-bottom:0; }
+.limp-f .txt { flex:1; min-width:0; }
+.limp-f strong { display:block; font:800 15px Nunito,sans-serif; color:var(--c-texto); }
+.limp-f small { font:600 13px Nunito,sans-serif; color:var(--c-gris); }
+
+/* Cada tarjeta con su tono, para que ningún lado quede vacío */
+.tarj.menta { background:#e3f6ed; } .tarj.rosa { background:#fdeaf0; } .tarj.lila { background:#efe6fc; } .tarj.durazno { background:#fdeadb; } .tarj.celeste { background:#e2f2fb; }
+.tarj .tarj-t .ico { background:#fff; }
+.tarj .fila-m, .tarj .pedido { background:#fff; border-color:transparent; }
+.limp { background:#fff; border-radius:16px; padding:4px 14px; }
+.tarj .vacio-m, .tarj .hecho small { color:#4a4d75; }
+.cumples-p { margin-bottom:var(--gap); }

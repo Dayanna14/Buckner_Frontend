@@ -1,16 +1,30 @@
 <main class="pagina pagina-clara">
   <h1 class="titulo-pag">{{ saludo }}, {{ nombre() }}</h1>
-  <p class="sub-pag">Así va la casa hoy. Solo te mostramos lo que necesita de ti.</p>
+  <p class="sub-pag">Así va la casa hoy.</p>
+
+  <app-casahoycomponent [semana]="true" />
 
   <div class="stats">
-    <a class="stat" routerLink="/chicas"><span class="ico"><mat-icon>group</mat-icon></span><span><strong>{{ chicas }}</strong><small>chicas en la casa</small></span></a>
-    <a class="stat" routerLink="/turnos"><span class="ico verde"><mat-icon>cleaning_services</mat-icon></span><span><strong>{{ alDia }}%</strong><small>limpiezas al día</small></span></a>
-    <a class="stat" routerLink="/gastos"><span class="ico naranja"><mat-icon>attach_money</mat-icon></span><span><strong>{{ gastado | currency: 'PEN' : 'S/ ' : '1.0-0' }}</strong><small>gastado en {{ nombreDelMes }}</small></span></a>
-    <div class="stat"><span class="ico rojo"><mat-icon>warning</mat-icon></span><span><strong>{{ pedidos.length }}</strong><small>pedidos para ti</small></span></div>
+    <a class="stat lila" routerLink="/chicas"><span class="ico"><mat-icon>group</mat-icon></span><span><strong>{{ chicas }}</strong><small>chicas en la casa</small></span></a>
+    <a class="stat menta" routerLink="/turnos"><span class="ico verde"><mat-icon>cleaning_services</mat-icon></span><span><strong>{{ alDia }}%</strong><small>limpiezas al día</small></span></a>
+    <a class="stat durazno" routerLink="/gastos"><span class="ico naranja"><mat-icon>attach_money</mat-icon></span><span><strong>{{ gastado | currency: 'PEN' : 'S/ ' : '1.0-0' }}</strong><small>gastado en {{ nombreDelMes }}</small></span></a>
+    <a class="stat celeste" routerLink="/pendientes"><span class="ico"><mat-icon>campaign</mat-icon></span><span><strong>{{ abiertos.length }}</strong><small>{{ abiertos.length === 1 ? 'pendiente abierto' : 'pendientes abiertos' }}</small></span></a>
   </div>
 
+  <app-cumpleanosproximoscomponent class="cumples-p" />
+
   <div class="dos-col">
-    <section class="tarj ayuda" [class.resalta]="pedidos.length">
+    <div class="col">
+    <section class="tarj menta">
+      <div class="tarj-t"><span class="ico verde"><mat-icon>cleaning_services</mat-icon></span><h2>Limpieza de {{ nombreDelMes }}</h2><a routerLink="/turnos">Ver todo</a></div>
+      <div class="limp">
+        @for (l of limpiezas; track l.idTurno) {
+          <div class="limp-f"><span class="ico"><mat-icon>{{ l.icono }}</mat-icon></span><span class="txt"><strong>{{ l.quien }}</strong><small>{{ l.zona }}</small></span><span [class]="'chip-m ' + l.color">{{ l.texto }}</span></div>
+        } @empty { <p class="vacio-m">{{ cargando ? 'Cargando…' : 'Todavía no hay turnos de limpieza este mes.' }}</p> }
+      </div>
+    </section>
+
+    <section class="tarj ayuda rosa" [class.resalta]="pedidos.length">
       <div class="tarj-t"><span class="ico naranja"><mat-icon>help</mat-icon></span><h2>Necesitan tu ayuda</h2>@if (pedidos.length) { <span class="enl">{{ pedidos.length }}</span> }</div>
       @for (n of pedidos; track n.idNotificacion) {
         <article class="pedido">
@@ -41,9 +55,10 @@
         <div class="nota-m"><mat-icon>campaign</mat-icon><span><strong>La delegada atiende {{ pedidosDelegada }} {{ pedidosDelegada === 1 ? 'pedido' : 'pedidos' }} más.</strong> Si en 2 días no responde, te llegan.</span></div>
       }
     </section>
+    </div>
 
     <div class="col">
-      <section class="tarj">
+      <section class="tarj lila">
         <div class="tarj-t"><span class="ico"><mat-icon>task_alt</mat-icon></span><h2>Por decidir</h2></div>
         @for (d of decisiones; track d.titulo) {
           <a class="fila-m" [routerLink]="d.link">
@@ -56,7 +71,18 @@
         }
       </section>
 
-      <section class="tarj">
+      <section class="tarj durazno">
+        <div class="tarj-t"><span class="ico naranja"><mat-icon>campaign</mat-icon></span><h2>Pendientes de la casa</h2><a routerLink="/pendientes">Ver todos</a></div>
+        @for (p of abiertos.slice(0, 4); track p.idPendiente) {
+          <a class="fila-m" routerLink="/pendientes">
+            <span class="ico naranja"><mat-icon>{{ tipoDe(p).icono }}</mat-icon></span>
+            <span class="txt"><strong>{{ tipoDe(p).titulo }}</strong><small>{{ p.lugar ? p.lugar + ' · ' : '' }}{{ cuando(p.fecha) }}</small></span>
+            @if (p.apodoResponsable) { <span class="chip-m morado">{{ p.apodoResponsable }}</span> }
+          </a>
+        } @empty { <p class="vacio-m">{{ cargando ? 'Cargando…' : 'No hay nada pendiente. ¡Casa en orden! ✨' }}</p> }
+      </section>
+
+      <section class="tarj celeste">
         <div class="tarj-t"><span class="ico gris"><mat-icon>schedule</mat-icon></span><h2>Lo que hizo la app sola</h2></div>
         @for (h of hechos; track h.titulo) {
           <div class="hecho"><strong>{{ h.titulo }}</strong><small class="cap">{{ h.detalle }}</small></div>
