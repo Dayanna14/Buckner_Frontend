@@ -13,6 +13,7 @@ export type { Confirmacion };
 export class Ui {
   // Pedidos al backend que todavía no responden (los cuenta el interceptor de carga)
   readonly pendientes = signal(0);
+  ultimaRespuesta = 0; // cuándo contestó el servidor por última vez
 
   // ---- Instalar como app (PWA) ----
   // El navegador avisa que se puede instalar; guardamos ese aviso para usarlo con un botón propio

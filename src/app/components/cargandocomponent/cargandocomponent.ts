@@ -11,7 +11,7 @@ interface Caja { top: number; left: number; width: number; height: number; ancho
 //    del contenido (así no aparece «no hay nada» por un instante ni salta todo después).
 //    Si los datos ya estaban guardados, no se ve nada: la pantalla sale al toque.
 // 2) Si una espera pasa de 1,5 s, sale la mascota «Cargando…»; si pasa de 6 s avisa que
-//    el servidor está despertando (en el plan gratis de Render se duerme si nadie lo usa).
+//    está demorando; solo dice «despertando» si el servidor lleva 15 min sin contestar.
 @Component({
   selector: 'app-cargandocomponent',
   imports: [Mascotacomponent],
@@ -21,6 +21,8 @@ interface Caja { top: number; left: number; width: number; height: number; ancho
 export class Cargandocomponent implements OnDestroy {
   visible = signal(false);
   lento = signal(false);
+  // Render duerme el servidor a los 15 min sin uso: solo entonces se dice que está despertando
+  dormido = signal(false);
   accion = signal<AccionMascota>('barrer');
   caja = signal<Caja | null>(null);
   readonly tarjetas = [1, 2, 3];
@@ -43,7 +45,7 @@ export class Cargandocomponent implements OnDestroy {
             this.accion.set(this.acciones[Math.floor(Math.random() * this.acciones.length)]);
             this.visible.set(true);
           }, 1500);
-          this.relojLento = setTimeout(() => this.lento.set(true), 6000);
+          this.relojLento = setTimeout(() => { this.dormido.set(Date.now() - this.ui.ultimaRespuesta > 15 * 60_000); this.lento.set(true); }, 6000);
         }
       } else {
         this.parar();

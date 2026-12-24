@@ -4,10 +4,18 @@ import { environment } from '../../../environments/environment';
 
 // Memoria corta de las consultas al backend, para que la app se sienta rápida:
 // - Si dos partes de la pantalla piden lo mismo a la vez, sale un solo pedido.
-// - Lo que se pidió hace menos de 30 s se reutiliza al cambiar de pantalla.
+// - Lo que se pidió hace menos de 1 minuto se reutiliza al cambiar de pantalla.
+// - Los catálogos (platos, recetas, zonas…) casi no cambian: se reutilizan 10 minutos.
 // - Cualquier cambio (guardar, editar, borrar, entregar, iniciar sesión) borra la memoria,
 //   así nunca se muestra un dato viejo después de hacer algo.
-const DURACION_MS = 30_000;
+const DURACION_MS = 60_000;
+const DURACION_CATALOGO_MS = 600_000;
+const CATALOGOS = ['platos', 'versiones-receta', 'ingredientes-plato', 'zonas', 'items-revision-zona', 'grupos-limpieza', 'grupos-limpieza-zonas', 'categorias-gasto'];
+
+export function duracionDe(url: string): number {
+  const recurso = /\/api\/([^/?]+)$/.exec(url)?.[1] ?? '';
+  return CATALOGOS.includes(recurso) ? DURACION_CATALOGO_MS : DURACION_MS;
+}
 
 interface Guardado {
   hasta: number;
@@ -51,6 +59,6 @@ export const cacheInterceptor: HttpInterceptorFn = (req, next) => {
     }),
     shareReplay({ bufferSize: 1, refCount: false }),
   );
-  memoria.set(clave, { hasta: ahora + DURACION_MS, respuesta$ });
+  memoria.set(clave, { hasta: ahora + duracionDe(req.urlWithParams), respuesta$ });
   return respuesta$;
 };

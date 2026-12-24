@@ -19,7 +19,7 @@
     <app-mascotacomponent [accion]="accion()" [alto]="lento() ? 96 : 64"></app-mascotacomponent>
     <div class="txt">
       <b>Cargando…</b>
-      @if (lento()) { <small>Despertando el servidor. La primera vez del día puede tardar hasta un minuto.</small> }
+      @if (lento()) { <small>{{ dormido() ? 'Despertando el servidor. La primera vez del día puede tardar hasta un minuto.' : 'Está demorando más de lo normal. Espera un momento.' }}</small> }
     </div>
   </div>
 }

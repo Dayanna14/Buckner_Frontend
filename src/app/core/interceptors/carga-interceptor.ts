@@ -1,6 +1,6 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { finalize } from 'rxjs';
+import { finalize, tap } from 'rxjs';
 import { Ui } from '../../services/uiservice';
 import { environment } from '../../../environments/environment';
 
@@ -11,5 +11,5 @@ export const cargaInterceptor: HttpInterceptorFn = (req, next) => {
   }
   const ui = inject(Ui);
   ui.pendientes.update((n) => n + 1);
-  return next(req).pipe(finalize(() => ui.pendientes.update((n) => Math.max(0, n - 1))));
+  return next(req).pipe(tap((e) => { if (e instanceof HttpResponse) ui.ultimaRespuesta = Date.now(); }), finalize(() => ui.pendientes.update((n) => Math.max(0, n - 1))));
 };
