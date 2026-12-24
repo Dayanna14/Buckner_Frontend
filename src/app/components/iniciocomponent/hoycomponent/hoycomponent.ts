@@ -24,7 +24,7 @@ import { callar, hablar, puedeHablar } from '../../yadycomponent/voz-util';
 import { recordatorioAmable } from './recordatorio-util';
 
 interface Tarea { icono: string; color: string; titulo: string; detalle: string; chip: string; chipColor: string; link: string; }
-interface Dia { fecha: string; corto: string; num: number; esHoy: boolean; etiquetas: { texto: string; color: string }[]; }
+interface Dia { fecha: string; corto: string; num: number; esHoy: boolean; etiquetas: { texto: string; color: string }[]; plato: string; }
 
 const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const DIAS_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -59,6 +59,9 @@ export class Hoycomponent implements OnInit, OnDestroy {
   porRevisar: EntregaDTO[] = [];
   tareas: Tarea[] = [];
   semana: Dia[] = [];
+  // Para que la semana no se vea vacía: lo que se come cada día y quién tiene basura y compras
+  platosSemana = new Map<string, string>();
+  casaSemana: { icono: string; texto: string; quienes: string }[] = [];
   rangoSemana: string = '';
   resumen: string = '';
   recordatorio: string = '';
@@ -156,6 +159,9 @@ export class Hoycomponent implements OnInit, OnDestroy {
     forkJoin({ menus: this.mS.list(), platos: this.pmS.list() }).pipe(catchError(() => of({ menus: [], platos: [] }))).subscribe(({ menus, platos }) => {
       const publicados = new Set(menus.filter((m) => m.estado === 'PUBLICADO').map((m) => m.idMenuSemanal));
       this.platoHoy = platos.find((p) => publicados.has(p.idMenu) && p.fecha === this.hoy)?.nombrePlato ?? '';
+      const dias = new Set(diasDeSemana(lunesDe()));
+      this.platosSemana = new Map(platos.filter((p) => publicados.has(p.idMenu) && dias.has(p.fecha)).map((p) => [p.fecha, p.nombrePlato ?? ''] as [string, string]));
+      this.semana = this.semana.map((x) => ({ ...x, plato: this.platosSemana.get(x.fecha) ?? '' }));
       this.cdr.detectChanges();
     });
   }
@@ -190,6 +196,7 @@ export class Hoycomponent implements OnInit, OnDestroy {
     this.porRevisar = (d?.entregas ?? []).filter((x) => x.idRevisora === miId && (x.estadoRevision === 'PENDIENTE' || x.estadoRevision === 'EN_REVISION'));
     this.tareas = this.armarTareas(d);
     this.semana = this.armarSemana(d);
+    this.casaSemana = this.armarCasa(d);
     const s = diasDeSemana(lunesDe());
     const a = deISO(s[0]); const b = deISO(s[6]);
     this.rangoSemana = a.getMonth() === b.getMonth() ? `Del ${a.getDate()} al ${b.getDate()} de ${MESES[b.getMonth()]}` : `Del ${a.getDate()} de ${MESES[a.getMonth()]} al ${b.getDate()} de ${MESES[b.getMonth()]}`;
@@ -258,6 +265,20 @@ export class Hoycomponent implements OnInit, OnDestroy {
     return this.semana.every((d) => !d.etiquetas.length);
   }
 
+  // Quién saca la basura y quién hace las compras esta semana (turnos semanales guardados con la fecha del domingo)
+  armarCasa(d: DatosLimpieza | null): { icono: string; texto: string; quienes: string }[] {
+    if (!d) return [];
+    const dom = diasDeSemana(lunesDe())[6];
+    const miId = d.yo?.id;
+    const quien = (tipo: string) => d.turnos.filter((t) => t.tipoActividad === tipo && t.estado !== 'CANCELADO' && t.fechaProgramada === dom)
+      .map((t) => t.idUsuario === miId ? 'Tú' : d.usuarias.find((u) => u.id === t.idUsuario)?.apodo ?? '').filter(Boolean);
+    const unir = (n: string[]) => n.length > 1 ? `${n.slice(0, -1).join(', ')} y ${n[n.length - 1]}` : n[0] ?? '';
+    return [
+      { icono: 'delete', texto: 'Basura', quienes: unir(quien('BASURA')) },
+      { icono: 'shopping_cart', texto: 'Compras', quienes: unir(quien('COMPRAS')) },
+    ].filter((c) => c.quienes);
+  }
+
   armarSemana(d: DatosLimpieza | null): Dia[] {
     const mios = d ? misTurnos(d) : [];
     const etiquetas: Record<string, { texto: string; color: string }> = {
@@ -275,7 +296,7 @@ export class Hoycomponent implements OnInit, OnDestroy {
       if (this.turno && f === this.fechaLimite && this.paso !== 'lista') et.push({ texto: 'Limpieza', color: 'c-dur' });
       if (this.porRevisar.some((e) => (e.fechaLimiteRevision ?? '').slice(0, 10) === f)) et.push({ texto: 'Revisar', color: 'c-mor' });
       if (this.avisos.some((a) => a.tipo === 'REUNION' && this.diaReunion(a) === f)) et.push({ texto: 'Reunión', color: 'c-oro' });
-      return { fecha: f, corto: f === this.hoy ? 'Hoy' : DIAS[dia.getDay()], num: dia.getDate(), esHoy: f === this.hoy, etiquetas: et };
+      return { fecha: f, corto: f === this.hoy ? 'Hoy' : DIAS[dia.getDay()], num: dia.getDate(), esHoy: f === this.hoy, etiquetas: et, plato: this.platosSemana.get(f) ?? '' };
     });
   }
 

@@ -127,11 +127,18 @@
           <small>{{ d.corto }}</small>
           <b>{{ d.num }}</b>
           @for (e of d.etiquetas; track $index) { <span class="chip" [class]="'chip ' + e.color">{{ e.texto }}</span> }
+          @if (d.plato) { <span class="plato-dia" [title]="d.plato"><mat-icon>restaurant</mat-icon>{{ d.plato }}</span> }
         </div>
       }
     </div>
+    @if (casaSemana.length) {
+      <div class="casa-semana">
+        <span class="cs-t">Esta semana en la casa</span>
+        @for (c of casaSemana; track c.texto) { <span class="cs-i"><mat-icon>{{ c.icono }}</mat-icon><b>{{ c.texto }}:</b> {{ c.quienes }}</span> }
+      </div>
+    }
     @if (!cargando && semanaLibre) {
-      <p class="semana-libre"><mat-icon>event_available</mat-icon>Esta semana no tienes turnos de cocina, basura ni compras.</p>
+      <p class="semana-libre"><mat-icon>event_available</mat-icon>Esta semana no tienes turnos de basura ni compras. ¡Semana tranquila! 🎉</p>
     }
   </section>
 </div>

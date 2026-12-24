@@ -72,6 +72,7 @@
             @if (ui.instalada()) { <small>Ya la tienes instalada en este equipo.</small> }
             @else if (ui.instalable()) { <small>Tenla en tu pantalla de inicio, como cualquier app.</small> }
             @else if (ui.esIOS) { <small>En Safari toca Compartir <mat-icon class="mini">ios_share</mat-icon> y luego «Agregar a inicio».</small> }
+            @else if (ui.esSamsung) { <small>En Samsung Internet toca el menú ≡, luego «Agregar página a» › «Pantalla de inicio».</small> }
             @else { <small>Ábrela en Chrome o Edge y elige «Instalar app» en el menú del navegador.</small> }
           </div>
           @if (ui.instalable()) { <button type="button" class="btn-inst" (click)="ui.instalar()"><mat-icon>install_mobile</mat-icon>Instalar</button> }
