@@ -54,11 +54,12 @@
       <p>{{ textoLimpieza }}</p>
       <div class="pasos">
         <span [class.on]="pasoActivo('espera')">@if (pasoActivo('espera')) {✓ }Entregada</span>
-        <span [class.on]="pasoActivo('corregir') || paso === 'lista'">@if (paso === 'corregir' || paso === 'lista') {✓ }Revisada</span>
+        <span [class.on]="pasoActivo('corregir')">@if (pasoActivo('corregir')) {✓ }Revisada</span>
         @if (paso === 'corregir') { <span class="dur">Corregir</span> }
+        @if (paso === 'rechazada') { <span class="dur">Rechazada</span> }
         <span [class.on]="paso === 'lista'">Aceptada</span>
       </div>
-      @if (paso !== 'lista') {
+      @if (paso !== 'lista' && paso !== 'rechazada') {
         <div class="cuenta">
           <span><b>{{ faltan.dias }}</b>días</span>
           <span><b>{{ faltan.horas }}</b>horas</span>

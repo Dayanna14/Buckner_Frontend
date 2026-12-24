@@ -14,8 +14,9 @@ import { AvisoListDTO } from '../../../models/AvisoListDTO';
 import { NotificacionListDTO } from '../../../models/NotificacionListDTO';
 import { EntregaDTO } from '../../../models/EntregaDTO';
 import { TurnoDTO } from '../../../models/TurnoDTO';
-import { aceptada, deISO, fechasDeEntrega, frecuenciaDe, mesISO, nombreMes, periodoDe } from '../../limpieza/limpieza-util';
+import { aceptada, ahoraLocal, deISO, fechasDeEntrega, frecuenciaDe, mesISO, nombreMes, periodoDe } from '../../limpieza/limpieza-util';
 import { hoyISO } from '../../usuarioscomponent/usuarias-util';
+import { correccionPendiente, porCorregir } from '../../limpieza/desacuerdo-util';
 import { diasDeSemana, lunesDe, sumarDias } from '../../cocina/cocina-util';
 import { cocineraDe } from '../../cocina/cocinera-util';
 import { TIPO_PEDIDO, TIPO_RESPUESTA } from '../../ayudacomponent/pedidos-util';
@@ -60,7 +61,7 @@ export class Hoycomponent implements OnInit, OnDestroy {
   entrega: EntregaDTO | null = null;
   nombreZona: string = '';
   revisora: string = 'tu compañera';
-  paso: 'nueva' | 'espera' | 'corregir' | 'lista' = 'nueva';
+  paso: 'nueva' | 'espera' | 'corregir' | 'rechazada' | 'lista' = 'nueva';
   fechaLimite: string = '';
   faltan = { dias: 0, horas: 0 };
   textoLimpieza: string = '';
@@ -188,6 +189,9 @@ export class Hoycomponent implements OnInit, OnDestroy {
     const mes = mesISO();
     this.turno = d ? misTurnos(d).filter((t) => t.tipoActividad === 'LIMPIEZA' && t.estado !== 'CANCELADO' && t.fechaProgramada.startsWith(mes))
       .sort((a, b) => a.fechaProgramada.localeCompare(b.fechaProgramada))[0] ?? null : null;
+    // Una corrección en plazo va primero, aunque el turno sea del mes pasado
+    const corregir = d ? correccionPendiente(d.entregas, misTurnos(d), ahoraLocal()) : null;
+    if (d && corregir) this.turno = d.turnos.find((t) => t.idTurno === corregir.idTurno) ?? this.turno;
     const zonas = d ? zonasDeTurno(this.turno, d) : [];
     this.nombreZona = zonas.map((z) => z.nombre).join(' y ') || 'Tu zona';
     const hasta = periodoDe(this.hoy, fechasDeEntrega(mes, frecuenciaDe(zonas)))[1];
@@ -195,14 +199,15 @@ export class Hoycomponent implements OnInit, OnDestroy {
       .sort((a, b) => (b.fechaEntrega ?? '').localeCompare(a.fechaEntrega ?? ''))[0] ?? null : null;
     this.revisora = d?.usuarias.find((u) => u.id === this.entrega?.idRevisora)?.apodo ?? 'tu compañera';
     const e = this.entrega;
-    this.paso = !e ? 'nueva' : aceptada(e.estadoRevision) ? 'lista' : (e.estadoRevision === 'OBSERVADA' || e.estadoRevision === 'RECHAZADA') ? 'corregir' : 'espera';
+    this.paso = !e ? 'nueva' : aceptada(e.estadoRevision) ? 'lista' : e.estadoRevision === 'RECHAZADA' ? 'rechazada' : porCorregir(e) ? 'corregir' : 'espera';
     this.fechaLimite = this.paso === 'corregir' ? ((e?.fechaLimiteCorreccion ?? '').slice(0, 10) || hasta) : hasta;
     const ms = deISO(this.fechaLimite).getTime() + 86399000 - Date.now();
     const h = Math.max(0, Math.floor(ms / 3600000));
     this.faltan = { dias: Math.floor(h / 24), horas: h % 24 };
     const lim = this.fechaLarga(this.fechaLimite);
     this.textoLimpieza = {
-      corregir: `${this.revisora} la revisó y pidió corregir algo. Tienes hasta el ${lim} para corregirla.`,
+      rechazada: e?.decisionAdmin ? 'La administración mantuvo el rechazo. El motivo está en tus avisos.' : 'No fue aceptada. La administración la va a mirar y decide.',
+      corregir: `${e?.decisionAdmin ? 'La administración te dio más días.' : `${this.revisora} la revisó y pidió corregir algo.`} Tienes hasta el ${lim} para corregirla.`,
       espera: `Ya la entregaste. ${this.revisora} la está revisando.`,
       lista: '¡Tu limpieza fue aceptada! Gracias por cuidar la casa.',
       nueva: `Entrégala hasta el ${lim}: marca lo que limpiaste y sube una foto.`,
@@ -327,7 +332,7 @@ export class Hoycomponent implements OnInit, OnDestroy {
   }
 
   pasoActivo(p: string): boolean {
-    const orden = ['nueva', 'espera', 'corregir', 'lista'];
+    const orden = ['nueva', 'espera', 'corregir', 'rechazada', 'lista'];
     return orden.indexOf(this.paso) >= orden.indexOf(p);
   }
 

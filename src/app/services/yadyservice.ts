@@ -167,7 +167,7 @@ export class Yadyservice {
       map(({ notis, entregas, faltan, menus, yo }) => {
         const pedidos = notis.filter((n) => n.tipo === 'PEDIDO' && !n.leida && n.idUsuario === yo.id).length;
         const porRevisar = entregas.filter((e) => ['PENDIENTE', 'EN_REVISION'].includes(e.estadoRevision)).length;
-        const rechazadas = entregas.filter((e) => e.estadoRevision === 'RECHAZADA').length;
+        const rechazadas = entregas.filter((e) => e.estadoRevision === 'RECHAZADA' && !e.decisionAdmin).length;
         const propuestos = menus.filter((m) => m.estado === 'PROPUESTO').length;
         const l = [
           `${pedidos ? `📩 Tienes ${pedidos} ${pedidos === 1 ? 'pedido' : 'pedidos'} de ayuda sin responder` : '📩 No tienes pedidos pendientes'}`,

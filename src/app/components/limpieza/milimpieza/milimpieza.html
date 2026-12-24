@@ -25,12 +25,12 @@
       }
     </section>
 
-    @if (modo() === 'espera' || modo() === 'lista') {
+    @if (modo() !== 'nueva' && modo() !== 'correccion') {
       <section class="c estado">
         <div class="c-cab">
-          <span class="ico" [class]="modo() === 'lista' ? 'ico ver' : 'ico oro'"><mat-icon>{{ modo() === 'lista' ? 'task_alt' : 'hourglass_top' }}</mat-icon></span>
+          <span class="ico" [class]="modo() === 'lista' ? 'ico ver' : 'ico oro'"><mat-icon>{{ modo() === 'lista' ? 'task_alt' : modo() === 'rechazada' ? 'gavel' : 'hourglass_top' }}</mat-icon></span>
           <div class="flex">
-            <h2>{{ modo() === 'lista' ? '¡Entrega aceptada!' : 'Tu entrega está en revisión' }}</h2>
+            <h2>{{ modo() === 'lista' ? '¡Entrega aceptada!' : modo() === 'rechazada' ? 'Tu entrega no fue aceptada' : 'Tu entrega está en revisión' }}</h2>
             <p>Entregaste el {{ fechaHora(actual()!.fechaEntrega) }}@if (nombreRevisora()) { · revisa {{ nombreRevisora() }} }</p>
           </div>
           <span class="tag" [class]="'tag ' + chip(estadoVisible())">{{ textoEntrega(estadoVisible()) }}</span>
@@ -38,6 +38,7 @@
         <div class="mini-fotos">@for (f of fotosDe(actual()!.urlEvidencia); track f) { <img [src]="f" alt="Foto de la entrega" /> }</div>
         @if (actual()!.observacionRevision) { <p class="obs"><b>{{ estadoVisible() === 'CORREGIDA' ? 'Lo que pidió corregir' : 'Comentario de la revisión' }}:</b> "{{ actual()!.observacionRevision }}"</p> }
         <p class="ayuda-campo">
+          @if (modo() === 'rechazada') { {{ actual()!.decisionAdmin ? 'La administración mantuvo el rechazo. El motivo está en tus avisos.' : 'La administración la va a mirar y decide.' }} }
           @if (modo() === 'espera') { Si nadie la revisa hasta el {{ fechaHora(actual()!.fechaLimiteRevision) }}, se acepta sola. }
           @if (fechas().length > 1) { Tu próxima entrega: {{ fechas().find(f => f > periodo()[1]) ?? 'el próximo mes' }}. }
         </p>
@@ -46,7 +47,7 @@
     } @else {
       @if (modo() === 'correccion') {
         <div class="nota mal"><mat-icon>report</mat-icon>
-          <span><b>{{ nombreRevisora() ?? 'La revisora' }} pidió una corrección.</b> {{ observados() }}
+          <span><b>{{ actual()!.decisionAdmin ? 'La administración te dio más días para corregir.' : (nombreRevisora() ?? 'La revisora') + ' pidió una corrección.' }}</b> {{ observados() }}
             @if (actual()!.fechaLimiteCorreccion) { Tienes hasta el {{ fechaHora(actual()!.fechaLimiteCorreccion) }} }</span>
         </div>
       }

@@ -21,6 +21,9 @@ import { apodoDe, hoyISO, textoError } from '../../usuarioscomponent/usuarias-ut
 import { porcentajeAlDia } from '../limpieza-util';
 import { aISO, chipEntrega, deISO, fechaHora, finDeMes, iconoZona, mesISO, nombreMes, sumarMes, textoEntrega } from '../limpieza-util';
 import { Ui } from '../../../services/uiservice';
+import { Notificacionesservice } from '../../../services/notificacionesservice';
+import { NotificacionListDTO } from '../../../models/NotificacionListDTO';
+import { desacuerdosPorDecidir } from '../desacuerdo-util';
 import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 const COLORES = ['durazno', 'lavanda', 'celeste', 'menta', 'oro', 'lila'];
@@ -42,6 +45,7 @@ export class Turnosresumencomponent implements OnInit {
   private readonly uS = inject(Usersservice);
   private readonly aS = inject(Automatizacionservice);
   private readonly ui = inject(Ui);
+  private readonly nS = inject(Notificacionesservice);
   readonly nombreMes = nombreMes;
   readonly icono = iconoZona;
   readonly chipEntrega = chipEntrega;
@@ -56,6 +60,8 @@ export class Turnosresumencomponent implements OnInit {
   zonas = signal<ZonaDTO[]>([]);
   entregas = signal<EntregaDTO[]>([]);
   cambios = signal<ExcepcionTurnoDTO[]>([]);
+  notis = signal<NotificacionListDTO[]>([]);
+  private todos = signal<TurnoDTO[]>([]);
   usuarias = signal<UsersListDTO[]>([]);
   ejecutando = signal<string | null>(null);
   resultado = signal<string[]>([]);
@@ -78,10 +84,10 @@ export class Turnosresumencomponent implements OnInit {
     return [...mapa.values()].map((v, i) => ({ ...v, color: COLORES[i % COLORES.length], grupo: v.turnos[0].idGrupoLimpieza ? this.grupos().find((g) => g.idGrupo === v.turnos[0].idGrupoLimpieza)?.nombre : null }));
   });
 
-  readonly porResolver = computed(() => this.entregas().filter((e) => ['PENDIENTE', 'EN_REVISION', 'OBSERVADA'].includes(e.estadoRevision))
+  readonly porResolver = computed(() => this.entregas().filter((e) => ['PENDIENTE', 'EN_REVISION', 'OBSERVADA'].includes(e.estadoRevision) && !this.desacuerdos().includes(e))
     .sort((a, b) => (a.fechaLimiteRevision ?? '').localeCompare(b.fechaLimiteRevision ?? '')));
-  // Rechazadas: la usuaria y la revisora no se ponen de acuerdo; decide la administración
-  readonly desacuerdos = computed(() => this.entregas().filter((e) => e.estadoRevision === 'RECHAZADA'));
+  // La usuaria y la revisora no se ponen de acuerdo y la administración todavía no decide
+  readonly desacuerdos = computed(() => desacuerdosPorDecidir(this.entregas(), this.todos(), this.notis()));
   readonly porRevisar = computed(() => this.entregas().filter((e) => ['PENDIENTE', 'EN_REVISION'].includes(e.estadoRevision)).length);
   readonly alDia = computed(() => {
     const t = this.turnos().filter((x) => x.tipoActividad === 'LIMPIEZA' && x.fechaProgramada.startsWith(this.mes()));
@@ -95,10 +101,10 @@ export class Turnosresumencomponent implements OnInit {
 
   ngOnInit(): void {
     forkJoin({ g: this.gS.list(), gz: this.gzS.list(), z: this.zS.list(), u: this.uS.list(), t: this.tS.list().pipe(catchError(() => of([]))),
-      e: this.eS.list().pipe(catchError(() => of([]))), x: this.xS.list().pipe(catchError(() => of([]))) }).subscribe({
+      e: this.eS.list().pipe(catchError(() => of([]))), x: this.xS.list().pipe(catchError(() => of([]))), n: this.nS.list().pipe(catchError(() => of([] as NotificacionListDTO[]))) }).subscribe({
       next: (r) => {
         this.grupos.set(r.g); this.gz.set(r.gz); this.zonas.set(r.z); this.usuarias.set(r.u); this.entregas.set(r.e); this.cambios.set(r.x);
-        this.turnosTodos = r.t;
+        this.turnosTodos = r.t; this.todos.set(r.t); this.notis.set(r.n);
         this.cargarMes();
       },
       error: (e) => { this.cargando.set(false); this.ui.error(textoError(e, 'No se pudo cargar.')); },

@@ -16,6 +16,7 @@ import { Pendientesservice } from '../../../services/pendientesservice';
 import { PendienteCasaDTO } from '../../../models/PendienteCasaDTO';
 import { DatosLimpieza, Milimpiezadatos, zonasDeTurno } from '../../limpieza/mi-limpieza.datos';
 import { iconoZona, porcentajeAlDia } from '../../limpieza/limpieza-util';
+import { desacuerdosPorDecidir } from '../../limpieza/desacuerdo-util';
 import { cuando, tipoDe } from '../../pendientescomponent/pendientes-util';
 import { Cumpleanosproximoscomponent } from '../../cumpleanoscomponent/cumpleanosproximoscomponent/cumpleanosproximoscomponent';
 import { Casahoycomponent } from '../casahoycomponent/casahoycomponent';
@@ -54,6 +55,7 @@ export class Resumencomponent implements OnInit {
   readonly tipoDe = tipoDe;
   readonly cuando = cuando;
   apodos = new Map<number, string>();
+  casos = new Map<number, number>(); // usuaria → entrega en desacuerdo
   respondiendo: number | null = null;
   respuesta: string = '';
   cargando: boolean = true;
@@ -95,6 +97,8 @@ export class Resumencomponent implements OnInit {
       const entregas = limpieza?.entregas ?? [];
       const turnos = limpieza?.turnos ?? [];
       this.abiertos = abiertos;
+      const enDesacuerdo = desacuerdosPorDecidir(entregas, turnos, notis);
+      this.casos = new Map(enDesacuerdo.map((e) => [turnos.find((t) => t.idTurno === e.idTurno)?.idUsuario ?? 0, e.idEntrega!] as [number, number]));
       const admins = idsConRol(roles, 'ADMIN');
       const delegadas = idsConRol(roles, 'DELEGADA');
       const activas = usuarias.filter((u) => u.enabled && !admins.includes(u.id));
@@ -172,6 +176,12 @@ export class Resumencomponent implements OnInit {
 
   quien(n: NotificacionListDTO): string {
     return this.apodos.get(n.idEvento ?? 0) ?? 'Una chica';
+  }
+
+  // «Revisar el caso» abre directo la entrega en desacuerdo
+  rutaCaso(n: NotificacionListDTO): unknown[] {
+    const id = this.casos.get(n.idEvento ?? 0);
+    return id ? ['/turnos/caso', id] : ['/turnos'];
   }
 
   iniciales(nombre: string): string {

@@ -13,4 +13,5 @@ export class EntregaDTO {
   fechaLimiteCorreccion: string | null = null;
   tipoAceptacion: string | null = null;
   motivoExcepcion: string | null = null;
+  decisionAdmin?: string | null = null; // ACEPTAR, NUEVA_CORRECCION o MANTENER_RECHAZO (la pone el servidor)
 }

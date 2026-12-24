@@ -20,7 +20,7 @@
         @for (e of desacuerdos(); track e.idEntrega) {
           <a class="fila-m" [routerLink]="['/turnos/caso', e.idEntrega]">
             <span class="ico rojo"><mat-icon>report</mat-icon></span>
-            <span class="txt"><strong>{{ duenaDe(e) }} y {{ apodo(e.idRevisora) }}</strong><small>Rechazada el {{ fechaHora(e.fechaRevision) }}</small></span>
+            <span class="txt"><strong>{{ duenaDe(e) }} y {{ apodo(e.idRevisora) }}</strong><small>{{ e.estadoRevision === 'RECHAZADA' ? 'Rechazada' : 'Le pidió corregir' }} el {{ fechaHora(e.fechaRevision) }}</small></span>
             <span class="chip-m rojo">Revisar</span>
           </a>
         } @empty {

@@ -16,6 +16,8 @@ import { Revisionesservice } from '../../../services/revisionesservice';
 import { Itemsrevisionservice } from '../../../services/itemsrevisionservice';
 import { Historialentregaservice } from '../../../services/historialentregaservice';
 import { Ui } from '../../../services/uiservice';
+import { Notificacionesservice } from '../../../services/notificacionesservice';
+import { pedidosDeRevision } from '../desacuerdo-util';
 import { fechaHora, textoEntrega } from '../limpieza-util';
 
 interface Punto { texto: string; cumplido: boolean; observacion: string | null; }
@@ -57,6 +59,7 @@ export class Casoentregacomponent implements OnInit {
     private rS: Revisionesservice,
     private iS: Itemsrevisionservice,
     private hS: Historialentregaservice,
+    private nS: Notificacionesservice,
     private ui: Ui,
     private cdr: ChangeDetectorRef,
   ) {}
@@ -108,6 +111,13 @@ export class Casoentregacomponent implements OnInit {
     return !!this.entrega?.estadoRevision?.startsWith('ACEPTADA');
   }
 
+  // Ya decidió antes: se le recuerda qué, pero puede cambiarlo
+  get decidido(): string {
+    const e = this.entrega;
+    if (e?.decisionAdmin === 'NUEVA_CORRECCION') return `Ya decidiste que la corrija. Tiene plazo hasta el ${fechaHora(e.fechaLimiteCorreccion)}.`;
+    return e?.decisionAdmin === 'MANTENER_RECHAZO' ? 'Ya decidiste mantener el rechazo.' : '';
+  }
+
   get fallados(): number {
     return this.puntos.filter((p) => !p.cumplido).length;
   }
@@ -120,8 +130,14 @@ export class Casoentregacomponent implements OnInit {
     obj.observacion = this.observacion.trim();
     obj.diasAdicionales = this.decision === 'NUEVA_CORRECCION' ? this.dias : null;
     this.guardando = true;
-    this.eS.intervenir(obj).subscribe({
-      next: () => { this.ui.exito(`Listo: ${this.duena} y ${this.revisora} ya saben tu decisión`); this.router.navigate(['/turnos']); },
+    this.eS.intervenir(obj).pipe(
+      // Su pedido «No estoy de acuerdo» queda atendido
+      switchMap(() => this.nS.list().pipe(
+        switchMap((l) => { const p = pedidosDeRevision(l).filter((n) => n.idEvento === this.turno?.idUsuario); return p.length ? forkJoin(p.map((n) => this.nS.marcarLeida(n.idNotificacion).pipe(catchError(() => of(null))))) : of([]); }),
+        catchError(() => of([])),
+      )),
+    ).subscribe({
+      next: () => { this.ui.exito(this.entrega?.idRevisora ? `Listo: les avisamos a ${this.duena} y a ${this.revisora}` : `Listo: le avisamos a ${this.duena}`); this.router.navigate(['/turnos']); },
       error: (e) => { this.guardando = false; this.ui.error(e?.error?.message ?? 'No se pudo guardar la decisión'); this.cdr.detectChanges(); },
     });
   }

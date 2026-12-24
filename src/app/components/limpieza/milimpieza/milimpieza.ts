@@ -16,6 +16,7 @@ import { DatosLimpieza, Milimpiezadatos, misTurnos, receptoraDe, zonasDeTurno } 
 import { registrarHistorial } from '../turnos.config';
 import { Ui } from '../../../services/uiservice';
 import { Notificacionesservice } from '../../../services/notificacionesservice';
+import { correccionPendiente, porCorregir } from '../desacuerdo-util';
 import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 interface Borrador { idTurno: number; hasta: string; marcados: number[]; fotos: string[]; comentario: string; }
@@ -52,9 +53,13 @@ export class Milimpiezacomponent implements OnInit {
   enviando = signal(false);
   error = signal<string | null>(null);
 
+  // Si me pidieron corregir y sigo en plazo, eso va primero (aunque el turno sea del mes pasado)
+  readonly pendiente = computed(() => { const d = this.d(); return d ? correccionPendiente(d.entregas, misTurnos(d), ahoraLocal()) : null; });
   readonly turno = computed(() => {
     const d = this.d();
     if (!d) return null;
+    const p = this.pendiente();
+    if (p) return d.turnos.find((t) => t.idTurno === p.idTurno) ?? null;
     const mes = mesISO();
     return misTurnos(d).filter((t) => t.tipoActividad === 'LIMPIEZA' && t.estado !== 'CANCELADO' && t.fechaProgramada.startsWith(mes))
       .sort((a, b) => a.fechaProgramada.localeCompare(b.fechaProgramada))[0] ?? null;
@@ -70,17 +75,19 @@ export class Milimpiezacomponent implements OnInit {
 
   // La entrega de este período (si ya entregó)
   readonly actual = computed<EntregaDTO | null>(() => {
+    if (this.pendiente()) return this.pendiente();
     const t = this.turno();
     const [desde, hasta] = this.periodo();
     return (this.d()?.entregas ?? []).filter((e) => e.idTurno === t?.idTurno && (e.fechaEntrega ?? '').slice(0, 10) >= desde && (e.fechaEntrega ?? '').slice(0, 10) <= hasta)
       .sort((a, b) => (b.fechaEntrega ?? '').localeCompare(a.fechaEntrega ?? ''))[0] ?? null;
   });
-  // nueva · correccion · espera · lista
+  // nueva · correccion · espera · rechazada · lista
   readonly modo = computed(() => {
     const a = this.actual();
     if (!a) return 'nueva';
     if (aceptada(a.estadoRevision)) return 'lista';
-    if (a.estadoRevision === 'OBSERVADA' && (!a.fechaRevision || (a.fechaEntrega ?? '') < a.fechaRevision)) return 'correccion';
+    if (a.estadoRevision === 'RECHAZADA') return 'rechazada';
+    if (porCorregir(a)) return 'correccion';
     return 'espera';
   });
   // Una observada que ya corregí se muestra como CORREGIDA (la revisora la vuelve a ver)
@@ -100,7 +107,7 @@ export class Milimpiezacomponent implements OnInit {
   });
   readonly obligatoriosOk = computed(() => this.items().length > 0 && this.items().filter((i) => i.obligatorio).every((i) => this.marcados().has(i.idItem!)));
   readonly paso = computed(() => {
-    if (this.modo() === 'lista' || this.modo() === 'espera') return 3;
+    if (this.modo() !== 'nueva' && this.modo() !== 'correccion') return 3;
     if (!this.obligatoriosOk()) return 0;
     if (!this.fotos().length) return 1;
     return 2;
@@ -119,7 +126,7 @@ export class Milimpiezacomponent implements OnInit {
   });
   readonly vencido = computed(() => {
     const t = this.turno();
-    if (!t || hoyISO() <= t.fechaProgramada) return false;
+    if (!t || hoyISO() <= t.fechaProgramada || this.pendiente()) return false;
     return !(this.d()?.cambios ?? []).some((c) => c.idTurno === t.idTurno && c.estado === 'APROBADA');
   });
 

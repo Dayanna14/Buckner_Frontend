@@ -39,6 +39,7 @@
           @if (resuelta) {
             <div class="nota-m verde"><mat-icon>check_circle</mat-icon><span>Esta limpieza ya quedó aceptada. No hace falta decidir.</span></div>
           } @else {
+            @if (decidido) { <div class="nota-m"><mat-icon>info</mat-icon><span>{{ decidido }} Si quieres, puedes cambiarlo.</span></div> }
             <div class="opciones">
               @for (o of opciones; track o.clave) {
                 <button type="button" class="opcion" [class.activa]="decision === o.clave" (click)="decision = o.clave">

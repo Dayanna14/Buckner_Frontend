@@ -35,7 +35,7 @@
           <p class="cita">“{{ pedido(n).texto }}”</p>
           <div class="botones-m">
             @if (pedido(n).clave === 'REVISION') {
-              <a class="btn-m chico" routerLink="/turnos"><mat-icon>visibility</mat-icon>Revisar el caso</a>
+              <a class="btn-m chico" [routerLink]="rutaCaso(n)"><mat-icon>visibility</mat-icon>Revisar el caso</a>
             } @else {
               <button class="btn-m chico" (click)="abrirRespuesta(n)"><mat-icon>notifications</mat-icon>Responder</button>
             }

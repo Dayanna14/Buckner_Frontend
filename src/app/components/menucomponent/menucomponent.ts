@@ -172,7 +172,7 @@ export class Menucomponent implements OnInit {
   contar(): void {
     if (this.esAdmin) {
       this.eS.list().subscribe({
-        next: (l) => this.poner('/turnos', l.filter((e) => ['PENDIENTE', 'EN_REVISION', 'OBSERVADA'].includes(e.estadoRevision)).length),
+        next: (l) => this.poner('/turnos', l.filter((e) => ['PENDIENTE', 'EN_REVISION', 'OBSERVADA'].includes(e.estadoRevision) || (e.estadoRevision === 'RECHAZADA' && !e.decisionAdmin)).length),
         error: () => {},
       });
       this.mS.list().subscribe({
