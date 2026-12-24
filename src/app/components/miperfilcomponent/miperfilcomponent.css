@@ -56,4 +56,4 @@ mat-icon.mini { font-size:15px; width:15px; height:15px; vertical-align:-3px; }
 .priv-link { color:#5a43b5; font-weight:800; margin-left:4px; }
 
 /* Actividades ocupa el alto de restricciones y cumpleaños, para no dejar un hueco */
-@media (min-width:1181px) { .activ { grid-row:span 2; } }
+@media (min-width:701px) { .activ { grid-row:span 2; } }

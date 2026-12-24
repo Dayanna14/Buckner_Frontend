@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { SwPush } from '@angular/service-worker';
 import { Observable, firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -7,6 +7,33 @@ import { EstadoPushDTO } from '../models/EstadoPushDTO';
 import { Ui } from './uiservice';
 
 export type EstadoAvisos = 'revisando' | 'activo' | 'apagado' | 'bloqueado' | 'instalar' | 'no-soportado';
+
+// Cómo terminó el intento de activar, para explicarlo con palabras
+export type ResultadoAvisos = 'ok' | 'bloqueado' | 'sin-permiso' | 'sin-conexion' | 'no-listo' | 'sin-servicio';
+export const MENSAJE_AVISOS: Record<Exclude<ResultadoAvisos, 'ok'>, string> = {
+  'bloqueado': 'Los avisos de RedBeca están bloqueados en este equipo.',
+  'sin-permiso': 'Falta el permiso. Toca «Activar avisos» otra vez y elige «Permitir».',
+  'sin-conexion': 'No se pudo hablar con el servidor. Revisa tu internet e inténtalo otra vez.',
+  'no-listo': 'La app todavía se está preparando. Ciérrala, vuelve a abrirla e inténtalo otra vez.',
+  'sin-servicio': 'Este navegador no pudo activar los avisos. Prueba abriendo RedBeca en Chrome.',
+};
+
+export class TiempoAgotado extends Error {
+  constructor(readonly motivo: Exclude<ResultadoAvisos, 'ok'>) { super(motivo); }
+}
+export function conLimite<T>(p: Promise<T>, ms: number, motivo: Exclude<ResultadoAvisos, 'ok'>): Promise<T> {
+  return new Promise<T>((ok, mal) => {
+    const reloj = setTimeout(() => mal(new TiempoAgotado(motivo)), ms);
+    p.then(ok, mal).finally(() => clearTimeout(reloj));
+  });
+}
+// La clave pública llega en base64url y el navegador la pide en bytes
+export function aBytes(b64: string): Uint8Array<ArrayBuffer> {
+  const t = atob(b64.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(b64.length / 4) * 4, '='));
+  const r = new Uint8Array(new ArrayBuffer(t.length));
+  for (let i = 0; i < t.length; i++) r[i] = t.charCodeAt(i);
+  return r;
+}
 
 // Avisos que suenan en el celular aunque RedBeca esté cerrada (Web Push, sin servicios de terceros pagados)
 @Injectable({
@@ -41,19 +68,31 @@ export class Pushservice {
     }
   }
 
-  // Tiene que llamarse desde un toque de la usuaria: así lo exigen los navegadores
-  async activar(): Promise<boolean> {
+  // Tiene que llamarse desde un toque de la usuaria: así lo exigen los navegadores.
+  // El permiso se pide primero, apenas toca: si antes se espera al servidor, algunos celulares ya no muestran la ventanita.
+  // Cada paso tiene un tiempo máximo, para no quedarse en «Activando…» sin decir nada.
+  async activar(): Promise<ResultadoAvisos> {
     try {
-      const publica = await this.clave();
-      const s = await this.sw.requestSubscription({ serverPublicKey: publica });
-      await this.guardar(s);
+      const permiso = await conLimite(Notification.requestPermission(), 60_000, 'sin-permiso');
+      if (permiso === 'denied') { this.estado.set('bloqueado'); return 'bloqueado'; }
+      if (permiso !== 'granted') return 'sin-permiso';
+      const publica = await conLimite(this.clave(), 60_000, 'sin-conexion');
+      const registro = await conLimite(this.registroListo(), 20_000, 'no-listo');
+      const s = await conLimite(registro.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: aBytes(publica) }), 20_000, 'sin-servicio');
+      await conLimite(this.guardar(s), 60_000, 'sin-conexion');
       this.estado.set('activo');
-      await firstValueFrom(this.http.post<void>(`${this.apiURL}/prueba`, {}));
-      return true;
-    } catch {
-      this.estado.set(typeof Notification !== 'undefined' && Notification.permission === 'denied' ? 'bloqueado' : 'apagado');
-      return false;
+      this.probar().subscribe({ error: () => {} });
+      return 'ok';
+    } catch (e) {
+      if (e instanceof HttpErrorResponse) return 'sin-conexion';
+      return e instanceof TiempoAgotado ? e.motivo : 'sin-servicio';
     }
+  }
+
+  // El service worker puede no estar instalado todavía (la app lo registra después de abrir): aquí se asegura
+  private async registroListo(): Promise<ServiceWorkerRegistration> {
+    if (!(await navigator.serviceWorker.getRegistration())) await navigator.serviceWorker.register('ngsw-worker.js');
+    return navigator.serviceWorker.ready;
   }
 
   probar(): Observable<void> {

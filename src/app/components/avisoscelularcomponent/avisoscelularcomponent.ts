@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { Pushservice } from '../../services/pushservice';
+import { MENSAJE_AVISOS, Pushservice } from '../../services/pushservice';
 import { Ui } from '../../services/uiservice';
 
 // Tarjeta «Activa los avisos»: en Inicio queda visible hasta que los active; en Mi perfil sirve para probarlos
@@ -17,10 +17,10 @@ export class Avisoscelularcomponent {
 
   async activar(): Promise<void> {
     this.ocupado.set(true);
-    const ok = await this.pS.activar();
+    const r = await this.pS.activar();
     this.ocupado.set(false);
-    if (ok) this.ui.exito('Avisos activados. Te mandamos uno de prueba.');
-    else this.ui.error(this.pS.estado() === 'bloqueado' ? 'El navegador tiene bloqueados los avisos de RedBeca.' : 'No se activaron. Inténtalo otra vez y toca «Permitir».');
+    if (r === 'ok') this.ui.exito('Avisos activados. Te mandamos uno de prueba.');
+    else this.ui.error(MENSAJE_AVISOS[r]);
   }
 
   probar(): void {
