@@ -1,0 +1,10 @@
+<div class="fotos">
+  @for (f of fotos(); track f) {
+    <div class="foto"><img [src]="f" alt="Foto subida" /><button type="button" (click)="quitar(f)" aria-label="Quitar foto"><mat-icon>close</mat-icon></button></div>
+  }
+  @if (subiendo()) { <div class="foto espera" role="status"><mat-icon>cloud_upload</mat-icon>Subiendo…</div> }
+  @if (hayLugar()) {
+    <label class="foto agregar"><input type="file" accept="image/*" capture="environment" [multiple]="max() > 1" (change)="elegir($event)" /><mat-icon>add_a_photo</mat-icon>Tomar foto</label>
+  }
+</div>
+@if (error()) { <p class="error" role="alert">{{ error() }}</p> }

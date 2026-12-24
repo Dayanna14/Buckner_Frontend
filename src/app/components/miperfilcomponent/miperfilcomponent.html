@@ -58,6 +58,7 @@
 
       <section class="c pref">
         <div class="ch"><span class="ico cel"><mat-icon>tune</mat-icon></span><h3>Preferencias</h3></div>
+        <app-avisoscelularcomponent />
         <div class="fila simple">
           <div><b>Notificaciones en la app</b><small>Turnos, revisiones, menú y avisos</small></div>
           <button type="button" class="sw" [class.on]="yo.aceptaNotificaciones" role="switch" [attr.aria-checked]="yo.aceptaNotificaciones" aria-label="Notificaciones en la app" [disabled]="guardando !== null" (click)="cambiar('aceptaNotificaciones')"><i></i></button>

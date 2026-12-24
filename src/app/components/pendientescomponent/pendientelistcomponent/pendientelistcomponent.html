@@ -1,0 +1,45 @@
+<main class="pagina pagina-clara">
+  <div class="cab">
+    <div>
+      <h1 class="titulo-pag">Pendientes de la casa</h1>
+      <p class="sub-pag">Platos, cosas sin guardar y lo que tiene dueña. Todas tienen que responder.</p>
+    </div>
+    <a class="btn-m" routerLink="/pendientes/reportar"><mat-icon>add_a_photo</mat-icon>Reportar</a>
+  </div>
+
+  @if (cuida && equipos().length) {
+    <div class="nota-m" [class.verde]="!sinAvisos().length">
+      <mat-icon>{{ sinAvisos().length ? 'notifications_off' : 'notifications_active' }}</mat-icon>
+      <span>@if (sinAvisos().length) { <b>Sin avisos en el celular:</b> @for (e of sinAvisos(); track e.idUsuario; let u = $last) { {{ e.apodoUsuario }}{{ u ? '.' : ',' }} } Pídeles que los activen en Inicio. } @else { Todas tienen los avisos activados en su celular. }</span>
+    </div>
+  }
+
+  <div class="filtros">
+    <button type="button" class="filtro" [class.activo]="filtro() === 'ABIERTO'" (click)="filtro.set('ABIERTO')">Abiertos</button>
+    <button type="button" class="filtro" [class.activo]="filtro() === 'RESUELTO'" (click)="filtro.set('RESUELTO')">Resueltos</button>
+  </div>
+
+  @if (error()) { <p class="vacio-m" role="alert">{{ error() }}</p> }
+  <div class="lista">
+    @for (p of visibles(); track p.idPendiente) {
+      <article class="tarj">
+        <div class="tarj-t"><span class="ico" [class.verde]="p.estado === 'RESUELTO'"><mat-icon>{{ tipoDe(p).icono }}</mat-icon></span><h2>{{ tipoDe(p).titulo }}</h2></div>
+        <small>{{ p.lugar ? p.lugar + ' · ' : '' }}{{ p.apodoReportadoPor }} · {{ cuando(p.fecha) }}</small>
+        @if (p.urlFoto) { <a [href]="p.urlFoto" target="_blank" rel="noopener"><img [src]="p.urlFoto" alt="Foto del pendiente" loading="lazy" /></a> }
+        @if (p.mensaje) { <p>{{ p.mensaje }}</p> }
+        @if (p.estado === 'RESUELTO') { <span class="chip-m verde">{{ p.apodoResueltoPor ? 'Resuelto por ' + p.apodoResueltoPor : 'Terminó' }}</span> }
+        @else if (p.idResponsable) { <span class="chip-m morado">{{ p.idResponsable === miId() ? 'Te toca a ti' : 'Lo ve ' + p.apodoResponsable }}</span> }
+        @else if (!soloInforma(p)) { <span class="chip-m naranja">Falta saber de quién es</span> }
+        <div class="acciones">
+          @if (puedeCerrar(p)) { <button type="button" class="btn-m chico" (click)="resolver(p)"><mat-icon>check_circle</mat-icon>Ya está</button> }
+          @if (puedeVer(p) && p.tipo !== 'PARA_TODAS') { <button type="button" class="btn-m sec chico" [attr.aria-expanded]="abierto() === p.idPendiente" (click)="verRespuestas(p)">Quién respondió</button> }
+        </div>
+        @if (abierto() === p.idPendiente) {
+          <ul>@for (r of respuestas(); track r.idRespuesta) { <li><b>{{ r.apodoUsuario }}</b><span [class.falta]="debe(p, r)">{{ textoRespuesta(p, r) }}</span></li> }</ul>
+        }
+      </article>
+    } @empty {
+      @if (!error()) { <p class="vacio-m">{{ cargando() ? 'Cargando…' : filtro() === 'ABIERTO' ? 'No hay pendientes. ¡La casa está al día!' : 'Todavía no hay pendientes resueltos.' }}</p> }
+    }
+  </div>
+</main>

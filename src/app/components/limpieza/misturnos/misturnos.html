@@ -10,6 +10,18 @@
     <app-mascotacomponent class="escena" accion="basura" [alto]="110"></app-mascotacomponent>
   </div>
 
+  @if (cocinaPorCerrar(); as t) {
+    <section class="c cocina">
+      <div class="c-cab"><span class="ico dur"><mat-icon>restaurant</mat-icon></span>
+        <div><h2>{{ esDeHoy(t) ? 'Hoy te toca la cocina' : 'Falta cerrar la cocina de ayer' }}</h2><p>Al terminar el día, deja la cocina limpia y sube la foto.</p></div></div>
+      <app-fotoscasacomponent carpeta="cocina" [max]="4" [(fotos)]="fotosCocina" />
+      <div class="cocina-b">
+        <button type="button" class="btn" [disabled]="!fotosCocina().length || guardando()" (click)="cumplir(t, '¡Gracias! La cocina quedó registrada.')"><mat-icon>check</mat-icon>Cocina limpia</button>
+        <a class="btn sec" routerLink="/pendientes/reportar"><mat-icon>local_dining</mat-icon>Quedaron platos de otra</a>
+      </div>
+    </section>
+  }
+
   <section class="c cal">
     <div class="cal-cab">
       <button type="button" class="ib" (click)="mover(-1)" aria-label="Mes anterior"><mat-icon>chevron_left</mat-icon></button>
@@ -45,13 +57,13 @@
       <div class="c-cab"><span class="ico rev"><mat-icon>delete</mat-icon></span><div><h2>Próxima basura</h2><p>{{ proximaBasura() ? semanaDe(proximaBasura()!) : 'Sin turno programado' }}</p></div></div>
       @if (proximaBasura(); as b) { <span class="tag t-pro">{{ esEstaSemana(b) ? 'ESTA SEMANA' : 'PRÓXIMA' }}</span> }
       @if (basuraHoy(); as b) {
-        @if (avisada() === b.idTurno) { <span class="tag t-ok">AVISADO</span> }
-        @else { <button type="button" class="btn-hecho" (click)="yaSaque()"><mat-icon>check</mat-icon>Ya la saqué</button> }
+        <button type="button" class="btn-hecho" [disabled]="guardando()" (click)="cumplir(b, '¡Gracias por sacar la basura!')"><mat-icon>check</mat-icon>Ya la saqué</button>
       }
     </div>
     <div class="c mini">
       <div class="c-cab"><span class="ico cel"><mat-icon>shopping_cart</mat-icon></span><div><h2>Próximas compras</h2><p>{{ proximaCompra() ? semanaDe(proximaCompra()!) : 'Sin turno programado' }}</p></div></div>
       @if (proximaCompra(); as c) { <span class="tag t-pro">{{ esEstaSemana(c) ? 'ESTA SEMANA' : 'PRÓXIMA' }}</span> }
+      @if (compraPorCerrar(); as c) { <button type="button" class="btn-hecho" [disabled]="guardando()" (click)="cumplir(c, '¡Gracias por hacer las compras!')"><mat-icon>check</mat-icon>Ya compré</button> }
     </div>
   </div>
 </main>

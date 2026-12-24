@@ -157,3 +157,10 @@ textarea.in { resize:vertical; min-height:90px; }
 .casa-semana .cs-t { font-weight:800; color:#5b5f86; font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; }
 .casa-semana .cs-i { display:inline-flex; align-items:center; gap:5px; }
 .casa-semana mat-icon { font-size:18px; width:18px; height:18px; color:#7c5cc4; }
+
+/* Avisos al celular y reportar algo de la casa */
+.avisos-cel { margin-bottom:16px; }
+.reportar { display:flex; align-items:center; gap:12px; margin-bottom:16px; padding:14px 16px; border-radius:16px; background:#fff; border:1.5px solid #cba2ea; color:#1d1f5a; text-decoration:none; font:600 14px/1.4 Nunito,sans-serif; }
+.reportar:hover { background:#f8f4fd; }
+.reportar span { flex:1; min-width:0; } .reportar b { display:block; font-size:15px; }
+.reportar mat-icon { flex:none; color:#6b52c7; }

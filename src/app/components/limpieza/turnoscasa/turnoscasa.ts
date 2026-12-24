@@ -8,7 +8,7 @@ import { Turnosservice } from '../../../services/turnosservice';
 import { Usersservice } from '../../../services/usersservice';
 import { Automatizacionservice } from '../../../services/automatizacionservice';
 import { Ui } from '../../../services/uiservice';
-import { aISO } from '../limpieza-util';
+import { aISO, fotosDe } from '../limpieza-util';
 import { NOMBRE_ACTIVIDAD } from '../../usuarioscomponent/usuarias-util';
 import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
@@ -31,6 +31,7 @@ export class Turnoscasacomponent implements OnInit {
   cargando: boolean = true;
   generando: boolean = false;
   readonly nombreAct = NOMBRE_ACTIVIDAD;
+  readonly fotosDe = fotosDe;
   readonly filtros = ['TODOS', 'COCINA', 'COMPRAS', 'BASURA'];
 
   readonly hoy: string = new Date().toLocaleDateString('en-CA');
@@ -85,7 +86,7 @@ export class Turnoscasacomponent implements OnInit {
 
   // Un turno semanal se puede marcar cumplido desde el lunes de su semana
   puedeCumplir(t: TurnoDTO): boolean {
-    if (t.tipoActividad === 'COCINA') return false;
+    if (t.tipoActividad === 'COCINA') return t.fechaProgramada.slice(0, 10) <= this.hoy;
     return aISO(this.lunes) <= this.hoy || t.fechaProgramada.slice(0, 10) <= this.hoy;
   }
 
@@ -115,8 +116,14 @@ export class Turnoscasacomponent implements OnInit {
   // La app los genera sola cada lunes; aquí se puede adelantar
   generar(): void {
     this.generando = true;
-    forkJoin([this.aS.rotacionSemanal('BASURA', aISO(this.lunes)), this.aS.rotacionSemanal('COMPRAS', aISO(this.lunes))]).subscribe({
-      next: () => { this.generando = false; this.ui.exito('Turnos de la semana generados'); this.listar(); },
+    forkJoin([this.aS.rotacionSemanal('BASURA', aISO(this.lunes)), this.aS.rotacionSemanal('COMPRAS', aISO(this.lunes)), this.aS.rotacionSemanal('COCINA', aISO(this.lunes))]).subscribe({
+      next: ([, , cocina]) => {
+        this.generando = false;
+        // Sin una semana anterior de cocina, el backend explica qué falta
+        if (cocina.some((x) => x.startsWith('No '))) this.ui.info(cocina.join(' '));
+        else this.ui.exito('Turnos de la semana generados');
+        this.listar();
+      },
       error: (e) => { this.generando = false; this.ui.error(e?.error?.message ?? 'No se pudieron generar'); this.cdr.detectChanges(); },
     });
   }

@@ -7,7 +7,8 @@ import { aISO, aceptada, deISO, fechaLarga, fechasDeEntrega, finDeMes, frecuenci
 import { guardarEnCalendario, EventoCalendario } from '../calendario-util';
 import { DatosLimpieza, Milimpiezadatos, misTurnos, zonasDeTurno } from '../mi-limpieza.datos';
 import { Ui } from '../../../services/uiservice';
-import { Notificacionesservice } from '../../../services/notificacionesservice';
+import { Turnosservice } from '../../../services/turnosservice';
+import { Fotoscasacomponent } from '../../fotoscasacomponent/fotoscasacomponent';
 import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 
 interface Evento { texto: string; tipo: string; reemplazo: boolean; }
@@ -16,15 +17,16 @@ interface Dia { fecha: string; num: number; otroMes: boolean; hoy: boolean; even
 // Mockup 02_usuaria_02: Mis turnos (calendario del mes)
 @Component({
   selector: 'app-misturnos',
-  imports: [Mascotacomponent, RouterLink, MatIconModule],
+  imports: [Fotoscasacomponent, Mascotacomponent, RouterLink, MatIconModule],
   templateUrl: './misturnos.html',
   styleUrl: './misturnos.css',
 })
 export class Misturnoscomponent implements OnInit {
   private readonly datos = inject(Milimpiezadatos);
   private readonly ui = inject(Ui);
-  private readonly nS = inject(Notificacionesservice);
-  avisada = signal<number | null>(null);
+  private readonly tS = inject(Turnosservice);
+  fotosCocina = signal<string[]>([]);
+  guardando = signal(false);
   readonly nombreMes = nombreMes;
   readonly fechaLarga = fechaLarga;
   readonly semana = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
@@ -85,17 +87,32 @@ export class Misturnoscomponent implements OnInit {
     .filter((t) => t.tipoActividad === 'BASURA' && t.estado === 'PENDIENTE' && this.lunesDeTurno(t) <= hoyISO())
     .sort((a, b) => b.fechaProgramada.localeCompare(a.fechaProgramada))[0] ?? null);
 
-  yaSaque(): void {
-    const t = this.basuraHoy();
-    const d = this.d();
-    if (!t || !d) return;
-    const admins = d.usuarias.filter((u) => u.enabled && (u.roles ?? []).includes('ADMIN')).map((u) => u.id);
-    const yo = d.yo?.apodo || d.yo?.username || 'Una chica';
-    this.nS.avisarVarias(admins, 'TURNO', `[BASURA_HECHA] ${yo} ya sacó la basura del ${fechaLarga(t.fechaProgramada)}. Márcalo como cumplido en Turnos de la casa.`, t.idTurno).subscribe({
-      next: () => { this.avisada.set(t.idTurno); this.ui.exito('¡Gracias! Avisamos a la administración.'); },
-      error: (e) => this.ui.error(textoError(e, 'No se pudo avisar.')),
+  // Cocina de hoy, o la de ayer si no alcanzó a subir la foto
+  readonly cocinaPorCerrar = computed(() => {
+    const ayer = deISO(hoyISO());
+    ayer.setDate(ayer.getDate() - 1);
+    return this.mios().filter((t) => t.tipoActividad === 'COCINA' && t.estado === 'PENDIENTE' && t.fechaProgramada <= hoyISO() && t.fechaProgramada >= aISO(ayer))
+      .sort((a, b) => a.fechaProgramada.localeCompare(b.fechaProgramada))[0] ?? null;
+  });
+  readonly esDeHoy = (t: TurnoDTO) => t.fechaProgramada === hoyISO();
+  readonly compraPorCerrar = computed(() => this.mios().find((t) => t.tipoActividad === 'COMPRAS' && t.estado === 'PENDIENTE' && this.esEstaSemana(t) && t.fechaProgramada >= hoyISO()) ?? null);
+
+  // Ella misma marca su turno; la administración lo ve en Turnos de la casa
+  cumplir(t: TurnoDTO, mensaje: string): void {
+    if (this.guardando()) return;
+    this.guardando.set(true);
+    const fotos = t.tipoActividad === 'COCINA' ? this.fotosCocina().join(' ') : null;
+    this.tS.cumplir(t.idTurno!, fotos).subscribe({
+      next: (n) => {
+        this.guardando.set(false);
+        this.fotosCocina.set([]);
+        this.d.update((d) => (d ? { ...d, turnos: d.turnos.map((x) => (x.idTurno === n.idTurno ? n : x)) } : d));
+        this.ui.exito(mensaje);
+      },
+      error: (e) => { this.guardando.set(false); this.ui.error(textoError(e, 'No se pudo marcar.')); },
     });
   }
+
   readonly proximaCompra = computed(() => this.proximo('COMPRAS'));
 
   ngOnInit(): void {

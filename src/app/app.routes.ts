@@ -101,6 +101,9 @@ import { Gastodetallecomponent } from './components/gastocomponent/gastodetallec
 import { Gastoreportecomponent } from './components/gastocomponent/gastoreportecomponent/gastoreportecomponent';
 import { Consultascomponent } from './components/consultascomponent/consultascomponent';
 import { Avisohistorialcomponent } from './components/avisocomponent/avisohistorialcomponent/avisohistorialcomponent';
+import { Pendientescomponent } from './components/pendientescomponent/pendientescomponent';
+import { Pendientelistcomponent } from './components/pendientescomponent/pendientelistcomponent/pendientelistcomponent';
+import { Pendienteinsertcomponent } from './components/pendientescomponent/pendienteinsertcomponent/pendienteinsertcomponent';
 export const routes: Routes = [
   // ---------- General ----------
   // Landing aprobada; la bienvenida en escenas queda en /bienvenida
@@ -379,6 +382,18 @@ export const routes: Routes = [
       { path: 'detalle/:id', component: Gastodetallecomponent, title: 'RedBeca | Gasto' },
       { path: 'reporte/:id', component: Gastoreportecomponent, title: 'RedBeca | Reporte del mes' },
       { path: 'categorias', component: Crudpaginacomponent, title: 'RedBeca | Categorías de gasto', data: { config: configCategorias } },
+    ],
+  },
+  // ---------- Pendientes de la casa (platos sucios, cosas sin guardar, «no tocar») ----------
+  {
+    path: 'pendientes',
+    title: 'RedBeca | Pendientes de la casa',
+    component: Pendientescomponent,
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['ADMIN', 'DELEGADA', 'USUARIA'] },
+    children: [
+      { path: '', component: Pendientelistcomponent },
+      { path: 'reportar', component: Pendienteinsertcomponent, title: 'RedBeca | Reportar' },
     ],
   },
   // ---------- Avisos ----------

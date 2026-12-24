@@ -1,0 +1,26 @@
+<main class="pagina pagina-clara">
+  <a class="volver-pag" routerLink="/pendientes"><mat-icon>chevron_left</mat-icon>Pendientes de la casa</a>
+  <h1 class="titulo-pag">Reportar</h1>
+  <p class="sub-pag">Le llega al celular a cada una y tiene que responder.</p>
+  <section class="tarj">
+    <h2 id="que">¿Qué pasa?</h2>
+    <div class="tipos" role="radiogroup" aria-labelledby="que">
+      @for (t of tipos; track t.valor) {
+        <button type="button" role="radio" [attr.aria-checked]="tipo() === t.valor" [class.on]="tipo() === t.valor" (click)="tipo.set(t.valor)"><mat-icon>{{ t.icono }}</mat-icon>{{ t.texto }}</button>
+      }
+    </div>
+    <p class="ayuda">{{ elegido().ayuda }}</p>
+    <h2>Foto</h2>
+    <app-fotoscasacomponent carpeta="pendientes" [max]="1" [(fotos)]="fotos" />
+    <label class="campo-m"><span>¿Qué es? (si no pones foto, escríbelo)</span><textarea rows="2" maxlength="300" [ngModel]="mensaje()" (ngModelChange)="mensaje.set($event)" placeholder="Ej.: la olla grande y dos platos hondos"></textarea></label>
+    <label class="campo-m"><span>¿Dónde?</span><select [ngModel]="lugar()" (ngModelChange)="lugar.set($event)">@for (l of lugares; track l) { <option [value]="l">{{ l }}</option> }</select></label>
+    @if (pideDuena()) {
+      <label class="campo-m"><span>¿Sabes de quién es? (opcional)</span>
+        <select [ngModel]="idResponsable()" (ngModelChange)="idResponsable.set($event)">
+          <option [ngValue]="null">No sé, preguntar a todas</option>
+          @for (u of chicas(); track u.id) { <option [ngValue]="u.id">{{ u.apodo || u.username }}</option> }
+        </select></label>
+    }
+    <button type="button" class="btn-m" [disabled]="!listo() || enviando()" (click)="enviar()"><mat-icon>send</mat-icon>{{ enviando() ? 'Enviando…' : 'Avisar a la casa' }}</button>
+  </section>
+</main>

@@ -20,6 +20,8 @@
   </div>
 }
 
+@if (pushS.estado() !== 'activo') { <app-avisoscelularcomponent class="avisos-cel" /> }
+
 @if (verInstalar && ui.instalable() && !ui.instalada()) {
   <div class="nota instalar-app">
     <mat-icon>install_mobile</mat-icon>
@@ -36,6 +38,8 @@
     <button type="button" class="btn sec" (click)="entendido(r)">Entendido</button>
   </div>
 }
+
+<a class="reportar" routerLink="/pendientes/reportar"><mat-icon>add_a_photo</mat-icon><span><b>¿Platos sucios o algo sin guardar?</b>Tómale foto y avisa. Todas tienen que responder.</span><mat-icon>chevron_right</mat-icon></a>
 
 <div class="rejilla">
   <!-- Tu limpieza -->
@@ -75,7 +79,7 @@
 
   <!-- Lo que te toca -->
   <section class="card">
-    <div class="card-t"><span class="ico"><mat-icon>task_alt</mat-icon></span><h2>Lo que te toca</h2></div>
+    <div class="card-t"><span class="ico"><mat-icon>task_alt</mat-icon></span><h2>Lo que te toca</h2><a routerLink="/pendientes">Pendientes de la casa</a></div>
     @if (cargando) {
       <div class="esqueleto"><i class="fila-e"></i><i class="fila-e"></i></div>
     } @else {

@@ -1,0 +1,14 @@
+.cab { display:flex; align-items:flex-start; justify-content:space-between; gap:0 16px; flex-wrap:wrap; margin-bottom:20px; }
+.cab .sub-pag { margin-bottom:12px; }
+.nota-m { margin-bottom:22px; }
+.pagina .filtros { margin-top:0; }
+.lista { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr)); gap:18px; align-items:start; }
+.tarj small { color:#5b5f86; font:700 13px Nunito,sans-serif; }
+.tarj p { margin:0; font:600 15px/1.45 Nunito,sans-serif; overflow-wrap:anywhere; }
+.tarj img { display:block; width:100%; height:200px; object-fit:cover; border-radius:14px; background:#f6f2fb; }
+.chip-m { align-self:flex-start; }
+.acciones { display:flex; flex-wrap:wrap; gap:8px; }
+.acciones .btn-m { min-height:44px; }
+ul { list-style:none; margin:0; padding:0; border-top:1px solid #eae7f5; }
+li { display:flex; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid #eae7f5; font:600 13px Nunito,sans-serif; }
+li span { text-align:right; color:#5b5f86; } li .falta { color:#a3352d; font-weight:800; }

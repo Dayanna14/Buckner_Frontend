@@ -12,6 +12,9 @@ import { Menussemanalesservice } from '../../services/menussemanalesservice';
 import { porAgotarse } from '../cocina/cocina-util';
 import { Usersservice } from '../../services/usersservice';
 import { Entregasservice } from '../../services/entregasservice';
+import { Obligatorioscomponent } from '../obligatorioscomponent/obligatorioscomponent';
+import { Pendientesservice } from '../../services/pendientesservice';
+import { Pushservice } from '../../services/pushservice';
 import { Yadycomponent } from '../yadycomponent/yadycomponent';
 
 interface Opcion {
@@ -47,7 +50,7 @@ const TEXTOS_MENU = {
 
 @Component({
   selector: 'app-menucomponent',
-  imports: [Yadycomponent, RouterLink, MatIconModule, MatTooltipModule],
+  imports: [Obligatorioscomponent, Yadycomponent, RouterLink, MatIconModule, MatTooltipModule],
   templateUrl: './menucomponent.html',
   styleUrl: './menucomponent.css',
 })
@@ -60,6 +63,8 @@ export class Menucomponent implements OnInit {
   private readonly pS = inject(Productosservice);
   private readonly mS = inject(Menussemanalesservice);
   private readonly eS = inject(Entregasservice);
+  private readonly peS = inject(Pendientesservice);
+  private readonly pushS = inject(Pushservice);
 
   readonly t = TEXTOS_MENU;
   readonly rol: Rol = this.auth.rol();
@@ -71,7 +76,7 @@ export class Menucomponent implements OnInit {
   yadyAbierta = false;
   // Numeritos al lado de cada opción, por ruta
   contador = signal<Record<string, number>>({});
-  private yoId: number | null = null;
+  yoId = signal<number | null>(null);
 
   // ----- Menú lateral (laptop) -----
   private readonly chica: Opcion[] = [
@@ -79,6 +84,7 @@ export class Menucomponent implements OnInit {
     { texto: 'Mi limpieza', icono: 'cleaning_services', ruta: '/limpieza/mi-limpieza', activa: ['/limpieza'] },
     { texto: 'Compras', icono: 'shopping_cart', ruta: '/compras', activa: ['/compras', '/facturas'] },
     { texto: 'Menú', icono: 'restaurant', ruta: '/cocina/menu', activa: ['/cocina/menu', '/despensa/reportar'] },
+    { texto: 'Pendientes', icono: 'local_dining', ruta: '/pendientes', activa: ['/pendientes'] },
     { texto: 'Avisos', icono: 'notifications', ruta: '/avisos', activa: ['/avisos/ver'] },
   ];
   private readonly delegada: Opcion[] = [
@@ -89,6 +95,7 @@ export class Menucomponent implements OnInit {
     { texto: 'Panel', icono: 'space_dashboard', ruta: '/inicio', activa: ['/inicio', '/avisos'] },
     { texto: 'Usuarias', icono: 'group', ruta: '/chicas', activa: ['/chicas', '/delegadas', '/induccion'] },
     { texto: 'Limpieza', icono: 'cleaning_services', ruta: '/turnos', activa: ['/turnos', '/grupos'] },
+    { texto: 'Pendientes', icono: 'local_dining', ruta: '/pendientes', activa: ['/pendientes'] },
     { texto: 'Cocina y compras', icono: 'restaurant', ruta: '/cocina', activa: ['/cocina', '/despensa', '/compras'] },
     { texto: 'Gastos y reportes', icono: 'payments', ruta: '/gastos', activa: ['/gastos', '/facturas'] },
     { texto: 'Consultas', icono: 'insights', ruta: '/consultas', activa: ['/consultas'] },
@@ -108,7 +115,7 @@ export class Menucomponent implements OnInit {
       return [
         ...this.admin.slice(0, 3),
         { texto: 'Cocina', icono: 'restaurant', ruta: '/cocina', activa: ['/cocina', '/despensa', '/compras'] },
-        { texto: 'Más', icono: 'more_horiz', ruta: '/mas', activa: ['/mas', '/gastos', '/facturas', '/consultas', '/configuracion', '/zonas', '/mi-perfil', '/mi-contrasena'] },
+        { texto: 'Más', icono: 'more_horiz', ruta: '/mas', activa: ['/mas', '/pendientes', '/gastos', '/facturas', '/consultas', '/configuracion', '/zonas', '/mi-perfil', '/mi-contrasena'] },
       ];
     }
     const base: Opcion[] = [
@@ -152,7 +159,8 @@ export class Menucomponent implements OnInit {
     this.uS.yo().subscribe({
       next: (yo) => {
         if (yo.apodo) this.apodo.set(yo.apodo);
-        this.yoId = yo.id ?? null;
+        this.yoId.set(yo.id ?? null);
+        void this.pushS.revisar();
         this.contar();
       },
       error: () => {},
@@ -179,10 +187,15 @@ export class Menucomponent implements OnInit {
         error: () => {},
       });
     }
-    if (this.yoId == null) return;
+    if (this.yoId() == null) return;
+    // Pendientes de la casa que me tocan a mí
+    this.peS.listarAbiertos().subscribe({
+      next: (l) => this.poner('/pendientes', l.filter((p) => p.idResponsable === this.yoId()).length),
+      error: () => {},
+    });
     // Entregas de limpieza que me toca revisar
     this.eS.list().subscribe({
-      next: (l) => this.poner('/limpieza/mi-limpieza', l.filter((e) => e.idRevisora === this.yoId && ['PENDIENTE', 'EN_REVISION'].includes(e.estadoRevision)).length),
+      next: (l) => this.poner('/limpieza/mi-limpieza', l.filter((e) => e.idRevisora === this.yoId() && ['PENDIENTE', 'EN_REVISION'].includes(e.estadoRevision)).length),
       error: () => {},
     });
   }

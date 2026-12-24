@@ -1,5 +1,5 @@
 import { Videocomponent } from '../../videocomponent/videocomponent';
-import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { catchError, forkJoin, of } from 'rxjs';
@@ -21,6 +21,11 @@ import { diasDeSemana, lunesDe, sumarDias } from '../../cocina/cocina-util';
 import { TIPO_PEDIDO, TIPO_RESPUESTA } from '../../ayudacomponent/pedidos-util';
 import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
 import { callar, hablar, puedeHablar } from '../../yadycomponent/voz-util';
+import { Pendientesservice } from '../../../services/pendientesservice';
+import { Pushservice } from '../../../services/pushservice';
+import { PendienteCasaDTO } from '../../../models/PendienteCasaDTO';
+import { Avisoscelularcomponent } from '../../avisoscelularcomponent/avisoscelularcomponent';
+import { tipoDe } from '../../pendientescomponent/pendientes-util';
 import { recordatorioAmable } from './recordatorio-util';
 
 interface Tarea { icono: string; color: string; titulo: string; detalle: string; chip: string; chipColor: string; link: string; }
@@ -33,12 +38,15 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 // Inicio de usuaria y delegada (mockup «Usuaria · Inicio»): tu limpieza, lo que te toca, la comida de hoy, avisos y tu semana
 @Component({
   selector: 'app-hoycomponent',
-  imports: [Videocomponent, Mascotacomponent, RouterLink, MatIconModule],
+  imports: [Avisoscelularcomponent, Videocomponent, Mascotacomponent, RouterLink, MatIconModule],
   templateUrl: './hoycomponent.html',
   styleUrl: './hoycomponent.css',
 })
 export class Hoycomponent implements OnInit, OnDestroy {
   private readonly host = inject(ElementRef<HTMLElement>);
+  readonly pushS = inject(Pushservice);
+  private readonly peS = inject(Pendientesservice);
+  misPendientes: PendienteCasaDTO[] = [];
   esDelegada: boolean = false;
   hoy: string = hoyISO();
   fechaTexto: string = '';
@@ -123,6 +131,8 @@ export class Hoycomponent implements OnInit, OnDestroy {
     this.listarMenu();
   }
 
+  // También cuando responde un pendiente sin salir de Inicio
+  @HostListener('window:rb-contar')
   listar(): void {
     this.datos.cargar().subscribe({
       next: (d) => {
@@ -145,8 +155,10 @@ export class Hoycomponent implements OnInit, OnDestroy {
     forkJoin({
       avisos: this.aS.listarRecientes().pipe(catchError(() => of([] as AvisoListDTO[]))),
       lecturas: this.lS.listarPorUsuario(id).pipe(catchError(() => of([]))),
+      abiertos: this.peS.listarAbiertos().pipe(catchError(() => of([] as PendienteCasaDTO[]))),
       noLeidas: this.nS.listarNoLeidas(id).pipe(catchError(() => of([] as NotificacionListDTO[]))),
-    }).subscribe(({ avisos, lecturas, noLeidas }) => {
+    }).subscribe(({ avisos, lecturas, noLeidas, abiertos }) => {
+      this.misPendientes = abiertos.filter((p) => p.idResponsable === id);
       this.avisos = avisos;
       this.leidos = new Set(lecturas.map((l) => l.idAviso));
       this.respuestas = noLeidas.filter((n) => n.tipo === TIPO_RESPUESTA);
@@ -241,7 +253,7 @@ export class Hoycomponent implements OnInit, OnDestroy {
     const info: Record<string, { icono: string; color: string; titulo: string; link: string }> = {
       COMPRAS: { icono: 'shopping_cart', color: 'ver', titulo: 'Te toca comprar', link: '/compras' },
       BASURA: { icono: 'delete', color: 'gris', titulo: 'Sacar la basura', link: '/limpieza/mis-turnos' },
-      COCINA: { icono: 'restaurant', color: 'oro', titulo: 'Te toca cocinar', link: '/cocina/menu' },
+      COCINA: { icono: 'restaurant', color: 'oro', titulo: 'Te toca cocinar y dejar limpia la cocina', link: '/limpieza/mis-turnos' },
     };
     for (const t of misTurnos(d).filter((x) => x.estado === 'PENDIENTE' && x.fechaProgramada >= this.hoy && x.fechaProgramada <= fin)) {
       const i = info[t.tipoActividad];
@@ -253,6 +265,9 @@ export class Hoycomponent implements OnInit, OnDestroy {
       }
       const esHoy = t.fechaProgramada === this.hoy;
       r.push({ ...i, detalle: this.fechaLarga(t.fechaProgramada), chip: esHoy ? 'Hoy' : DIAS[deISO(t.fechaProgramada).getDay()], chipColor: esHoy ? 'c-mor' : 'c-gris' });
+    }
+    for (const p of this.misPendientes) {
+      r.unshift({ icono: tipoDe(p).icono, color: 'dur', titulo: tipoDe(p).titulo, detalle: [p.lugar, p.mensaje].filter(Boolean).join(' · ') || 'Dijiste que es tuyo', chip: 'Ahora', chipColor: 'c-dur', link: '/pendientes' });
     }
     if (this.esDelegada && this.pedidos.length) {
       const n = this.pedidos.length;
@@ -273,7 +288,10 @@ export class Hoycomponent implements OnInit, OnDestroy {
     const quien = (tipo: string) => d.turnos.filter((t) => t.tipoActividad === tipo && t.estado !== 'CANCELADO' && t.fechaProgramada === dom)
       .map((t) => t.idUsuario === miId ? 'Tú' : d.usuarias.find((u) => u.id === t.idUsuario)?.apodo ?? '').filter(Boolean);
     const unir = (n: string[]) => n.length > 1 ? `${n.slice(0, -1).join(', ')} y ${n[n.length - 1]}` : n[0] ?? '';
+    const cocina = d.turnos.filter((t) => t.tipoActividad === 'COCINA' && t.estado !== 'CANCELADO' && t.fechaProgramada === this.hoy)
+      .map((t) => t.idUsuario === miId ? 'Tú' : d.usuarias.find((u) => u.id === t.idUsuario)?.apodo ?? '').filter(Boolean);
     return [
+      { icono: 'restaurant', texto: 'Cocina hoy', quienes: unir(cocina) },
       { icono: 'delete', texto: 'Basura', quienes: unir(quien('BASURA')) },
       { icono: 'shopping_cart', texto: 'Compras', quienes: unir(quien('COMPRAS')) },
     ].filter((c) => c.quienes);

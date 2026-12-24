@@ -44,7 +44,7 @@
         </div>
       }
       @if (!hayCocina) {
-        @if (filtro === 'TODOS' || filtro === 'COCINA') { <p class="sin-cocina">Cocina no tiene turnos por día esta semana.</p> }
+        @if (filtro === 'TODOS' || filtro === 'COCINA') { <p class="sin-cocina">Cocina no tiene turnos por día esta semana. <button type="button" class="cumplir" [disabled]="generando" (click)="generar()">Generarlos</button></p> }
       } @else {
       @for (d of dias; track d.fecha) {
         <div class="dia">
@@ -52,7 +52,7 @@
           <div class="turnos">
             @for (t of d.turnos; track t.idTurno) {
               <span class="turno"><span class="chip-m" [class.naranja]="t.tipoActividad === 'COMPRAS'" [class.verde]="t.tipoActividad === 'COCINA'" [class.morado]="t.tipoActividad === 'BASURA'">{{ nombreAct[t.tipoActividad] || t.tipoActividad }}</span>{{ apodo(t.idUsuario) }}
-                @if (t.estado === 'CUMPLIDO') { <mat-icon class="ok" title="Cumplido">check_circle</mat-icon> }
+                @if (t.estado === 'CUMPLIDO') { <mat-icon class="ok" title="Cumplido">check_circle</mat-icon> @for (f of fotosDe(t.urlEvidencia); track f) { <a class="cumplir" [href]="f" target="_blank" rel="noopener">Ver foto</a> } }
                 @else if (puedeCumplir(t)) { <button type="button" class="cumplir" (click)="cumplido(t)" title="Marcar como cumplido">Cumplido</button> }
               </span>
             } @empty {

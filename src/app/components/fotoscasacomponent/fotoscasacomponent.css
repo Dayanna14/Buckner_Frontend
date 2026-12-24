@@ -1,0 +1,10 @@
+:host { display:block; }
+.fotos { display:flex; flex-wrap:wrap; gap:10px; }
+.foto { position:relative; width:112px; height:112px; border-radius:16px; overflow:hidden; background:#f6f2fb; color:#3f3381; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font:800 13px Nunito,sans-serif; }
+.foto img { width:100%; height:100%; object-fit:cover; }
+.foto button { position:absolute; top:4px; right:4px; width:32px; height:32px; border:0; border-radius:50%; background:rgba(29,31,90,.8); color:#fff; display:grid; place-items:center; cursor:pointer; }
+.foto button mat-icon { font-size:18px; width:18px; height:18px; }
+.agregar { border:2px dashed #cba2ea; cursor:pointer; box-sizing:border-box; }
+.agregar:focus-within { outline:3px solid #6b52c7; outline-offset:2px; }
+.agregar input { position:absolute; opacity:0; width:1px; height:1px; }
+.error { margin:8px 0 0; color:#a3352d; font:700 13px Nunito,sans-serif; }

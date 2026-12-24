@@ -616,3 +616,6 @@ html.vista-aparece main.pagina { animation:vista-aparece .28s ease-out; }
 @keyframes vista-aparece { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
 @media (prefers-reduced-motion: reduce) { html.vista-aparece main.pagina { animation:none; } }
 html:not(.cargando-vista) app-cargandocomponent .esq { display:none; }
+
+/* Aviso obligatorio abierto: la página de atrás no se desplaza */
+html.rb-obligatorio, html.rb-obligatorio body { overflow:hidden; }

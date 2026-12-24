@@ -1,0 +1,24 @@
+@switch (pS.estado()) {
+  @case ('activo') {
+    <div class="caja ok"><mat-icon>notifications_active</mat-icon>
+      <span><b>Avisos activados en este equipo.</b> Van a sonar aunque RedBeca esté cerrada.</span>
+      <button type="button" class="sec" (click)="probar()">Probar</button></div>
+  }
+  @case ('apagado') {
+    <div class="caja"><mat-icon>notifications_off</mat-icon>
+      <span><b>Activa los avisos en tu celular.</b> Así te enteras de tus turnos y de lo que pasa en la casa. Toca el botón y luego «Permitir».</span>
+      <button type="button" [disabled]="ocupado()" (click)="activar()">{{ ocupado() ? 'Activando…' : 'Activar avisos' }}</button></div>
+  }
+  @case ('bloqueado') {
+    <div class="caja mal"><mat-icon>notifications_off</mat-icon>
+      <span><b>Los avisos están bloqueados.</b> Toca el candado junto a la dirección (o Ajustes › Aplicaciones › RedBeca), entra a Notificaciones y elige «Permitir». Después vuelve a abrir RedBeca.</span></div>
+  }
+  @case ('instalar') {
+    <div class="caja"><mat-icon>ios_share</mat-icon>
+      <span><b>Para recibir avisos en iPhone,</b> abre RedBeca en Safari, toca Compartir y «Agregar a inicio». Luego ábrela desde ese ícono y activa los avisos (iOS 16.4 o más nuevo).</span></div>
+  }
+  @case ('no-soportado') {
+    <div class="caja"><mat-icon>info</mat-icon>
+      <span><b>Este navegador no puede recibir avisos.</b> Abre RedBeca en Chrome, Edge, Firefox o Samsung Internet, fuera del modo incógnito.</span></div>
+  }
+}

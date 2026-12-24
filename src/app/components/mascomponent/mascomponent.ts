@@ -12,6 +12,7 @@ const TEXTOS_MAS = {
   titulo: 'Más',
   sub: 'Lo demás de la casa, en un solo lugar.',
   opciones: [
+    { texto: 'Pendientes de la casa', detalle: 'Platos, cosas sin guardar y quién respondió', icono: 'local_dining', ruta: '/pendientes' },
     { texto: 'Gastos y reportes', detalle: 'Boletas, gastos del mes y Excel', icono: 'payments', ruta: '/gastos' },
     { texto: 'Consultas', detalle: 'Atrasos, rechazos, consumo y gastos por mes', icono: 'insights', ruta: '/consultas' },
     { texto: 'Configuración', detalle: 'Zonas, platos, productos y más', icono: 'settings', ruta: '/configuracion' },

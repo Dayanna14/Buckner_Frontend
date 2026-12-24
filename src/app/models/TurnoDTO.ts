@@ -10,4 +10,6 @@ export class TurnoDTO {
   idGrupoLimpieza: number | null = null;
   fechaGeneracion: string | null = null;
   origen: string | null = null;
+  urlEvidencia?: string | null = null; // fotos de la cocina limpia, separadas por espacio
+  fechaCumplido?: string | null = null;
 }
