@@ -1,0 +1,25 @@
+.priv { min-height:100vh; background:#f6f2fb; color:#1d1f5a; font-family:Nunito,sans-serif; padding:0 16px 40px; }
+.cab { max-width:760px; margin:0 auto; display:flex; align-items:center; gap:12px; padding:18px 0; }
+.volver { width:44px; height:44px; border-radius:50%; border:1.5px solid #eae7f5; background:#fff; color:#1d1f5a; display:grid; place-items:center; cursor:pointer; }
+.logo { font:700 22px Fraunces,serif; color:#1d1f5a; text-decoration:none; }
+.logo span { color:#ed9e6f; }
+.hoja { max-width:760px; margin:0 auto; background:#fff; border:1.5px solid #eae7f5; border-radius:24px; padding:32px 36px; box-shadow:0 10px 30px rgba(29,31,90,.06); }
+.etq { display:inline-flex; align-items:center; gap:6px; background:#efeafe; color:#5a43b5; font-weight:800; font-size:12px; letter-spacing:.06em; text-transform:uppercase; padding:6px 12px; border-radius:999px; }
+.etq mat-icon { font-size:16px; width:16px; height:16px; }
+.hoja h1 { font:700 34px/1.15 Fraunces,serif; margin:14px 0 8px; color:#1d1f5a; }
+.intro { font-size:17px; color:#3a3d70; margin:0 0 6px; line-height:1.5; }
+.fecha { font-size:13px; color:#5b5f86; margin:0 0 10px; }
+section { border-top:1.5px solid #f0edf8; padding-top:18px; margin-top:18px; }
+.hoja h2 { color:#1d1f5a; display:flex; align-items:center; gap:10px; font:700 20px Fraunces,serif; margin:0 0 10px; }
+.hoja h2 mat-icon { color:#6b52c7; background:#efeafe; border-radius:12px; padding:6px; width:36px; height:36px; font-size:24px; box-sizing:border-box; }
+.hoja p, .hoja li { color:#2b2e63; font-size:15.5px; line-height:1.6; }
+p { margin:0 0 10px; }
+ul { margin:0; padding-left:20px; display:flex; flex-direction:column; gap:6px; }
+.derechos { background:#fff7ef; border:1.5px solid #f6dcc6; border-radius:18px; padding:18px; }
+.acciones { margin-top:24px; }
+.btn { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 20px; border:0; border-radius:14px; background:linear-gradient(90deg,#91d2f4,#cba2ea,#ed9e6f); color:#1d1f5a; font:800 15px Nunito,sans-serif; cursor:pointer; }
+.pie { margin:22px 0 0; font-size:13px; color:#5b5f86; text-align:center; }
+@media (max-width:600px) {
+  .hoja { padding:22px 18px; border-radius:20px; }
+  .hoja h1 { font-size:27px; }
+}

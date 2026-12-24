@@ -57,6 +57,7 @@ import { Listacompraupdatecomponent } from './components/listacompracomponent/li
 import { Listacompraproductoscomponent } from './components/listacompracomponent/listacompraproductoscomponent/listacompraproductoscomponent';
 import { Listacomprapanelcomponent } from './components/listacompracomponent/listacomprapanelcomponent/listacomprapanelcomponent';
 import { Listacomprasemanacomponent } from './components/listacompracomponent/listacomprasemanacomponent/listacomprasemanacomponent';
+import { Privacidadcomponent } from './components/privacidadcomponent/privacidadcomponent';
 import { Listacompraaseocomponent } from './components/listacompracomponent/listacompraaseocomponent/listacompraaseocomponent';
 import { Listacompraaseopanelcomponent } from './components/listacompracomponent/listacompraaseopanelcomponent/listacompraaseopanelcomponent';
 import { Comprobantecomponent } from './components/comprobantecomponent/comprobantecomponent';
@@ -108,6 +109,7 @@ export const routes: Routes = [
   { path: 'login', component: Logincomponent, title: 'RedBeca | Iniciar sesión' },
   // Registro público: la chica nueva crea su cuenta (la asistenta la activa)
   { path: 'registro', component: Registrocomponent, title: 'RedBeca | Crear cuenta' },
+  { path: 'privacidad', component: Privacidadcomponent, title: 'RedBeca | Privacidad' },
   // Inicio según el rol: "Hoy" para las chicas y "Resumen" para la asistenta
   { path: 'mi-contrasena', component: Micontrasenacomponent, canActivate: [authGuard], title: 'RedBeca | Cambiar contraseña' },
   { path: 'mi-perfil', component: Miperfilcomponent, canActivate: [authGuard], title: 'RedBeca | Mi perfil' },

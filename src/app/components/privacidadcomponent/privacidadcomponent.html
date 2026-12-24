@@ -1,0 +1,68 @@
+<main class="priv">
+  <header class="cab">
+    <button type="button" class="volver" (click)="volver()" aria-label="Volver"><mat-icon>arrow_back</mat-icon></button>
+    <a class="logo" routerLink="/">Red <span>✦</span> Beca</a>
+  </header>
+
+  <article class="hoja">
+    <span class="etq"><mat-icon>shield</mat-icon>Privacidad</span>
+    <h1>Cómo cuidamos tus datos</h1>
+    <p class="intro">RedBeca es la app de la casa. Aquí te contamos, sin letra chica, qué datos guarda, para qué y quién los puede ver.</p>
+    <p class="fecha">Actualizado el {{ actualizado }}</p>
+
+    <section>
+      <h2><mat-icon>badge</mat-icon>Qué datos guardamos</h2>
+      <ul>
+        <li><b>Tu cuenta:</b> usuario, apodo, correo y contraseña. La contraseña se guarda cifrada: nadie puede leerla, ni la administración.</li>
+        <li><b>Tu vida en la casa:</b> fecha de ingreso, tus turnos de limpieza, cocina, basura y compras, y en qué actividades participas.</li>
+        <li><b>Lo que registras:</b> entregas de limpieza con su foto, revisiones, boletas y gastos de compras, avisos y pedidos de ayuda.</li>
+        <li><b>Tu lista de aseo personal:</b> lo que pides para la compra de Makro.</li>
+        <li><b>Restricciones de comida</b> (alergias o dietas), solo si tú o la administración las registran, para atenderlas en el menú.</li>
+        <li><b>Tus preferencias:</b> si quieres recibir avisos y correos.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><mat-icon>task_alt</mat-icon>Para qué los usamos</h2>
+      <p>Solo para organizar la casa: repartir turnos, revisar la limpieza, armar el menú, hacer las compras, rendir los gastos y avisarte lo que te toca. <b>No vendemos ni compartimos tus datos con nadie para publicidad</b>, y la app no usa cookies de rastreo ni herramientas como Google Analytics.</p>
+    </section>
+
+    <section>
+      <h2><mat-icon>visibility</mat-icon>Quién ve qué</h2>
+      <ul>
+        <li><b>Tus compañeras</b> ven tu apodo, tus turnos y las entregas que les toca revisar.</li>
+        <li><b>La delegada</b> ve lo necesario para organizar menús, compras y turnos.</li>
+        <li><b>La administración</b> (la trabajadora del programa) ve todo para poder ayudarte.</li>
+        <li><b>Tu lista de aseo personal</b> solo la ves tú y la administración. Ni la delegada ni tus compañeras pueden verla.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><mat-icon>cloud</mat-icon>Dónde se guardan</h2>
+      <p>En servicios en la nube con conexión segura (https):</p>
+      <ul>
+        <li><b>Neon</b>: la base de datos.</li>
+        <li><b>Supabase</b>: las fotos de limpieza.</li>
+        <li><b>Cloudinary</b>: las fotos de las boletas.</li>
+        <li><b>Render</b> y <b>Vercel</b>: el servidor y la página.</li>
+      </ul>
+      <p>Cuando le escribes a <b>Yady</b>, tu pregunta se envía a un servicio de inteligencia artificial (Google Gemini) para responderte. No le cuentes datos muy personales. El lector de boletas, en cambio, lee la foto dentro de tu propio celular.</p>
+    </section>
+
+    <section>
+      <h2><mat-icon>schedule</mat-icon>Cuánto tiempo</h2>
+      <p>Mientras seas parte del programa. Cuando egreses, la administración desactiva tu cuenta y puedes pedir que se borren tus datos personales. Los gastos y boletas pueden conservarse porque sirven para rendir cuentas del programa.</p>
+    </section>
+
+    <section class="derechos">
+      <h2><mat-icon>gavel</mat-icon>Tus derechos</h2>
+      <p>Según la Ley N.° 29733 de Protección de Datos Personales del Perú, puedes pedir <b>ver</b> tus datos, <b>corregirlos</b>, <b>borrarlos</b> u <b>oponerte</b> a que se usen para algo que no quieras.</p>
+      <p>Para hacerlo, usa <b>«Pedir ayuda»</b> dentro de la app o habla con la administración. Muchos datos los puedes cambiar tú misma en <b>Mi perfil</b>.</p>
+    </section>
+
+    <div class="acciones">
+      <button type="button" class="btn" (click)="volver()"><mat-icon>arrow_back</mat-icon>Volver</button>
+    </div>
+    <p class="pie">RedBeca · Red de Residentado Juvenil · con el apoyo de Buckner Perú</p>
+  </article>
+</main>

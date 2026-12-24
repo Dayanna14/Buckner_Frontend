@@ -66,7 +66,7 @@
           <div><b>Recibir correos</b><small>Solo recordatorios importantes</small></div>
           <button type="button" class="sw" [class.on]="yo.aceptaCorreo" role="switch" [attr.aria-checked]="yo.aceptaCorreo" aria-label="Recibir correos" [disabled]="guardando !== null" (click)="cambiar('aceptaCorreo')"><i></i></button>
         </div>
-        <p class="nota"><mat-icon>info</mat-icon>Se guardan solas al cambiarlas.</p>
+        <p class="nota"><mat-icon>info</mat-icon>Se guardan solas al cambiarlas. <a class="priv-link" href="/privacidad">Cómo cuidamos tus datos</a></p>
         <div class="fila simple instalar">
           <div><b>RedBeca como app</b>
             @if (ui.instalada()) { <small>Ya la tienes instalada en este equipo.</small> }
