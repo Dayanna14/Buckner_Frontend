@@ -1,3 +1,5 @@
+import { CompraProductoDTO } from './CompraProductoDTO';
+
 // Lo que envía quien compró: con esto el backend crea juntos el comprobante y el gasto
 export class RegistroGastoDTO {
   tipo: string = 'F'; // F factura, B boleta, R recibo de Buckner, O banco, RHE honorarios
@@ -12,6 +14,7 @@ export class RegistroGastoDTO {
   detalle: string = '';
   fotoUrl: string = '';
   leidoPorIa: boolean = false;
+  productos: CompraProductoDTO[] = []; // vacío: solo se guarda el gasto
   idLista: number | null = null;
   vuelto: number | null = null;
 }
@@ -23,6 +26,7 @@ export class GastoRegistradoDTO {
   codigo: string | null = null;
   facturaCorrecta: boolean = true; // false: la factura no está a nombre de Buckner
   turnoCerrado: boolean = false;
+  productosEnDespensa: number = 0;
 }
 
 export class ComprobanteRepetidoDTO {

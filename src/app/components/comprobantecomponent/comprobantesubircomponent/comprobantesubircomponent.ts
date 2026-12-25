@@ -16,16 +16,19 @@ import { Listacompraservice } from '../../../services/listacompraservice';
 import { Loginservice } from '../../../services/loginservice';
 import { Ui } from '../../../services/uiservice';
 import { hoyISO } from '../../usuarioscomponent/usuarias-util';
+import { CompraProductoDTO } from '../../../models/CompraProductoDTO';
+import { Comprobanteproductoscomponent } from '../comprobanteproductoscomponent/comprobanteproductoscomponent';
+import { Renglon, leerRenglones } from '../productos-util';
 import { Dato, Lectura, RUC_BUCKNER, grupoSugerido, lecturaVacia, rucValido } from '../lectura-util';
 
-type Paso = 'inicio' | 'preparando' | 'foto' | 'leyendo' | 'datos' | 'listo' | 'repetido';
+type Paso = 'inicio' | 'preparando' | 'foto' | 'leyendo' | 'datos' | 'productos' | 'listo' | 'repetido';
 // Grupos que casi siempre son de la compra de la semana
 const DE_LA_SEMANA = ['Alimentación', 'Aseo, vivienda y vestido'];
 
 // Subir comprobante: la foto crea el gasto (Figma: Usuaria · Gastos 1 a 7)
 @Component({
   selector: 'app-comprobantesubircomponent',
-  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, MatIconModule],
+  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, MatIconModule, Comprobanteproductoscomponent],
   templateUrl: './comprobantesubircomponent.html',
   styleUrl: './comprobantesubircomponent.css',
 })
@@ -54,6 +57,8 @@ export class Comprobantesubircomponent implements OnInit, OnDestroy {
   repetido = signal<ComprobanteRepetidoDTO | null>(null);
   resultado = signal<GastoRegistradoDTO | null>(null);
   guardando = signal(false);
+  renglones = signal<Renglon[]>([]);
+  cuadra = signal(false);
   error = signal('');
 
   // Lo que se envía. Para la foto (F, B) y para el recibo de Buckner u otros sin tienda (R, O, RHE)
@@ -66,6 +71,7 @@ export class Comprobantesubircomponent implements OnInit, OnDestroy {
   private listaTocada = false;
   private listaInicial: number | null = null;
   private fotoSubida: { de: FotoLista; url: string } | null = null;
+  private letras: string[] = [];
   private vuelta = 0; // si se cancela mientras lee, lo que llegue después se ignora
 
   constructor() {
@@ -153,6 +159,10 @@ export class Comprobantesubircomponent implements OnInit, OnDestroy {
     try { r = await this.lector.leer(f); } catch (e) { console.warn('No se pudo leer el comprobante', e); }
     if (v !== this.vuelta) return;
     const l = r.lectura;
+    this.letras = r.renglones;
+    const p = leerRenglones(r.renglones, l.total);
+    this.renglones.set(p.items);
+    this.cuadra.set(p.cuadra);
     // ¿Ya estaba subido? ¿Conocemos la tienda? Si no hay internet, se sigue igual: el servidor lo revisa al guardar
     const [rep, tienda] = await Promise.all([
       l.tipo && l.serie && l.numero ? this.uno(this.cS.buscarRepetido(l.tipo, l.serie, l.numero, l.rucEmisor || null)) : null,
@@ -248,7 +258,23 @@ export class Comprobantesubircomponent implements OnInit, OnDestroy {
 
   // ===== Paso 4: guardar =====
 
-  async guardar(): Promise<void> {
+  // En las compras de la casa, antes de guardar se miran los productos
+  verProductos = computed(() => DE_LA_SEMANA.includes(this.grupo()?.nombre ?? '') && (this.renglones().length > 0 || !!this.d().idLista));
+
+  seguir(): void {
+    const f = this.falta();
+    this.error.set(f);
+    if (f) return;
+    if (!this.verProductos()) { this.guardar([]); return; }
+    const x = this.d();
+    // Si corrigió el total, se vuelve a sumar con el correcto
+    const r = leerRenglones(this.letras, Number(x.total));
+    this.renglones.set(r.items);
+    this.cuadra.set(r.cuadra);
+    this.paso.set('productos');
+  }
+
+  async guardar(productos: CompraProductoDTO[]): Promise<void> {
     if (this.guardando()) return;
     const f = this.falta();
     this.error.set(f);
@@ -260,13 +286,13 @@ export class Comprobantesubircomponent implements OnInit, OnDestroy {
       if (this.fotoSubida?.de !== foto) this.fotoSubida = { de: foto, url: await firstValueFrom(this.cloud.subir(foto.archivo, 'facturas')) };
     } catch {
       this.guardando.set(false);
-      this.error.set('No se pudo subir la foto. Revisa tu internet y toca «Guardar gasto» otra vez. No perdiste nada.');
+      this.error.set('No se pudo subir la foto. Revisa tu internet y toca Guardar otra vez. No perdiste nada.');
       return;
     }
     const x = this.d();
     const limpio = (t: string | null) => t?.trim() || null;
     const listo: RegistroGastoDTO = {
-      ...x, total: Number(x.total), serie: limpio(x.serie), numero: x.numero.trim(), detalle: x.detalle.trim(), fotoUrl: this.fotoSubida.url,
+      ...x, productos, total: Number(x.total), serie: limpio(x.serie), numero: x.numero.trim(), detalle: x.detalle.trim(), fotoUrl: this.fotoSubida.url,
       rucEmisor: this.conTienda() ? limpio(x.rucEmisor) : null, razonSocial: limpio(x.razonSocial), idLista: x.idLista ? Number(x.idLista) : null,
       vuelto: x.idLista && x.vuelto !== null && String(x.vuelto) !== '' ? Number(x.vuelto) : null,
     };
@@ -279,7 +305,7 @@ export class Comprobantesubircomponent implements OnInit, OnDestroy {
           if (rep) { this.guardando.set(false); this.repetido.set(rep); this.paso.set('repetido'); return; }
         }
         this.guardando.set(false);
-        this.error.set(e?.status === 0 ? 'No hay conexión con RedBeca. Toca «Guardar gasto» otra vez en un momento.' : m.replace(/^\w+: /, '') || 'No se pudo guardar. Inténtalo otra vez.');
+        this.error.set(e?.status === 0 ? 'No hay conexión con RedBeca. Toca Guardar otra vez en un momento.' : m.replace(/^\w+: /, '') || 'No se pudo guardar. Inténtalo otra vez.');
       },
     });
   }
@@ -292,6 +318,9 @@ export class Comprobantesubircomponent implements OnInit, OnDestroy {
     this.foto.set(null);
     this.intentos.set(0);
     this.lectura.set(lecturaVacia());
+    this.letras = [];
+    this.renglones.set([]);
+    this.cuadra.set(false);
     this.leido.set(true);
     this.tiendaConocida.set(false);
     this.repetido.set(null);

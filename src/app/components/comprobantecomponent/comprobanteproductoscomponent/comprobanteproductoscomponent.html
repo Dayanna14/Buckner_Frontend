@@ -1,0 +1,70 @@
+@if (cargando()) { <section class="tarj"><p class="vacio-m" role="status">Buscando los productos…</p></section> }
+@else {
+  <div class="dos-col">
+    <div class="col">
+      @if (conBoleta() && dudas()) {
+        <div class="yady"><mat-icon>auto_awesome</mat-icon><span><strong>Encontré {{ filas().length }} {{ filas().length === 1 ? 'producto' : 'productos' }}</strong><small>Confirma lo que está en naranja. La próxima vez ya me acuerdo.</small></span></div>
+      }
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico"><mat-icon>shopping_cart</mat-icon></span><h2>{{ conBoleta() ? 'Productos de la compra' : '¿Qué trajiste de la lista?' }}</h2>
+          @if (conBoleta()) { <span class="enl">{{ total() | currency: 'PEN' : 'S/ ' : '1.2-2' }}</span> } @else if (filas().length) { <button type="button" class="enl" (click)="marcarTodo()">Todo</button> }</div>
+        @if (conBoleta() && !cuadra()) { <div class="nota-m naranja"><mat-icon>calculate</mat-icon><span>La suma no da el total. Mira si falta un producto o si algún precio está mal.</span></div> }
+
+        @for (f of filas(); track $index) {
+          @if (!f.r) {
+            <div class="prod" [class.fuera]="f.estado === 'fuera'">
+              <label class="marca"><input type="checkbox" [checked]="f.estado === 'listo'" (change)="marcar(f)" /><strong>{{ producto(f)?.nombre }}</strong></label>
+              <label class="cuanto"><input type="number" min="0" step="any" inputmode="decimal" [attr.aria-label]="'Cantidad de ' + producto(f)?.nombre" [disabled]="f.estado !== 'listo'" [ngModel]="f.cantidad" (ngModelChange)="cantidad(f, $event)" /><span>{{ producto(f)?.unidad }}</span></label>
+            </div>
+          } @else {
+            <div class="prod" [class.duda]="f.estado === 'duda'" [class.fuera]="f.estado === 'fuera'">
+              <div class="cab">
+                <mat-icon>{{ f.estado === 'listo' ? 'check_circle' : f.estado === 'duda' ? 'help' : 'remove_circle' }}</mat-icon>
+                <span class="txt">
+                  @if (f.estado === 'listo') { <strong>{{ producto(f)?.nombre }} · {{ num(f.cantidad) }} {{ producto(f)?.unidad }}</strong><small>{{ f.r.texto }}@if (precio(f); as u) { · {{ u.valor | currency: 'PEN' : 'S/ ' : '1.2-2' }} por {{ u.por }} }</small> }
+                  @else if (f.estado === 'fuera') { <strong>{{ f.r.texto }}</strong><small>No va a la despensa</small> }
+                  @else { <strong>{{ producto(f) ? '¿«' + f.r.texto + '» es ' + producto(f)?.nombre + '?' : '¿Qué es «' + f.r.texto + '»?' }}</strong><small>{{ producto(f) && f.cantidad ? 'Entra ' + num(f.cantidad) + ' ' + producto(f)?.unidad : producto(f) ? 'Falta decir cuánto trae' : 'Elígelo una vez y lo recuerdo' }}</small> }
+                </span>
+                <span class="der"><b>{{ f.r.importe | currency: 'PEN' : 'S/ ' : '1.2-2' }}</b>@if (cambio(f); as c) { <span class="chip-m" [class.naranja]="c.sube" [class.verde]="!c.sube">{{ c.texto }}</span> }</span>
+                @if (f.estado !== 'duda') { <button type="button" class="lapiz" [attr.aria-label]="'Cambiar ' + f.r.texto" [attr.aria-expanded]="f.abierta" (click)="abrir(f)"><mat-icon>edit</mat-icon></button> }
+              </div>
+              @if (f.abierta) {
+                <div class="edita">
+                  <label class="campo-m"><span>¿Qué producto es?</span>
+                    <select [ngModel]="f.idProducto" (ngModelChange)="elegir(f, $event)"><option [ngValue]="null">Elige…</option>
+                      @for (c of categorias(); track c.nombre) { <optgroup [label]="c.nombre">@for (p of c.l; track p.idProducto) { <option [ngValue]="p.idProducto">{{ p.nombre }}</option> }</optgroup> }</select></label>
+                  <div class="par">
+                    <label class="campo-m"><span>¿Cuánto sube?@if (producto(f)) { ({{ producto(f)?.unidad }}) }</span><input type="number" min="0" step="any" inputmode="decimal" [ngModel]="f.cantidad" (ngModelChange)="cantidad(f, $event)" /></label>
+                    <label class="campo-m"><span>Costó (S/)</span><input type="number" min="0" step="0.01" inputmode="decimal" [ngModel]="f.importe" (ngModelChange)="importe(f, $event)" /></label>
+                  </div>
+                </div>
+              }
+              @if (f.estado === 'duda' || f.abierta) {
+                <div class="pide">
+                  <button type="button" class="btn-m chico" [disabled]="f.abierta && !(f.idProducto && f.cantidad! > 0)" (click)="confirmar(f)">{{ f.abierta ? 'Listo' : producto(f) ? 'Sí' : 'Elegir' }}</button>
+                  @if (!f.abierta && producto(f)) { <button type="button" class="btn-m sec chico" (click)="abrir(f)">Es otro</button> }
+                  <button type="button" class="btn-m sec chico" (click)="noVa(f)">No va a la despensa</button>
+                </div>
+              }
+            </div>
+          }
+        } @empty { <p class="vacio-m">Todo lo de esta lista ya está en la despensa.</p> }
+      </section>
+    </div>
+
+    <section class="tarj fija">
+      <div class="tarj-t"><span class="ico verde"><mat-icon>swap_horiz</mat-icon></span><h2>Al guardar pasa todo esto</h2></div>
+      <div class="pasa"><span class="ico verde"><mat-icon>attach_money</mat-icon></span><span><strong>Se crea el gasto</strong><small>En {{ grupo() }}</small></span></div>
+      @if (idLista()) { <div class="pasa"><span class="ico"><mat-icon>shopping_cart</mat-icon></span><span><strong>Se marca tu lista</strong><small>{{ marcaLista() }} {{ marcaLista() === 1 ? 'producto comprado' : 'productos comprados' }}</small></span></div> }
+      <div class="pasa"><span class="ico naranja"><mat-icon>kitchen</mat-icon></span><span><strong>Sube la despensa</strong><small>{{ resumen() }}</small></span></div>
+      @if (conBoleta()) { <div class="pasa"><span class="ico amarillo"><mat-icon>bar_chart</mat-icon></span><span><strong>Se guardan los precios</strong><small>Para saber si suben o bajan</small></span></div> }
+      @if (dudas()) { <div class="nota-m"><mat-icon>help</mat-icon><span>{{ dudas() === 1 ? 'Lo que quedó' : 'Los ' + dudas() + ' que quedaron' }} en naranja no {{ dudas() === 1 ? 'sube' : 'suben' }} a la despensa.</span></div> }
+      @if (faltaCantidad()) { <div class="nota-m naranja"><mat-icon>edit</mat-icon><span>Escribe la cantidad de lo que marcaste.</span></div> }
+      @if (error()) { <div class="nota-m rojo" role="alert"><mat-icon>error</mat-icon><span>{{ error() }}</span></div> }
+      <div class="botones-m">
+        <button type="button" class="btn-m" [disabled]="guardando() || faltaCantidad()" (click)="enviar()"><mat-icon>check_circle</mat-icon>{{ guardando() ? 'Guardando…' : 'Guardar todo' }}</button>
+        <button type="button" class="btn-m sec" [disabled]="guardando()" (click)="soloGasto()">Solo el gasto</button>
+      </div>
+    </section>
+  </div>
+}

@@ -28,7 +28,7 @@
         <div class="tarj-t"><span class="ico naranja"><mat-icon>shopping_cart</mat-icon></span><h2>Hay que comprar</h2><span class="enl">{{ porComprar().length }}</span></div>
         @for (c of porComprar(); track c.idProducto) {
           <div class="fila-m">
-            <span class="txt"><strong>{{ c.producto }}</strong><small>Se necesita {{ num(c.cantidadNecesaria) }} {{ c.unidad }} · hay {{ num(c.existenciaConfirmada) }}@if (!c.verificado) { (sin contar) }</small></span>
+            <span class="txt"><strong>{{ c.producto }}</strong><small>Se necesita {{ num(c.cantidadNecesaria) }} {{ c.unidad }} · hay {{ num(c.existenciaConfirmada) }}@if (!c.verificado) { (por comprobar) }</small></span>
             <span class="cant">{{ num(c.cantidadPorComprar) }} {{ c.unidad }}</span>
           </div>
         } @empty {
@@ -42,7 +42,7 @@
         } @empty {
           <p class="vacio-m">{{ calculando() ? 'Calculando…' : 'Nada alcanza con lo que hay.' }}</p>
         }
-        <div class="nota-m gris"><mat-icon>info</mat-icon><span>«Sin contar» significa que ese producto no se verificó en el último conteo de la despensa.</span></div>
+        <div class="nota-m gris"><mat-icon>info</mat-icon><span>«Por comprobar»: hace más de un mes que nadie cuenta ese producto. Dale una mirada antes de comprar.</span></div>
       </section>
     </div>
   }

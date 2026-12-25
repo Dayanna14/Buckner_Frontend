@@ -2,7 +2,8 @@
   @if (paso() === 'inicio' || paso() === 'listo') {
     <a class="volver-pag" [routerLink]="volver().ruta"><mat-icon>chevron_left</mat-icon>{{ volver().texto }}</a>
   } @else {
-    <button type="button" class="volver-pag" (click)="empezar()"><mat-icon>chevron_left</mat-icon>Empezar otra vez</button>
+    @if (paso() === 'productos') { <button type="button" class="volver-pag" [disabled]="guardando()" (click)="paso.set('datos')"><mat-icon>chevron_left</mat-icon>Volver a los datos</button> }
+    @else { <button type="button" class="volver-pag" (click)="empezar()"><mat-icon>chevron_left</mat-icon>Empezar otra vez</button> }
   }
 
   @switch (paso()) {
@@ -71,7 +72,7 @@
     @case ('datos') {
       <h1 class="titulo-pag">{{ conTienda() ? (leido() ? 'Casi listo' : 'Ayúdame con los datos') : d().tipo === 'R' ? 'Recibo de Buckner' : d().tipo === 'O' ? 'Operación del banco' : 'Recibo por honorarios' }}</h1>
       <p class="sub-pag">{{ conTienda() ? (leido() ? 'Mira solo lo que está en naranja.' : 'No pude leer este papel. Cópialos mirando tu foto.') : d().tipo === 'R' ? 'Para el mercado o vendedores que no dan comprobante.' : 'Sube la foto o el PDF y completa los datos.' }}</p>
-      <form class="dos-col" (ngSubmit)="guardar()">
+      <form class="dos-col" (ngSubmit)="seguir()">
         <section class="tarj">
           <div class="tarj-t"><span class="ico"><mat-icon>photo_camera</mat-icon></span><h2>{{ d().tipo === 'R' ? 'Foto del recibo firmado' : 'Tu foto' }}</h2></div>
           @if (foto(); as f) {
@@ -117,11 +118,18 @@
           @if (otroNombre()) { <div class="nota-m naranja"><mat-icon>badge</mat-icon><span>No veo que esté a nombre de Buckner Perú. Míralo en el papel; si puedes, pide que la cambien. Igual la puedes guardar.</span></div> }
           @if (error()) { <div class="nota-m rojo" role="alert"><mat-icon>error</mat-icon><span>{{ error() }}</span></div> }
           <div class="botones-m">
-            <button type="submit" class="btn-m" [disabled]="guardando()"><mat-icon>check_circle</mat-icon>{{ guardando() ? 'Guardando…' : 'Guardar gasto' }}</button>
+            <button type="submit" class="btn-m" [disabled]="guardando()"><mat-icon>check_circle</mat-icon>{{ guardando() ? 'Guardando…' : verProductos() ? 'Seguir' : 'Guardar gasto' }}</button>
             <button type="button" class="btn-m sec" [disabled]="guardando()" (click)="empezar()">Cancelar</button>
           </div>
         </section>
       </form>
+    }
+
+    @case ('productos') {
+      <h1 class="titulo-pag">Esto compraste</h1>
+      <p class="sub-pag">Dale una mirada y guarda todo de una vez.</p>
+      <app-comprobanteproductoscomponent [renglones]="renglones()" [cuadra]="cuadra()" [idLista]="d().idLista ? +d().idLista! : null" [total]="+d().total" [grupo]="(grupo()?.nombre ?? '') + (grupo()?.codigo ? ', HTL ' + grupo()?.codigo : '')"
+        [guardando]="guardando()" [error]="error()" (guardar)="guardar($event)" />
     }
 
     @case ('listo') {
@@ -133,6 +141,7 @@
             <span class="grande"><mat-icon>check_circle</mat-icon></span>
             <h2>¡Ya le llegó a la administración!</h2>
             <p>{{ d().razonSocial || d().detalle }} · {{ d().total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</p>
+            @if (r.productosEnDespensa) { <div class="nota-m verde"><mat-icon>kitchen</mat-icon><span>{{ r.productosEnDespensa === 1 ? 'Subió 1 producto' : 'Subieron ' + r.productosEnDespensa + ' productos' }} a la despensa.</span></div> }
             @if (r.turnoCerrado) { <div class="nota-m verde"><mat-icon>shopping_cart</mat-icon><span>También marqué tu turno de compras como cumplido.</span></div> }
             @if (!r.facturaCorrecta) { <div class="nota-m naranja"><mat-icon>badge</mat-icon><span>La factura no está a nombre de Buckner Perú. La administración la va a revisar.</span></div> }
             <button type="button" class="btn-m" (click)="empezar()"><mat-icon>add</mat-icon>Subir otro</button>
