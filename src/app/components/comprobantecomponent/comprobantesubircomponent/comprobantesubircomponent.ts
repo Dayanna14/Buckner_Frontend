@@ -1,153 +1,292 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { CurrencyPipe } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Component, OnDestroy, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Observable, catchError, firstValueFrom, of } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { ComprobanteInsertDTO } from '../../../models/ComprobanteInsertDTO';
+import { CategoriaGastoListDTO } from '../../../models/CategoriaGastoListDTO';
+import { ComprobanteListDTO } from '../../../models/ComprobanteListDTO';
 import { ListaCompraListDTO } from '../../../models/ListaCompraListDTO';
-import { Comprobanteservice } from '../../../services/comprobanteservice';
-import { Listacompraservice } from '../../../services/listacompraservice';
-import { Usersservice } from '../../../services/usersservice';
-
-// Subir factura: quien compró registra la boleta y cuánto vuelto devuelve
-import { Subirfotocomponent } from '../../subirfotocomponent/subirfotocomponent';
+import { ComprobanteRepetidoDTO, GastoRegistradoDTO, RegistroGastoDTO } from '../../../models/RegistroGastoDTO';
+import { Categoriagastoservice } from '../../../services/categoriagastoservice';
 import { Cloudinaryservice } from '../../../services/cloudinaryservice';
-import { leerBoleta } from '../boleta-util';
+import { Comprobanteservice } from '../../../services/comprobanteservice';
+import { FotoLista, Lectorservice } from '../../../services/lectorservice';
+import { Listacompraservice } from '../../../services/listacompraservice';
+import { Loginservice } from '../../../services/loginservice';
+import { hoyISO } from '../../usuarioscomponent/usuarias-util';
+import { Dato, Lectura, RUC_BUCKNER, grupoSugerido, lecturaVacia, rucValido } from '../lectura-util';
 
+type Paso = 'inicio' | 'preparando' | 'foto' | 'leyendo' | 'datos' | 'listo' | 'repetido';
+// Grupos que casi siempre son de la compra de la semana
+const DE_LA_SEMANA = ['Alimentación', 'Aseo, vivienda y vestido'];
+
+// Subir comprobante: la foto crea el gasto (Figma: Usuaria · Gastos 1 a 7)
 @Component({
   selector: 'app-comprobantesubircomponent',
-  imports: [Subirfotocomponent, CurrencyPipe, ReactiveFormsModule, RouterLink, MatIconModule, MatSnackBarModule],
+  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, MatIconModule],
   templateUrl: './comprobantesubircomponent.html',
   styleUrl: './comprobantesubircomponent.css',
 })
-export class Comprobantesubircomponent implements OnInit {
-  form!: FormGroup;
-  listas: ListaCompraListDTO[] = [];
-  miId: number | null = null;
-  guardando: boolean = false;
-  // «Leer la boleta» (Tesseract.js en el navegador)
-  leyendo: boolean = false;
-  progreso: number = 0;
-  lectura: string = '';
-  lectura_ok: boolean = false;
-  leidoPorIa: boolean = false;
+export class Comprobantesubircomponent implements OnInit, OnDestroy {
+  private readonly cS = inject(Comprobanteservice);
+  private readonly cgS = inject(Categoriagastoservice);
+  private readonly lS = inject(Listacompraservice);
+  private readonly cloud = inject(Cloudinaryservice);
+  private readonly lector = inject(Lectorservice);
+  private readonly ruta = inject(ActivatedRoute);
+  readonly esAdmin = inject(Loginservice).hasAnyRole(['ADMIN']);
 
-  constructor(
-    public cloud: Cloudinaryservice,
-    private fb: FormBuilder,
-    private cS: Comprobanteservice,
-    private lS: Listacompraservice,
-    private uS: Usersservice,
-    private route: ActivatedRoute,
-    private router: Router,
-    private snackBar: MatSnackBar,
-    private cdr: ChangeDetectorRef,
-  ) {}
+  paso = signal<Paso>('inicio');
+  grupos = signal<CategoriaGastoListDTO[]>([]);
+  listas = signal<ListaCompraListDTO[]>([]);
+  mios = signal<ComprobanteListDTO[]>([]);
+  foto = signal<FotoLista | null>(null);
+  intentos = signal(0); // fotos malas seguidas: a la segunda se puede usar igual
+  lectura = signal<Lectura>(lecturaVacia());
+  leido = signal(true); // false: no se pudo leer casi nada
+  tiendaConocida = signal(false);
+  repetido = signal<ComprobanteRepetidoDTO | null>(null);
+  resultado = signal<GastoRegistradoDTO | null>(null);
+  guardando = signal(false);
+  error = signal('');
+
+  // Lo que se envía. Para la foto (F, B) y para el recibo de Buckner u otros sin tienda (R, O, RHE)
+  d = signal<RegistroGastoDTO>(new RegistroGastoDTO());
+  conTienda = computed(() => ['F', 'B'].includes(this.d().tipo));
+  grupo = computed(() => this.grupos().find((g) => g.idCategoria === this.d().idCategoria) ?? null);
+  volver = computed(() => (this.esAdmin ? { ruta: '/gastos', texto: 'Gastos y reportes' } : { ruta: '/compras/semana', texto: 'Compras' }));
+  hoy = hoyISO();
+  private detalleTocado = false;
+  private listaTocada = false;
+  private listaInicial: number | null = null;
+  private fotoSubida: { de: FotoLista; url: string } | null = null;
+  private vuelta = 0; // si se cancela mientras lee, lo que llegue después se ignora
+
+  constructor() {
+    // Cada paso empieza desde arriba de la pantalla
+    effect(() => { this.paso(); window.scrollTo({ top: 0 }); });
+  }
 
   ngOnInit(): void {
-    this.form = this.fb.group({
-      idLista: [null],
-      serieNumero: ['', Validators.maxLength(26)],
-      fecha: [this.hoy(), Validators.required],
-      vuelto: [null, Validators.min(0)],
-      total: [null, [Validators.required, Validators.min(0)]],
-      fotoUrl: ['', Validators.maxLength(300)],
-    });
-    this.uS.yo().subscribe({ next: yo => { this.miId = yo.id; } });
+    this.cgS.listarActivas().subscribe({ next: (l) => this.grupos.set(l), error: () => this.error.set('No se pudieron cargar los grupos. Revisa tu internet y vuelve a entrar.') });
     this.lS.list().subscribe({
-      next: data => {
-        this.listas = data.filter((l) => !l.cerrada).sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 8);
-        // Si viene desde Compras (?lista=id) ya queda elegida
-        const pre = Number(this.route.snapshot.queryParamMap.get('lista'));
-        // Si no, la compra más reciente que ya empezó (no una lista de otra semana que viene)
-        const hoy = new Date().toLocaleDateString('en-CA');
-        const actual = this.listas.find((l) => l.fecha.slice(0, 10) <= hoy);
-        this.form.patchValue({ idLista: pre || actual?.idLista || null });
-        this.cdr.detectChanges();
+      next: (l) => {
+        this.listas.set(l.filter((x) => !x.cerrada && x.tipo !== 'PERSONAL').sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 8));
+        this.listaInicial = Number(this.ruta.snapshot.queryParamMap.get('lista')) || null;
       },
+      error: () => {},
     });
+    this.cargarMios();
   }
 
-  // Lo que le dieron = total + vuelto que le sobró
-  get recibido(): number | null {
-    const v = this.form.value;
-    return v.total !== null && v.total !== '' && v.vuelto !== null && v.vuelto !== '' ? Number(v.total) + Number(v.vuelto) : null;
+  ngOnDestroy(): void {
+    this.soltarFoto();
   }
 
-  // Lee la foto y llena total, fecha y serie-número. La usuaria revisa y corrige si hace falta.
-  async leer(): Promise<void> {
-    const url = this.form.value.fotoUrl;
-    if (!url || this.leyendo) return;
-    this.leyendo = true;
-    this.progreso = 0;
-    this.lectura = '';
-    this.cdr.detectChanges();
+  private cargarMios(): void {
+    this.cS.listarMios().subscribe({ next: (l) => this.mios.set(l.slice(0, 5)), error: () => {} });
+  }
+
+  // ===== Paso 1: la foto =====
+
+  async elegida(ev: Event): Promise<void> {
+    const input = ev.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    input.value = '';
+    if (!archivo) return;
+    const v = ++this.vuelta;
+    this.error.set('');
+    if (archivo.size > 25 * 1024 * 1024) { this.error.set('Ese archivo pesa demasiado. Elige otro de menos de 25 MB.'); return; }
+    this.paso.set('preparando');
     try {
-      const r = await leerBoleta(url, (p) => { this.progreso = Math.round(p * 100); this.cdr.detectChanges(); });
-      const encontrados: string[] = [];
-      if (r.total !== null) { this.form.patchValue({ total: r.total }); encontrados.push('el total'); }
-      if (r.fecha) { this.form.patchValue({ fecha: r.fecha }); encontrados.push('la fecha'); }
-      if (r.serieNumero) { this.form.patchValue({ serieNumero: r.serieNumero }); encontrados.push('el número'); }
-      this.lectura_ok = encontrados.length > 0;
-      this.leidoPorIa = this.lectura_ok;
-      this.lectura = this.lectura_ok
-        ? `Leí ${encontrados.join(', ').replace(/, ([^,]*)$/, ' y $1')}. Revisa que esté bien antes de guardar.`
-        : 'No pude leer los datos. Prueba con una foto más cerca y con buena luz, o escríbelos tú.';
-    } catch (e) {
-      console.warn('No se pudo leer la boleta', e);
-      this.lectura_ok = false;
-      this.lectura = 'No se pudo leer la foto. Escribe los datos a mano, por favor.';
+      const f = await this.lector.preparar(archivo);
+      if (v !== this.vuelta) { URL.revokeObjectURL(f.vista); return; }
+      this.soltarFoto();
+      this.foto.set(f);
+      if (f.problema) { this.intentos.update((n) => n + 1); this.paso.set('foto'); } else if (this.conTienda()) { this.intentos.set(0); await this.leer(); } else { this.intentos.set(0); this.paso.set('datos'); }
+    } catch (e: any) {
+      if (v !== this.vuelta) return;
+      this.error.set(/hojas/.test(e?.message ?? '') ? e.message : 'No se pudo abrir ese archivo. Prueba con otra foto o con el PDF.');
+      this.paso.set(this.conTienda() ? 'inicio' : 'datos');
     }
-    this.leyendo = false;
-    this.cdr.detectChanges();
   }
 
-  registrar(): void {
-    if (this.form.invalid || this.guardando || this.miId === null) {
-      this.form.markAllAsTouched();
+  usarIgual(): void {
+    if (this.conTienda()) this.leer(); else this.paso.set('datos');
+  }
+
+  // ===== Paso 2: leerla =====
+
+  private async leer(): Promise<void> {
+    const f = this.foto();
+    if (!f) return;
+    const v = ++this.vuelta;
+    this.paso.set('leyendo');
+    let r: Awaited<ReturnType<Lectorservice['leer']>> = { lectura: lecturaVacia(), renglones: [], completo: false };
+    try { r = await this.lector.leer(f); } catch (e) { console.warn('No se pudo leer el comprobante', e); }
+    if (v !== this.vuelta) return;
+    const l = r.lectura;
+    // ¿Ya estaba subido? ¿Conocemos la tienda? Si no hay internet, se sigue igual: el servidor lo revisa al guardar
+    const [rep, tienda] = await Promise.all([
+      l.tipo && l.serie && l.numero ? this.uno(this.cS.buscarRepetido(l.tipo, l.serie, l.numero, l.rucEmisor || null)) : null,
+      l.rucEmisor ? this.uno(this.cS.buscarTienda(l.rucEmisor)) : null,
+    ]);
+    if (v !== this.vuelta) return;
+    if (tienda?.razonSocial) { l.tienda = tienda.razonSocial; l.seguros.add('tienda'); }
+    this.lectura.set(l);
+    this.tiendaConocida.set(!!tienda?.razonSocial);
+    this.leido.set(l.total !== null || !!l.numero);
+    this.d.set({
+      ...new RegistroGastoDTO(), tipo: l.tipo ?? 'F', serie: l.serie, numero: l.numero, fecha: l.fecha, total: l.total ?? (null as any),
+      rucEmisor: l.rucEmisor, razonSocial: l.tienda, rucCliente: l.rucCliente || null, leidoPorIa: l.seguros.size > 0,
+    });
+    if (rep) { this.repetido.set(rep); this.paso.set('repetido'); return; }
+    const g = this.grupos().find((x) => x.nombre === grupoSugerido([l.tienda, ...r.renglones]));
+    if (g) this.elegirGrupo(g);
+    this.paso.set('datos');
+  }
+
+  private uno<T>(o: Observable<T>): Promise<T | null> {
+    return firstValueFrom(o.pipe(catchError(() => of(null))));
+  }
+
+  // ===== Paso 3: revisar =====
+
+  // Sin comprobante de tienda: recibo de Buckner (o banco y honorarios, para la administración)
+  sinTienda(tipo: 'R' | 'O' | 'RHE'): void {
+    this.empezar();
+    this.d.set({ ...new RegistroGastoDTO(), tipo, fecha: this.hoy, total: null as any });
+    this.paso.set('datos');
+    if (tipo === 'R') {
+      this.cS.siguienteRecibo().subscribe({ next: (n) => { if (this.d().tipo === 'R' && !this.d().numero) this.cambia('numero', n); }, error: () => {} });
+    }
+  }
+
+  cambia<K extends keyof RegistroGastoDTO>(campo: K, valor: RegistroGastoDTO[K]): void {
+    this.d.update((x) => ({ ...x, [campo]: valor }));
+    this.error.set('');
+    if (campo === 'detalle') this.detalleTocado = true;
+    if (campo === 'idLista') this.listaTocada = true;
+  }
+
+  elegirGrupo(g: CategoriaGastoListDTO): void {
+    const deSemana = DE_LA_SEMANA.includes(g.nombre);
+    // La compra de la casa más cercana a la fecha del comprobante (hasta 6 días antes o después)
+    const dia = (f: string) => new Date(f.slice(0, 10) + 'T00:00:00').getTime() / 86_400_000;
+    const lejos = (l: ListaCompraListDTO) => Math.abs(dia(l.fecha) - dia(this.d().fecha || this.hoy));
+    const actual = this.listas().filter((l) => lejos(l) <= 6).sort((x, y) => lejos(x) - lejos(y))[0];
+    this.d.update((x) => ({
+      ...x, idCategoria: g.idCategoria,
+      detalle: this.detalleTocado ? x.detalle : 'Compra de ' + g.nombre.toLowerCase(),
+      idLista: this.listaTocada ? x.idLista : this.listaInicial ?? (deSemana ? actual?.idLista ?? null : null),
+    }));
+    this.error.set('');
+  }
+
+  // Verde: se leyó con seguridad. Naranja: hay que mirarlo
+  marca(...datos: Dato[]): 'ok' | 'mira' | '' {
+    if (!this.conTienda()) return '';
+    return datos.every((x) => this.lectura().seguros.has(x)) ? 'ok' : 'mira';
+  }
+
+  get serieNumero(): string {
+    const x = this.d();
+    return x.serie || x.numero ? `${x.serie ?? ''}-${x.numero}` : '';
+  }
+  set serieNumero(v: string) {
+    const [s, ...n] = v.toUpperCase().split('-');
+    this.d.update((x) => ({ ...x, serie: s.trim(), numero: n.join('').trim() }));
+    this.error.set('');
+  }
+
+  nombreFactura = computed(() => this.d().tipo === 'F' && this.d().rucCliente === RUC_BUCKNER);
+  otroNombre = computed(() => this.d().tipo === 'F' && this.d().rucCliente !== RUC_BUCKNER);
+
+  private falta(): string {
+    const x = this.d();
+    if (!this.foto()) return 'Falta la foto del comprobante.';
+    if (!(Number(x.total) > 0)) return 'Escribe el total.';
+    if (!x.fecha) return 'Escribe la fecha.';
+    if (x.fecha > this.hoy) return 'La fecha no puede ser de un día que todavía no llega.';
+    if (this.conTienda()) {
+      if (!/^[A-Z0-9]{4}$/.test(x.serie ?? '') || !/^\d{1,8}$/.test(x.numero)) return 'Escribe la serie y el número con un guion, por ejemplo F001-1234.';
+      if (!rucValido(x.rucEmisor ?? '')) return 'Revisa el RUC de la tienda: son 11 números y alguno no coincide.';
+      if (!x.razonSocial?.trim()) return 'Escribe el nombre de la tienda.';
+    } else if (!x.numero.trim() || (x.tipo === 'R' && !/^\d{1,9}$/.test(x.numero.trim()))) return x.tipo === 'R' ? 'Escribe el número del recibo. Está arriba, en el papel.' : 'Escribe el número.';
+    if (!x.idCategoria) return 'Elige en qué grupo va.';
+    if (!x.detalle.trim()) return 'Escribe qué compraste.';
+    if (x.vuelto !== null && Number(x.vuelto) < 0) return 'El vuelto no puede ser negativo.';
+    return '';
+  }
+
+  // ===== Paso 4: guardar =====
+
+  async guardar(): Promise<void> {
+    if (this.guardando()) return;
+    const f = this.falta();
+    this.error.set(f);
+    if (f) return;
+    this.guardando.set(true);
+    const foto = this.foto()!;
+    try {
+      // Si la foto ya subió y falló lo demás, no se vuelve a subir
+      if (this.fotoSubida?.de !== foto) this.fotoSubida = { de: foto, url: await firstValueFrom(this.cloud.subir(foto.archivo, 'facturas')) };
+    } catch {
+      this.guardando.set(false);
+      this.error.set('No se pudo subir la foto. Revisa tu internet y toca «Guardar gasto» otra vez. No perdiste nada.');
       return;
     }
-    const v = this.form.value;
-    const [serie, ...resto] = String(v.serieNumero ?? '').trim().split('-');
-    const dto: ComprobanteInsertDTO = {
-      idComprobante: 0,
-      idLista: v.idLista === null ? null : Number(v.idLista),
-      idUsuario: this.miId,
-      serie: serie.slice(0, 10),
-      numero: resto.join('-').slice(0, 15),
-      fecha: v.fecha,
-      montoRecibido: this.recibido,
-      total: Number(v.total),
-      fotoUrl: v.fotoUrl || null,
-      leidoPorIa: this.leidoPorIa,
-      idConfirmadoPor: null,
-      vueltoRecibido: null,
+    const x = this.d();
+    const limpio = (t: string | null) => t?.trim() || null;
+    const listo: RegistroGastoDTO = {
+      ...x, total: Number(x.total), serie: limpio(x.serie), numero: x.numero.trim(), detalle: x.detalle.trim(), fotoUrl: this.fotoSubida.url,
+      rucEmisor: this.conTienda() ? limpio(x.rucEmisor) : null, razonSocial: limpio(x.razonSocial), idLista: x.idLista ? Number(x.idLista) : null,
+      vuelto: x.idLista && x.vuelto !== null && String(x.vuelto) !== '' ? Number(x.vuelto) : null,
     };
-    this.guardando = true;
-    this.cS.insert(dto).subscribe({
-      next: () => {
-        this.snackBar.open('Boleta guardada. ¡Gracias!', 'Cerrar', { duration: 3000, panelClass: ['noti-exito'] });
-        this.router.navigate(['/compras/semana']);
-      },
-      error: err => {
-        this.guardando = false;
-        this.cdr.detectChanges();
-        this.snackBar.open(err?.error?.message ?? 'No se pudo guardar', 'Cerrar', { duration: 4000, panelClass: ['noti-error'] });
+    this.cS.registrarGasto(listo).subscribe({
+      next: (r) => { this.guardando.set(false); this.resultado.set(r); this.paso.set('listo'); this.cargarMios(); },
+      error: async (e) => {
+        const m: string = e?.error?.message ?? '';
+        if (/ya está subido/.test(m)) {
+          const rep = await this.uno(this.cS.buscarRepetido(listo.tipo, listo.serie ?? listo.tipo, listo.numero, listo.rucEmisor));
+          if (rep) { this.guardando.set(false); this.repetido.set(rep); this.paso.set('repetido'); return; }
+        }
+        this.guardando.set(false);
+        this.error.set(e?.status === 0 ? 'No hay conexión con RedBeca. Toca «Guardar gasto» otra vez en un momento.' : m.replace(/^\w+: /, '') || 'No se pudo guardar. Inténtalo otra vez.');
       },
     });
   }
 
-  hoy(): string {
-    const d = new Date();
-    const p = (n: number) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  // ===== Otra vez =====
+
+  empezar(): void {
+    this.vuelta++;
+    this.soltarFoto();
+    this.foto.set(null);
+    this.intentos.set(0);
+    this.lectura.set(lecturaVacia());
+    this.leido.set(true);
+    this.tiendaConocida.set(false);
+    this.repetido.set(null);
+    this.resultado.set(null);
+    this.error.set('');
+    this.detalleTocado = this.listaTocada = false;
+    this.d.set(new RegistroGastoDTO());
+    this.paso.set('inicio');
   }
 
-  // «Compra semanal · 3 ene.» en lugar de «SEMANAL · 2027-01-03»
+  private soltarFoto(): void {
+    const f = this.foto();
+    if (f) URL.revokeObjectURL(f.vista);
+  }
+
   nombreLista(l: ListaCompraListDTO): string {
     const tipo = l.tipo === 'SEMANAL' ? 'Compra semanal' : l.tipo === 'MAKRO' ? 'Makro' : l.tipo.charAt(0) + l.tipo.slice(1).toLowerCase();
-    const f = new Date(l.fecha + 'T00:00:00').toLocaleDateString('es-PE', { day: 'numeric', month: 'short' });
-    return `${tipo} · ${f}`;
+    return `${tipo} · ${new Date(l.fecha + 'T00:00:00').toLocaleDateString('es-PE', { day: 'numeric', month: 'short' })}`;
+  }
+
+  tiendaDe(c: ComprobanteListDTO): string {
+    return c.razonSocial || c.emisorNombre || (c.tipo === 'R' ? 'Recibo ' + c.numero : `${c.serie}-${c.numero}`);
   }
 }

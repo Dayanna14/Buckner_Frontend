@@ -1,0 +1,78 @@
+<main class="pagina pagina-clara">
+  <a class="volver-pag" routerLink="/gastos"><mat-icon>chevron_left</mat-icon>Gastos y reportes</a>
+  <h1 class="titulo-pag">Dinero y saldo</h1>
+  <div class="mes">
+    <button type="button" (click)="cambiarMes(1)" aria-label="Mes anterior"><mat-icon>chevron_left</mat-icon></button>
+    <strong aria-live="polite">{{ titulo() }}</strong>
+    <button type="button" (click)="cambiarMes(-1)" [disabled]="esMesActual()" aria-label="Mes siguiente"><mat-icon>chevron_right</mat-icon></button>
+  </div>
+
+  @if (error()) {
+    <section class="tarj"><p class="vacio-m">{{ error() }}</p><button type="button" class="btn-m suave" (click)="cargar()"><mat-icon>refresh</mat-icon>Probar otra vez</button></section>
+  } @else if (cargando() && !p()) {
+    <section class="tarj"><p class="vacio-m">Cargando…</p></section>
+  } @else if (p(); as x) {
+    <div class="dos-col" [class.espera]="cargando()">
+      <div class="col">
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico verde"><mat-icon>attach_money</mat-icon></span><h2>Cómo va el mes</h2>
+            @if (cerrado()) { <span class="chip-m verde">Cerrado</span> }
+            @else if (!editando() && !sinDinero()) { <button type="button" class="enl" (click)="editando.set(true)">Editar</button> }
+          </div>
+          @if ((editando() || sinDinero()) && !cerrado()) {
+            <div class="par">
+              <label class="campo-m"><span>Dinero que llegó (S/)</span><input type="number" min="0" step="0.01" [(ngModel)]="recibido" placeholder="0.00" /></label>
+              <label class="campo-m"><span>¿Qué día llegó?</span><input type="date" [(ngModel)]="fechaRecepcion" /></label>
+            </div>
+            <label class="campo-m"><span>Comisión del banco (S/)</span><input type="number" min="0" step="0.01" [(ngModel)]="comision" placeholder="0.00" /></label>
+            <div class="botones-m">
+              <button type="button" class="btn-m" [disabled]="guardando()" (click)="guardarDinero()"><mat-icon>check_circle</mat-icon>{{ guardando() ? 'Guardando…' : 'Guardar' }}</button>
+              @if (!sinDinero()) { <button type="button" class="btn-m sec" (click)="cargar()">Cancelar</button> }
+            </div>
+          }
+          <div class="linea"><span class="ico verde"><mat-icon>south_west</mat-icon></span><span>{{ x.fechaRecepcion ? 'Llegó el ' + (x.fechaRecepcion | date: "d 'de' MMMM") : 'Dinero que llegó' }}</span><b>{{ x.montoRecibido | currency: 'PEN' : 'S/ ' : '1.2-2' }}</b></div>
+          <div class="linea"><span class="ico naranja"><mat-icon>shopping_cart</mat-icon></span><span>{{ x.cantidadGastos }} {{ x.cantidadGastos === 1 ? 'gasto' : 'gastos' }}</span><b>− {{ x.gastado | currency: 'PEN' : 'S/ ' : '1.2-2' }}</b></div>
+          <div class="linea"><span class="ico amarillo"><mat-icon>account_balance</mat-icon></span><span>Comisión del banco</span><b>− {{ x.comisionBancaria | currency: 'PEN' : 'S/ ' : '1.2-2' }}</b></div>
+          @if (!sinDinero()) {
+            <div class="total" [class.falta]="x.saldo < 0"><span>{{ x.saldo < 0 ? 'Se gastó de más' : 'Te queda' }}</span><b>{{ (x.saldo < 0 ? -x.saldo : x.saldo) | currency: 'PEN' : 'S/ ' : '1.2-2' }}</b></div>
+          } @else {
+            <div class="nota-m"><mat-icon>info</mat-icon><span>Anota el dinero que llegó para ver cuánto queda.</span></div>
+          }
+        </section>
+
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico naranja"><mat-icon>bar_chart</mat-icon></span><h2>Por grupo</h2><span class="enl">{{ x.gastado | currency: 'PEN' : 'S/ ' : '1.2-2' }}</span></div>
+          @for (g of x.grupos; track g.idCategoria) {
+            <div class="linea" [class.cero]="!g.cantidad"><span>{{ g.nombre }}@if (g.codigo) { <small>HTL {{ g.codigo }}</small> }</span><b>{{ g.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</b></div>
+          }
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico"><mat-icon>swap_horiz</mat-icon></span><h2>Devolver el saldo</h2>
+            @if (devolvioTodo()) { <span class="chip-m verde">Devuelto</span> } @else if (x.porDevolver > 0) { <span class="chip-m amarillo">Pendiente</span> }
+          </div>
+          @if (sinDinero()) {
+            <p class="vacio-m">Primero anota el dinero que llegó.</p>
+          } @else if (x.saldo <= 0) {
+            <p class="vacio-m">No queda saldo por devolver.</p>
+          } @else if (devolvioTodo()) {
+            <div class="linea"><span class="ico verde"><mat-icon>check_circle</mat-icon></span><span>Se devolvió el {{ x.fechaDevolucion | date: "d 'de' MMMM" }}</span><b>{{ x.montoDevuelto | currency: 'PEN' : 'S/ ' : '1.2-2' }}</b></div>
+            @if (x.constanciaUrl) { <a class="btn-m suave" [href]="x.constanciaUrl" target="_blank" rel="noopener"><mat-icon>image</mat-icon>Ver la captura</a> }
+            @else { <div class="nota-m"><mat-icon>photo_camera</mat-icon><span>Falta la captura de la transferencia. Finanzas la pide con el informe.</span></div> }
+            @if (!cerrado()) { <button type="button" class="btn-m sec" [disabled]="guardando()" (click)="quitarDevolucion()">Corregir la devolución</button> }
+          } @else {
+            <div class="nota-m"><mat-icon>info</mat-icon><span>Haz la transferencia desde tu banco y anótala aquí. La app no mueve dinero.</span></div>
+            <div class="par">
+              <label class="campo-m"><span>Monto devuelto (S/)</span><input type="number" min="0" step="0.01" [(ngModel)]="devuelto" /></label>
+              <label class="campo-m"><span>Fecha</span><input type="date" [(ngModel)]="fechaDevolucion" /></label>
+            </div>
+            <div class="campo-m"><span>Captura de la transferencia</span><app-subirfotocomponent carpeta="devoluciones" [(url)]="constancia" /></div>
+            <button type="button" class="btn-m" [disabled]="guardando()" (click)="guardarDevolucion()"><mat-icon>check_circle</mat-icon>{{ guardando() ? 'Guardando…' : 'Guardar devolución' }}</button>
+          }
+        </section>
+      </div>
+    </div>
+  }
+</main>

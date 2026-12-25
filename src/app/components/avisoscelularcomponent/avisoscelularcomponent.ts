@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MENSAJE_AVISOS, Pushservice } from '../../services/pushservice';
 import { Ui } from '../../services/uiservice';
@@ -14,6 +14,7 @@ export class Avisoscelularcomponent {
   readonly pS = inject(Pushservice);
   readonly ui = inject(Ui);
   ocupado = signal(false);
+  texto = computed(() => ({ '': 'Activando…', permiso: 'Esperando tu permiso…', servidor: 'Conectando…', equipo: 'Preparando este equipo…' })[this.pS.paso()]);
 
   async activar(): Promise<void> {
     this.ocupado.set(true);

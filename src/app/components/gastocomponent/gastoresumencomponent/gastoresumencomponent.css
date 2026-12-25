@@ -13,5 +13,5 @@
 .gasto strong { font:800 15px Nunito,sans-serif; color:var(--c-texto); }
 .gasto small { font:600 13px Nunito,sans-serif; color:var(--c-gris); }
 .monto { white-space:nowrap; }
-.reporte { width:100%; text-align:left; cursor:pointer; font:inherit; }
+.reporte { box-sizing:border-box; width:100%; text-align:left; cursor:pointer; font:inherit; }
 .reporte { text-decoration:none; color:inherit; }

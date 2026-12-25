@@ -10,6 +10,14 @@
       }
     },
     {
+      "name": "lector",
+      "installMode": "lazy",
+      "updateMode": "lazy",
+      "resources": {
+        "files": ["/lector/**"]
+      }
+    },
+    {
       "name": "imagenes",
       "installMode": "lazy",
       "updateMode": "prefetch",

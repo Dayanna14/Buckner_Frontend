@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ComprobanteInsertDTO } from '../models/ComprobanteInsertDTO';
 import { ComprobanteListDTO } from '../models/ComprobanteListDTO';
+import { ComprobanteRepetidoDTO, GastoRegistradoDTO, ProveedorDTO, RegistroGastoDTO } from '../models/RegistroGastoDTO';
 
 import { campo, filtrar, unoDe } from './consultas-util';
 @Injectable({
@@ -32,6 +33,33 @@ export class Comprobanteservice {
 
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiURL}/${id}`);
+  }
+
+  // ===== La foto crea el gasto =====
+
+  registrarGasto(obj: RegistroGastoDTO): Observable<GastoRegistradoDTO> {
+    return this.http.post<GastoRegistradoDTO>(`${this.apiURL}/gasto`, obj);
+  }
+
+  // Lo último que subió quien inició sesión
+  listarMios(): Observable<ComprobanteListDTO[]> {
+    return this.http.get<ComprobanteListDTO[]>(`${this.apiURL}/mios`);
+  }
+
+  // El número que sigue en el talonario de Buckner
+  siguienteRecibo(): Observable<string> {
+    return this.http.get<{ numero: string }>(`${this.apiURL}/siguiente-recibo`).pipe(map((r) => r.numero));
+  }
+
+  // Quién ya subió este comprobante; null si es nuevo
+  buscarRepetido(tipo: string, serie: string, numero: string, ruc: string | null): Observable<ComprobanteRepetidoDTO | null> {
+    const params: Record<string, string> = { tipo, serie, numero, ...(ruc ? { ruc } : {}) };
+    return this.http.get<ComprobanteRepetidoDTO | null>(`${this.apiURL}/repetido`, { params });
+  }
+
+  // La tienda de ese RUC, si ya se conoce
+  buscarTienda(ruc: string): Observable<ProveedorDTO> {
+    return this.http.get<ProveedorDTO>(`${environment.base}/api/proveedores/ruc/${ruc}`);
   }
 
   // ===== Consultas propias =====

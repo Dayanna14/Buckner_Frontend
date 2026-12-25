@@ -1,56 +1,152 @@
-<main class="pagina pagina-clara subir">
-  <a class="volver" routerLink="/compras/semana"><mat-icon>chevron_left</mat-icon>Compras</a>
-  <h1>Subir una boleta</h1>
-  <p class="sub">Toma la foto y completa los datos. Listo.</p>
+<main class="pagina pagina-clara">
+  @if (paso() === 'inicio' || paso() === 'listo') {
+    <a class="volver-pag" [routerLink]="volver().ruta"><mat-icon>chevron_left</mat-icon>{{ volver().texto }}</a>
+  } @else {
+    <button type="button" class="volver-pag" (click)="empezar()"><mat-icon>chevron_left</mat-icon>Empezar otra vez</button>
+  }
 
-  <form class="rejilla" [formGroup]="form" (ngSubmit)="registrar()">
-    <section class="card">
-      <div class="card-t"><span class="ico morado"><mat-icon>photo_camera</mat-icon></span><h2>Foto de la boleta</h2></div>
-      @if (cloud.configurado) {
-        <app-subirfotocomponent carpeta="facturas" [url]="form.value.fotoUrl" (urlChange)="form.patchValue({ fotoUrl: $event })" />
-      } @else {
-        <label class="campo"><span>Link de la foto (opcional)</span><input formControlName="fotoUrl" placeholder="https://…" /></label>
-      }
-      @if (form.value.fotoUrl) {
-        <button type="button" class="btn leer" (click)="leer()" [disabled]="leyendo">
-          <mat-icon>document_scanner</mat-icon>{{ leyendo ? 'Leyendo… ' + progreso + '%' : 'Leer la boleta' }}
-        </button>
-        @if (leyendo) { <div class="barra" role="progressbar" [attr.aria-valuenow]="progreso" aria-valuemin="0" aria-valuemax="100"><i [style.width.%]="progreso"></i></div> }
-        @if (lectura) { <div class="nota" [class.ver]="lectura_ok" [class.oro]="!lectura_ok" role="status"><mat-icon>{{ lectura_ok ? 'auto_awesome' : 'info' }}</mat-icon><span>{{ lectura }}</span></div> }
-      }
-      <div class="nota"><mat-icon>lightbulb</mat-icon><span>Ponla sobre la mesa, con buena luz, y que se lean el total y el número. Luego toca «Leer la boleta» y se llenan solos los datos.</span></div>
-    </section>
-
-    <section class="card">
-      <div class="card-t"><span class="ico verde"><mat-icon>attach_money</mat-icon></span><h2>Datos de la compra</h2></div>
-
-      <label class="campo"><span>¿De qué compra?</span>
-        <select formControlName="idLista">
-          <option [ngValue]="null">Compra suelta</option>
-          @for (l of listas; track l.idLista) { <option [ngValue]="l.idLista">{{ nombreLista(l) }}</option> }
-        </select>
-      </label>
-
-      <label class="campo"><span>Total pagado (S/)</span>
-        <input type="number" step="0.01" min="0" formControlName="total" placeholder="0.00" />
-        @if (form.get('total')?.touched && form.get('total')?.invalid) { <small class="error">Escribe el total</small> }
-      </label>
-
-      <div class="dos">
-        <label class="campo"><span>Fecha</span><input type="date" formControlName="fecha" /></label>
-        <label class="campo"><span>Serie y número</span><input formControlName="serieNumero" placeholder="B021-00045812" /></label>
+  @switch (paso()) {
+    @case ('inicio') {
+      <h1 class="titulo-pag">¿Qué compraste?</h1>
+      <p class="sub-pag">Súbelo apenas termines. Le llega directo a la administración.</p>
+      @if (error()) { <div class="nota-m naranja" role="alert"><mat-icon>error</mat-icon><span>{{ error() }}</span></div> }
+      <div class="dos-col">
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico"><mat-icon>photo_camera</mat-icon></span><h2>¿Cómo lo vas a subir?</h2></div>
+          <label class="fila-m toca principal"><span class="ico"><mat-icon>photo_camera</mat-icon></span><span class="txt"><strong>Tomar foto</strong><small>Factura o boleta</small></span>
+            <input type="file" accept="image/*" capture="environment" (change)="elegida($event)" /></label>
+          <label class="fila-m toca"><span class="ico verde"><mat-icon>upload_file</mat-icon></span><span class="txt"><strong>Elegir archivo</strong><small>PDF o foto guardada</small></span>
+            <input type="file" accept="image/*,application/pdf" (change)="elegida($event)" /></label>
+          <button type="button" class="fila-m toca" (click)="sinTienda('R')"><span class="ico amarillo"><mat-icon>receipt_long</mat-icon></span><span class="txt"><strong>No me dieron comprobante</strong><small>Usa el recibo de Buckner</small></span></button>
+          @if (esAdmin) {
+            <button type="button" class="fila-m toca" (click)="sinTienda('O')"><span class="ico gris"><mat-icon>account_balance</mat-icon></span><span class="txt"><strong>Operación del banco</strong><small>Luz, agua y otros pagos</small></span></button>
+            <button type="button" class="fila-m toca" (click)="sinTienda('RHE')"><span class="ico gris"><mat-icon>badge</mat-icon></span><span class="txt"><strong>Recibo por honorarios</strong><small>De una persona que hizo un trabajo</small></span></button>
+          }
+        </section>
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico verde"><mat-icon>attach_money</mat-icon></span><h2>Lo que subí</h2></div>
+          @for (c of mios(); track c.idComprobante) {
+            <div class="linea"><span class="txt"><strong>{{ tiendaDe(c) }}</strong><small>{{ c.fecha | date: 'd MMM' }}</small></span><b>{{ c.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</b></div>
+          } @empty { <p class="vacio-m">Aquí verás tus comprobantes.</p> }
+          <div class="nota-m"><mat-icon>notifications</mat-icon><span>Así no se junta nada para fin de mes.</span></div>
+        </section>
       </div>
+    }
 
-      <label class="campo"><span>¿Te sobró vuelto? (S/)</span>
-        <input type="number" step="0.01" min="0" formControlName="vuelto" placeholder="0.00 si no sobró" />
-      </label>
-      @if (recibido !== null) { <p class="cuenta">Te dieron <strong>{{ recibido | currency: 'PEN' : 'S/ ' }}</strong> para esta compra.</p> }
+    @case ('preparando') { <h1 class="titulo-pag">Un momento…</h1><section class="tarj espera" role="status"><mat-icon>hourglass_top</mat-icon><p>Preparando tu foto</p></section> }
 
-      <div class="botones">
-        <button type="submit" class="btn" [disabled]="guardando"><mat-icon>check_circle</mat-icon>{{ guardando ? 'Guardando…' : 'Guardar boleta' }}</button>
-        <a class="btn sec" routerLink="/compras/semana">Cancelar</a>
+    @case ('leyendo') {
+      <h1 class="titulo-pag">Leyendo…</h1>
+      <p class="sub-pag">La primera vez tarda un poquito más. No cierres esta pantalla.</p>
+      <section class="tarj"><div class="papel lee" role="status"><img [src]="foto()?.vista" alt="Comprobante que se está leyendo" /></div></section>
+    }
+
+    @case ('foto') {
+      <h1 class="titulo-pag">No se lee bien</h1>
+      <p class="sub-pag">Esta foto se va a imprimir para la administración. Tómala otra vez, por favor.</p>
+      <div class="dos-col">
+        <section class="tarj"><div class="tarj-t"><span class="ico"><mat-icon>photo_camera</mat-icon></span><h2>Tu foto</h2>
+            <span class="chip-m rojo">{{ foto()?.problema === 'oscura' ? 'Muy oscura' : foto()?.problema === 'pequena' ? 'Muy pequeña' : 'Borrosa' }}</span></div>
+          <div class="papel"><img [src]="foto()?.vista" alt="Tu foto" /></div></section>
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico naranja"><mat-icon>lightbulb</mat-icon></span><h2>Para que salga bien</h2></div>
+          <div class="linea"><span class="ico"><mat-icon>crop_free</mat-icon></span><span class="txt"><strong>Pon la boleta estirada</strong><small>Sobre una mesa, sin dobleces</small></span></div>
+          <div class="linea"><span class="ico amarillo"><mat-icon>light_mode</mat-icon></span><span class="txt"><strong>Busca buena luz</strong><small>Y evita tu sombra</small></span></div>
+          <div class="linea"><span class="ico verde"><mat-icon>center_focus_strong</mat-icon></span><span class="txt"><strong>Acércate</strong><small>Que la boleta llene la pantalla, y espera a que enfoque</small></span></div>
+          <label class="btn-m toca"><mat-icon>photo_camera</mat-icon>Tomar otra foto<input type="file" accept="image/*" capture="environment" (change)="elegida($event)" /></label>
+          @if (intentos() > 1) { <button type="button" class="btn-m sec" (click)="usarIgual()">El papel está así, usar esta</button> }
+        </section>
       </div>
-      <div class="nota"><mat-icon>notifications</mat-icon><span>La delegada la verá en «Boletas por confirmar» y la confirmará.</span></div>
-    </section>
-  </form>
+    }
+
+    @case ('datos') {
+      <h1 class="titulo-pag">{{ conTienda() ? (leido() ? 'Casi listo' : 'Ayúdame con los datos') : d().tipo === 'R' ? 'Recibo de Buckner' : d().tipo === 'O' ? 'Operación del banco' : 'Recibo por honorarios' }}</h1>
+      <p class="sub-pag">{{ conTienda() ? (leido() ? 'Mira solo lo que está en naranja.' : 'No pude leer este papel. Cópialos mirando tu foto.') : d().tipo === 'R' ? 'Para el mercado o vendedores que no dan comprobante.' : 'Sube la foto o el PDF y completa los datos.' }}</p>
+      <form class="dos-col" (ngSubmit)="guardar()">
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico"><mat-icon>photo_camera</mat-icon></span><h2>{{ d().tipo === 'R' ? 'Foto del recibo firmado' : 'Tu foto' }}</h2></div>
+          @if (foto(); as f) {
+            <a class="papel" [href]="f.vista" target="_blank" rel="noopener" aria-label="Ver la foto en grande"><img [src]="f.vista" alt="Tu comprobante" /></a>
+          } @else if (d().tipo === 'R') { <div class="nota-m amarillo"><mat-icon>edit</mat-icon><span>Primero llénalo y hazlo firmar.</span></div> }
+          @if (!conTienda()) {
+            <label class="btn-m suave toca"><mat-icon>photo_camera</mat-icon>{{ foto() ? 'Cambiar la foto' : 'Tomar o elegir la foto' }}<input type="file" accept="image/*,application/pdf" (change)="elegida($event)" /></label>
+          }
+        </section>
+
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico verde"><mat-icon>attach_money</mat-icon></span><h2>Datos de la compra</h2></div>
+          @if (conTienda()) {
+            <div class="filtros-c" role="group" aria-label="Tipo de comprobante">
+              <button type="button" class="filtro" [class.activo]="d().tipo === 'F'" [attr.aria-pressed]="d().tipo === 'F'" (click)="cambia('tipo', 'F')">Factura</button>
+              <button type="button" class="filtro" [class.activo]="d().tipo === 'B'" [attr.aria-pressed]="d().tipo === 'B'" (click)="cambia('tipo', 'B')">Boleta</button>
+            </div>
+          }
+          <div class="par">
+            <label class="campo-m" [class]="marca('fecha')"><span>Fecha <em>{{ marca('fecha') === 'ok' ? '✓ leída' : marca('fecha') ? 'revísala' : '' }}</em></span><input type="date" name="fecha" [max]="hoy" [ngModel]="d().fecha" (ngModelChange)="cambia('fecha', $event)" /></label>
+            <label class="campo-m" [class]="marca('total')"><span>Total (S/) <em>{{ marca('total') === 'ok' ? '✓ leído' : marca('total') ? 'revísalo' : '' }}</em></span><input type="number" name="total" min="0" step="0.01" inputmode="decimal" placeholder="0.00" [ngModel]="d().total" (ngModelChange)="cambia('total', $event)" /></label>
+          </div>
+          @if (conTienda()) {
+            <label class="campo-m" [class]="marca('serie', 'numero')"><span>Serie y número <em>{{ marca('serie', 'numero') === 'ok' ? '✓ leído' : 'revísalo' }}</em></span><input name="sn" maxlength="13" autocapitalize="characters" placeholder="F001-1234" [ngModel]="serieNumero" (ngModelChange)="serieNumero = $event" /></label>
+            <label class="campo-m" [class]="marca('rucEmisor')"><span>RUC de la tienda <em>{{ marca('rucEmisor') === 'ok' ? '✓ leído' : 'revísalo' }}</em></span><input name="ruc" maxlength="11" inputmode="numeric" placeholder="11 números" [ngModel]="d().rucEmisor" (ngModelChange)="cambia('rucEmisor', $event)" /></label>
+            <label class="campo-m" [class]="tiendaConocida() ? 'ok' : 'mira'"><span>Tienda <em>{{ tiendaConocida() ? '✓ ya la conozco' : 'revísala, después la recuerdo' }}</em></span><input name="tienda" maxlength="150" [readonly]="tiendaConocida()" [ngModel]="d().razonSocial" (ngModelChange)="cambia('razonSocial', $event)" /></label>
+          } @else {
+            <label class="campo-m"><span>{{ d().tipo === 'R' ? 'Número del recibo (el que sigue)' : d().tipo === 'O' ? 'Número de operación' : 'Número del recibo (E001-…)' }}</span><input name="num" maxlength="30" [attr.inputmode]="d().tipo === 'R' ? 'numeric' : null" [ngModel]="d().numero" (ngModelChange)="cambia('numero', $event)" /></label>
+            <label class="campo-m"><span>{{ d().tipo === 'R' ? '¿A quién le compraste? (opcional)' : d().tipo === 'O' ? '¿A quién se le pagó?' : '¿Quién hizo el trabajo?' }}</span><input name="quien" maxlength="150" [ngModel]="d().razonSocial" (ngModelChange)="cambia('razonSocial', $event)" /></label>
+          }
+          <div class="campo-m"><span id="g">¿En qué grupo va?</span>
+            <div class="filtros-c" role="group" aria-labelledby="g">
+              @for (g of grupos(); track g.idCategoria) { <button type="button" class="filtro" [class.activo]="d().idCategoria === g.idCategoria" [attr.aria-pressed]="d().idCategoria === g.idCategoria" (click)="elegirGrupo(g)">{{ g.nombre }}</button> }
+            </div></div>
+          <label class="campo-m"><span>¿Qué compraste?</span><input name="det" maxlength="200" placeholder="Arroz, aceite y avena" [ngModel]="d().detalle" (ngModelChange)="cambia('detalle', $event)" /></label>
+          @if (listas().length) {
+            <label class="campo-m"><span>¿Es de una compra de la casa?</span>
+              <select name="lista" [ngModel]="d().idLista" (ngModelChange)="cambia('idLista', $event)"><option [ngValue]="null">No, es una compra suelta</option>
+                @for (l of listas(); track l.idLista) { <option [ngValue]="l.idLista">{{ nombreLista(l) }}</option> }</select></label>
+            @if (d().idLista) { <label class="campo-m"><span>¿Te sobró vuelto? (S/, opcional)</span><input type="number" name="vuelto" min="0" step="0.01" inputmode="decimal" placeholder="0.00" [ngModel]="d().vuelto" (ngModelChange)="cambia('vuelto', $event)" /></label> }
+          }
+          @if (nombreFactura()) { <div class="nota-m verde"><mat-icon>verified</mat-icon><span>Está a nombre de Buckner Perú.</span></div> }
+          @if (otroNombre()) { <div class="nota-m naranja"><mat-icon>badge</mat-icon><span>No veo que esté a nombre de Buckner Perú. Míralo en el papel; si puedes, pide que la cambien. Igual la puedes guardar.</span></div> }
+          @if (error()) { <div class="nota-m rojo" role="alert"><mat-icon>error</mat-icon><span>{{ error() }}</span></div> }
+          <div class="botones-m">
+            <button type="submit" class="btn-m" [disabled]="guardando()"><mat-icon>check_circle</mat-icon>{{ guardando() ? 'Guardando…' : 'Guardar gasto' }}</button>
+            <button type="button" class="btn-m sec" [disabled]="guardando()" (click)="empezar()">Cancelar</button>
+          </div>
+        </section>
+      </form>
+    }
+
+    @case ('listo') {
+      @if (resultado(); as r) {
+        <h1 class="titulo-pag">Gasto guardado</h1>
+        <p class="sub-pag">Ya está sumado en el mes.</p>
+        <div class="dos-col">
+          <section class="tarj centro" role="status">
+            <span class="grande"><mat-icon>check_circle</mat-icon></span>
+            <h2>¡Ya le llegó a la administración!</h2>
+            <p>{{ d().razonSocial || d().detalle }} · {{ d().total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</p>
+            @if (r.turnoCerrado) { <div class="nota-m verde"><mat-icon>shopping_cart</mat-icon><span>También marqué tu turno de compras como cumplido.</span></div> }
+            @if (!r.facturaCorrecta) { <div class="nota-m naranja"><mat-icon>badge</mat-icon><span>La factura no está a nombre de Buckner Perú. La administración la va a revisar.</span></div> }
+            <button type="button" class="btn-m" (click)="empezar()"><mat-icon>add</mat-icon>Subir otro</button>
+          </section>
+          <section class="tarj">
+            <div class="tarj-t"><span class="ico naranja"><mat-icon>edit</mat-icon></span><h2>Ahora, el papel</h2></div>
+            <div class="hoja"><span>Pega el original en una hoja y escribe</span><strong>HTL {{ r.codigo ?? '' }}</strong><small>{{ r.grupo }}</small></div>
+            <div class="nota-m"><mat-icon>notifications</mat-icon><span>Luego deja la hoja en la oficina.</span></div>
+          </section>
+        </div>
+      }
+    }
+
+    @case ('repetido') {
+      @if (repetido(); as r) {
+        <h1 class="titulo-pag">Esta ya está subida</h1>
+        <p class="sub-pag">No se contará dos veces.</p>
+        <section class="tarj angosta">
+          <div class="linea"><span class="ico amarillo"><mat-icon>content_copy</mat-icon></span><span class="txt"><strong>{{ r.tienda || 'Comprobante' }}</strong><small>{{ r.fecha | date: "d 'de' MMMM" }}</small></span><b>{{ r.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</b></div>
+          <div class="linea"><span class="ico"><mat-icon>person</mat-icon></span><span class="txt"><strong>La subió {{ r.apodo }}</strong></span></div>
+          <button type="button" class="btn-m" (click)="empezar()"><mat-icon>add</mat-icon>Subir otro</button>
+        </section>
+      }
+    }
+  }
 </main>

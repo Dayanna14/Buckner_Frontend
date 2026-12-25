@@ -84,6 +84,7 @@ import { Configuracioncomponent } from './components/configuracioncomponent/conf
 import { Gastocomponent } from './components/gastocomponent/gastocomponent';
 import { Gastoresumencomponent } from './components/gastocomponent/gastoresumencomponent/gastoresumencomponent';
 import { Gastoinsertcomponent } from './components/gastocomponent/gastoinsertcomponent/gastoinsertcomponent';
+import { Gastodinerocomponent } from './components/gastocomponent/gastodinerocomponent/gastodinerocomponent';
 import { Gastolistcomponent } from './components/gastocomponent/gastolistcomponent/gastolistcomponent';
 import { configCategorias } from './components/gastocomponent/gasto.config';
 
@@ -378,6 +379,7 @@ export const routes: Routes = [
     children: [
       { path: '', component: Gastoresumencomponent },
       { path: 'registrar', component: Gastoinsertcomponent, title: 'RedBeca | Registrar gasto' },
+      { path: 'dinero', component: Gastodinerocomponent, title: 'RedBeca | Dinero y saldo' },
       { path: 'todos', component: Gastolistcomponent, title: 'RedBeca | Todos los gastos' },
       { path: 'detalle/:id', component: Gastodetallecomponent, title: 'RedBeca | Gasto' },
       { path: 'reporte/:id', component: Gastoreportecomponent, title: 'RedBeca | Reporte del mes' },

@@ -13,4 +13,10 @@ export class ComprobanteListDTO {
   idConfirmadoPor: number | null = null;
   apodoUsuario: string = '';
   apodoConfirmadoPor: string | null = null;
+  tipo: string | null = null;
+  idProveedor: number | null = null;
+  rucEmisor: string | null = null;
+  razonSocial: string | null = null;
+  emisorNombre: string | null = null; // quien vendió, si no hay RUC
+  rucCliente: string | null = null;
 }

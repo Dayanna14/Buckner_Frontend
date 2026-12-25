@@ -7,14 +7,16 @@
     <app-mascotacomponent class="escena" accion="compras" [alto]="100"></app-mascotacomponent>
   </div>
   <div class="acciones">
-    <a class="btn-m" routerLink="/gastos/registrar"><mat-icon>add</mat-icon>Registrar gasto</a>
+    <a class="btn-m" routerLink="/facturas/subir"><mat-icon>add</mat-icon>Subir comprobante</a>
+    <a class="btn-m sec" routerLink="/gastos/registrar"><mat-icon>edit</mat-icon>Gasto sin comprobante</a>
+    <a class="btn-m sec" routerLink="/gastos/dinero"><mat-icon>attach_money</mat-icon>Dinero y saldo</a>
     <button class="btn-m sec" (click)="descargarMes()" [disabled]="!gastos.length"><mat-icon>download</mat-icon>Descargar Excel</button>
   </div>
 
   <div class="dos-col">
     <div class="col">
       <section class="tarj">
-        <div class="tarj-t"><span class="ico"><mat-icon>bar_chart</mat-icon></span><h2>En qué se gastó</h2><span class="enl">{{ total | currency: 'PEN' : 'S/ ' : '1.0-2' }}</span></div>
+        <div class="tarj-t"><span class="ico"><mat-icon>bar_chart</mat-icon></span><h2>En qué se gastó</h2><span class="enl">{{ total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</span></div>
         @for (c of porCategoria; track c.nombre) {
           <div class="barra">
             <div class="barra-t"><strong>{{ c.nombre }}</strong><span>{{ c.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</span></div>

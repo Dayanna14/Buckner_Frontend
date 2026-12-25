@@ -12,7 +12,7 @@ export type EstadoAvisos = 'revisando' | 'activo' | 'apagado' | 'bloqueado' | 'i
 export type ResultadoAvisos = 'ok' | 'bloqueado' | 'sin-permiso' | 'sin-conexion' | 'no-listo' | 'sin-servicio';
 export const MENSAJE_AVISOS: Record<Exclude<ResultadoAvisos, 'ok'>, string> = {
   'bloqueado': 'Los avisos de RedBeca están bloqueados en este equipo.',
-  'sin-permiso': 'Falta el permiso. Toca «Activar avisos» otra vez y elige «Permitir».',
+  'sin-permiso': 'Falta el permiso. Busca la campanita o el candado junto a la dirección, elige «Permitir» y toca «Activar avisos» otra vez.',
   'sin-conexion': 'No se pudo hablar con el servidor. Revisa tu internet e inténtalo otra vez.',
   'no-listo': 'La app todavía se está preparando. Ciérrala, vuelve a abrirla e inténtalo otra vez.',
   'sin-servicio': 'Este navegador no pudo activar los avisos. Prueba abriendo RedBeca en Chrome.',
@@ -45,6 +45,10 @@ export class Pushservice {
   private readonly ui = inject(Ui);
   private apiURL = `${environment.base}/api/push`;
   readonly estado = signal<EstadoAvisos>('revisando');
+  // En qué paso va, para decirlo en el botón: '' cuando no está activando
+  readonly paso = signal<'' | 'permiso' | 'servidor' | 'equipo'>('');
+  // Chrome puede esconder la ventana del permiso en un ícono: a los segundos se explica dónde está
+  readonly ventanaEscondida = signal(false);
 
   constructor() {
     // Llegó un aviso con la app abierta: se actualiza lo que falta responder
@@ -72,11 +76,17 @@ export class Pushservice {
   // El permiso se pide primero, apenas toca: si antes se espera al servidor, algunos celulares ya no muestran la ventanita.
   // Cada paso tiene un tiempo máximo, para no quedarse en «Activando…» sin decir nada.
   async activar(): Promise<ResultadoAvisos> {
+    this.paso.set('permiso');
+    const aviso = setTimeout(() => this.ventanaEscondida.set(true), 6_000);
     try {
       const permiso = await conLimite(Notification.requestPermission(), 60_000, 'sin-permiso');
+      clearTimeout(aviso);
+      this.ventanaEscondida.set(false);
       if (permiso === 'denied') { this.estado.set('bloqueado'); return 'bloqueado'; }
       if (permiso !== 'granted') return 'sin-permiso';
+      this.paso.set('servidor');
       const publica = await conLimite(this.clave(), 60_000, 'sin-conexion');
+      this.paso.set('equipo');
       const registro = await conLimite(this.registroListo(), 20_000, 'no-listo');
       const s = await conLimite(registro.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: aBytes(publica) }), 20_000, 'sin-servicio');
       await conLimite(this.guardar(s), 60_000, 'sin-conexion');
@@ -86,6 +96,10 @@ export class Pushservice {
     } catch (e) {
       if (e instanceof HttpErrorResponse) return 'sin-conexion';
       return e instanceof TiempoAgotado ? e.motivo : 'sin-servicio';
+    } finally {
+      clearTimeout(aviso);
+      this.ventanaEscondida.set(false);
+      this.paso.set('');
     }
   }
 

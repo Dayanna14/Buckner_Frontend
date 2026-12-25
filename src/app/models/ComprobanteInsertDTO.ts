@@ -11,4 +11,8 @@ export class ComprobanteInsertDTO {
   idLista: number | null = null;
   idUsuario: number = 0;
   idConfirmadoPor: number | null = null;
+  tipo?: string | null;         // F, B, R (recibo de Buckner), O (banco), RHE
+  rucEmisor?: string | null;    // con el RUC, el backend reconoce o crea la tienda
+  razonSocial?: string | null;
+  rucCliente?: string | null;
 }

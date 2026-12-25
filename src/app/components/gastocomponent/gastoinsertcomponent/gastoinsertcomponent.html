@@ -20,12 +20,9 @@
 
     <div class="col">
       <section class="tarj">
-        <div class="tarj-t"><span class="ico"><mat-icon>photo_camera</mat-icon></span><h2>Foto de la boleta</h2></div>
-        @if (cloud.configurado) {
-          <app-subirfotocomponent carpeta="gastos" [url]="form.value.fotoUrl" (urlChange)="form.patchValue({ fotoUrl: $event })" />
-        } @else {
-          <label class="campo-m"><span>Link de la foto (opcional)</span><input formControlName="fotoUrl" placeholder="https://…" /></label>
-        }
+        <div class="tarj-t"><span class="ico"><mat-icon>photo_camera</mat-icon></span><h2>¿Tienes el comprobante?</h2></div>
+        <div class="nota-m"><mat-icon>auto_awesome</mat-icon><span>Súbelo y los datos se llenan solos. Esta pantalla es solo para gastos sin comprobante.</span></div>
+        <a class="btn-m suave" routerLink="/facturas/subir"><mat-icon>upload_file</mat-icon>Subir el comprobante</a>
       </section>
       <div class="botones-m">
         <button type="submit" class="btn-m" [disabled]="guardando"><mat-icon>check_circle</mat-icon>{{ guardando ? 'Guardando…' : 'Guardar gasto' }}</button>

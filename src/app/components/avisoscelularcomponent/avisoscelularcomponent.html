@@ -7,7 +7,11 @@
   @case ('apagado') {
     <div class="caja"><mat-icon>notifications_off</mat-icon>
       <span><b>Activa los avisos en tu celular.</b> Así te enteras de tus turnos y de lo que pasa en la casa. Toca el botón y luego «Permitir».</span>
-      <button type="button" [disabled]="ocupado()" (click)="activar()">{{ ocupado() ? 'Activando…' : 'Activar avisos' }}</button></div>
+      <button type="button" [disabled]="ocupado()" (click)="activar()">{{ ocupado() ? texto() : 'Activar avisos' }}</button></div>
+    @if (pS.ventanaEscondida()) {
+      <div class="caja" role="status"><mat-icon>search</mat-icon>
+        <span><b>¿No ves la ventana para permitir?</b> Busca una campanita o un candado junto a la dirección de la página, tócalo y elige «Permitir».</span></div>
+    }
   }
   @case ('bloqueado') {
     <div class="caja mal"><mat-icon>notifications_off</mat-icon>

@@ -4,19 +4,15 @@ import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { CategoriaGastoListDTO } from '../../../models/CategoriaGastoListDTO';
 import { GastoInsertDTO } from '../../../models/GastoInsertDTO';
-import { ComprobanteInsertDTO } from '../../../models/ComprobanteInsertDTO';
 import { Gastoservice } from '../../../services/gastoservice';
 import { Categoriagastoservice } from '../../../services/categoriagastoservice';
-import { Comprobanteservice } from '../../../services/comprobanteservice';
-import { Cloudinaryservice } from '../../../services/cloudinaryservice';
 import { Usersservice } from '../../../services/usersservice';
 import { Ui } from '../../../services/uiservice';
-import { Subirfotocomponent } from '../../subirfotocomponent/subirfotocomponent';
 
-// Registrar un gasto: lo que se pagó con dinero de la casa (con su boleta si hay foto)
+// Registrar un gasto: lo que se pagó con dinero de la casa y no tiene comprobante. Con comprobante se sube la foto
 @Component({
   selector: 'app-gastoinsertcomponent',
-  imports: [ReactiveFormsModule, RouterLink, MatIconModule, Subirfotocomponent],
+  imports: [ReactiveFormsModule, RouterLink, MatIconModule],
   templateUrl: './gastoinsertcomponent.html',
   styleUrl: './gastoinsertcomponent.css',
 })
@@ -27,11 +23,9 @@ export class Gastoinsertcomponent implements OnInit {
   guardando: boolean = false;
 
   constructor(
-    public cloud: Cloudinaryservice,
     private fb: FormBuilder,
     private gS: Gastoservice,
     private cS: Categoriagastoservice,
-    private bS: Comprobanteservice,
     private uS: Usersservice,
     private ui: Ui,
     private router: Router,
@@ -44,7 +38,6 @@ export class Gastoinsertcomponent implements OnInit {
       idCategoria: [null, Validators.required],
       fecha: [this.hoy(), Validators.required],
       concepto: ['', [Validators.required, Validators.maxLength(150)]],
-      fotoUrl: [''],
     });
     this.uS.yo().subscribe({ next: (u) => { this.miId = u.id; } });
     this.cS.listarActivas().subscribe({
@@ -74,19 +67,9 @@ export class Gastoinsertcomponent implements OnInit {
       idRegistradoPor: this.miId, estado: 'REGISTRADO', idComprobante: null, justificacion: null, idJustificacionAutorizadaPor: null,
     };
     this.guardando = true;
-    const guardarGasto = () => this.gS.insert(gasto).subscribe({
+    this.gS.insert(gasto).subscribe({
       next: () => { this.ui.exito('Gasto registrado'); this.router.navigate(['/gastos']); },
       error: (err) => { this.guardando = false; this.cdr.detectChanges(); this.ui.error(err?.error?.message ?? 'No se pudo registrar'); },
-    });
-    if (!v.fotoUrl) { guardarGasto(); return; }
-    // Con foto: primero se guarda la boleta y el gasto queda unido a ella
-    const boleta: ComprobanteInsertDTO = {
-      idComprobante: 0, idLista: null, idUsuario: this.miId, serie: '', numero: '', fecha: v.fecha, total: Number(v.monto),
-      montoRecibido: null, vueltoRecibido: null, fotoUrl: v.fotoUrl, leidoPorIa: false, idConfirmadoPor: this.miId,
-    };
-    this.bS.insert(boleta).subscribe({
-      next: (b) => { gasto.idComprobante = b.idComprobante; guardarGasto(); },
-      error: () => guardarGasto(),
     });
   }
 }
