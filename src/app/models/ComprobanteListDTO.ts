@@ -19,4 +19,7 @@ export class ComprobanteListDTO {
   razonSocial: string | null = null;
   emisorNombre: string | null = null; // quien vendió, si no hay RUC
   rucCliente: string | null = null;
+  fotoObservada: boolean | null = null; // la administración pidió otra foto
+  nombreRevisado: boolean | null = null; // no está a nombre de Buckner, pero se dejó así
+  anulado: boolean | null = null;
 }

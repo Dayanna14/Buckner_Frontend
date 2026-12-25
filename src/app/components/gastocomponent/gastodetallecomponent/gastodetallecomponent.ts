@@ -1,7 +1,9 @@
+import { DatePipe, CurrencyPipe } from '@angular/common';
+import { RUC_BUCKNER } from '../../comprobantecomponent/lectura-util';
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { catchError, of, switchMap } from 'rxjs';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Observable, catchError, of, switchMap } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { GastoListDTO } from '../../../models/GastoListDTO';
 import { GastoInsertDTO } from '../../../models/GastoInsertDTO';
@@ -19,7 +21,7 @@ import { Ui } from '../../../services/uiservice';
 // Usa signals: la pantalla se actualiza sola cuando llegan los datos del backend
 @Component({
   selector: 'app-gastodetallecomponent',
-  imports: [FormsModule, RouterLink, MatIconModule],
+  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, MatIconModule],
   templateUrl: './gastodetallecomponent.html',
   styleUrl: './gastodetallecomponent.css',
 })
@@ -33,11 +35,17 @@ export class Gastodetallecomponent implements OnInit {
   guardando = signal(false);
   miId: number = 0;
 
+  corrigiendo = signal(false);
+
   anulado = computed(() => this.gasto()?.estado === 'ANULADO');
+  categoria = computed(() => this.categorias().find((c) => c.idCategoria === this.gasto()?.idCategoria) ?? null);
+  tienda = computed(() => { const c = this.comprobante(); return c?.razonSocial || c?.emisorNombre || ''; });
+  otroNombre = computed(() => { const c = this.comprobante(); return c?.tipo === 'F' && c.rucCliente !== RUC_BUCKNER && !c.nombreRevisado; });
+  aNombre = computed(() => { const c = this.comprobante(); return c?.tipo === 'F' && c.rucCliente === RUC_BUCKNER; });
+  mes = computed(() => this.gasto()?.fecha?.slice(0, 7) ?? null);
 
   constructor(
     private route: ActivatedRoute,
-    private router: Router,
     private gS: Gastoservice,
     private hS: Historialgastoservice,
     private cgS: Categoriagastoservice,
@@ -58,6 +66,7 @@ export class Gastodetallecomponent implements OnInit {
     this.gS.listId(id).subscribe({
       next: (g) => {
         this.motivo.set('');
+        this.corrigiendo.set(false);
         this.form.set({ ...g });
         this.gasto.set(g);
         if (g.idComprobante) this.cS.listId(g.idComprobante).pipe(catchError(() => of(null))).subscribe((c) => this.comprobante.set(c));
@@ -139,8 +148,36 @@ export class Gastodetallecomponent implements OnInit {
     });
   }
 
-  volver(): void {
-    this.router.navigate(['/gastos/todos']);
+  tipoDoc(c: ComprobanteListDTO): string {
+    return { F: 'Factura', B: 'Boleta', R: 'Recibo de Buckner', O: 'Operación', RHE: 'Recibo por honorarios' }[c.tipo ?? ''] ?? 'Comprobante';
+  }
+
+  numeroDoc(c: ComprobanteListDTO): string {
+    return !c.serie || ['R', 'O', 'RHE'].includes(c.serie) ? c.numero : `${c.serie}-${c.numero}`;
+  }
+
+  pedirFoto(): void {
+    const c = this.comprobante();
+    if (c) this.marcar(this.cS.pedirFoto(c.idComprobante), `Le avisamos a ${c.apodoUsuario}`);
+  }
+
+  dejarla(): void {
+    const c = this.comprobante();
+    if (c) this.marcar(this.cS.nombreRevisado(c.idComprobante), 'Listo, se queda así');
+  }
+
+  private marcar(pedido: Observable<void>, ok: string): void {
+    this.guardando.set(true);
+    pedido.subscribe({
+      next: () => { this.guardando.set(false); this.ui.exito(ok); this.listar(); },
+      error: (e) => { this.guardando.set(false); this.ui.error(e?.error?.message ?? 'No se pudo guardar'); },
+    });
+  }
+
+  cancelar(): void {
+    this.form.set({ ...this.gasto()! });
+    this.motivo.set('');
+    this.corrigiendo.set(false);
   }
 
   fecha(f: string | null): string {

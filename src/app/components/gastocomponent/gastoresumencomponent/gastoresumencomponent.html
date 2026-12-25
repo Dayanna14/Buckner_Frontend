@@ -1,63 +1,65 @@
 <main class="pagina pagina-clara">
-  <div class="cab-escena">
-    <div>
-    <h1 class="titulo-pag">Gastos y reportes</h1>
-    <p class="sub-pag"><span class="cap">{{ nombreDelMes }}</span> · lo que se gastó y los reportes para descargar.</p>
-    </div>
-    <app-mascotacomponent class="escena" accion="compras" [alto]="100"></app-mascotacomponent>
+  <h1 class="titulo-pag">Gastos de {{ nombre() }}</h1>
+  <p class="sub-pag" aria-live="polite">{{ i() ? subtitulo(i()!) : cargando() ? 'Cargando…' : '' }}</p>
+  <div class="mes">
+    <button type="button" (click)="cambiarMes(1)" aria-label="Mes anterior"><mat-icon>chevron_left</mat-icon></button>
+    <strong>{{ conAnio() }}</strong>
+    <button type="button" (click)="cambiarMes(-1)" [disabled]="esActual()" aria-label="Mes siguiente"><mat-icon>chevron_right</mat-icon></button>
   </div>
   <div class="acciones">
     <a class="btn-m" routerLink="/facturas/subir"><mat-icon>add</mat-icon>Subir comprobante</a>
-    <a class="btn-m sec" routerLink="/gastos/registrar"><mat-icon>edit</mat-icon>Gasto sin comprobante</a>
-    <a class="btn-m sec" routerLink="/gastos/dinero"><mat-icon>attach_money</mat-icon>Dinero y saldo</a>
-    <button class="btn-m sec" (click)="descargarMes()" [disabled]="!gastos.length"><mat-icon>download</mat-icon>Descargar Excel</button>
+    <a class="btn-m sec" routerLink="/gastos/dinero" [queryParams]="{ mes: mes() }"><mat-icon>attach_money</mat-icon>Dinero y saldo</a>
+    <a class="btn-m sec" routerLink="/gastos/cerrar" [queryParams]="{ mes: mes() }"><mat-icon>{{ cerrado() ? 'download' : 'lock' }}</mat-icon>{{ cerrado() ? 'Ver el informe' : 'Cerrar el mes' }}</a>
   </div>
 
-  <div class="dos-col">
-    <div class="col">
-      <section class="tarj">
-        <div class="tarj-t"><span class="ico"><mat-icon>bar_chart</mat-icon></span><h2>En qué se gastó</h2><span class="enl">{{ total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</span></div>
-        @for (c of porCategoria; track c.nombre) {
-          <div class="barra">
-            <div class="barra-t"><strong>{{ c.nombre }}</strong><span>{{ c.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</span></div>
-            <div class="riel"><div class="lleno" [style.width]="ancho(c.total)" [style.background]="c.color"></div></div>
-          </div>
-        } @empty {
-          <p class="vacio-m">{{ cargando ? 'Cargando…' : 'Todavía no hay gastos este mes.' }}</p>
-        }
-      </section>
+  @if (error()) {
+    <section class="tarj"><p class="vacio-m">{{ error() }}</p><button type="button" class="btn-m suave" (click)="cargar()"><mat-icon>refresh</mat-icon>Probar otra vez</button></section>
+  } @else if (i(); as x) {
+    <div [class.espera]="cargando()">
+      <div class="datos">
+        <div class="dato lila"><strong>{{ x.filas.length }}</strong><small>{{ x.filas.length === 1 ? 'gasto' : 'gastos' }}</small></div>
+        <a class="dato celeste" routerLink="/gastos/dinero" [queryParams]="{ mes: mes() }"><strong>{{ x.periodo.montoRecibido | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong><small>{{ x.periodo.montoRecibido > 0 ? 'llegó este mes' : 'anota lo que llegó' }}</small></a>
+        <div class="dato durazno"><strong>{{ x.periodo.gastado | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong><small>gastado</small></div>
+        <div class="dato" [class.menta]="x.periodo.saldo >= 0" [class.rojo]="x.periodo.saldo < 0"><strong>{{ x.periodo.montoRecibido > 0 ? ((x.periodo.saldo < 0 ? -x.periodo.saldo : x.periodo.saldo) | currency: 'PEN' : 'S/ ' : '1.2-2') : '—' }}</strong><small>{{ x.periodo.montoRecibido > 0 && x.periodo.saldo < 0 ? 'gastado de más' : 'te queda' }}</small></div>
+      </div>
 
-      <section class="tarj">
-        <div class="tarj-t"><span class="ico verde"><mat-icon>attach_money</mat-icon></span><h2>Últimos gastos</h2><a routerLink="/gastos/todos">Ver todos</a></div>
-        @for (g of gastos.slice(0, 4); track g.idGasto) {
-          <div class="gasto">
-            <span class="txt"><strong>{{ g.concepto }}</strong><small>{{ g.fecha | date: 'd MMM' }} · {{ categorias.get(g.idCategoria) ?? 'Otros' }}</small></span>
-            <strong class="monto">{{ g.monto | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong>
-          </div>
-        } @empty {
-          <p class="vacio-m">Sin gastos registrados.</p>
-        }
-      </section>
+      <div class="dos-col">
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico"><mat-icon>bar_chart</mat-icon></span><h2>En qué se gastó</h2><span class="enl">{{ x.periodo.gastado | currency: 'PEN' : 'S/ ' : '1.2-2' }}</span></div>
+          @for (g of x.periodo.grupos; track g.idCategoria; let k = $index) {
+            <div class="barra">
+              <div class="barra-t"><strong>{{ g.nombre }}@if (g.codigo) { <em>HTL {{ g.codigo }}</em> }</strong><span>{{ g.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</span></div>
+              <div class="riel"><div class="lleno" [style.width]="ancho(g.total)" [style.background]="color(k)"></div></div>
+            </div>
+          }
+          <div class="barra-t"><strong>Comisión del banco</strong><span>{{ x.periodo.comisionBancaria | currency: 'PEN' : 'S/ ' : '1.2-2' }}</span></div>
+        </section>
+
+        <div class="col">
+          <section class="tarj">
+            <div class="tarj-t"><span class="ico" [class.naranja]="x.avisos.length" [class.verde]="!x.avisos.length"><mat-icon>{{ x.avisos.length ? 'warning' : 'check_circle' }}</mat-icon></span><h2>Por revisar</h2></div>
+            @for (a of x.avisos; track $index) {
+              @if (a.tipo === 'RECIBO_FALTA') {
+                <div class="aviso"><mat-icon>{{ icono(a) }}</mat-icon><span class="txt"><strong>{{ a.titulo }}</strong><small>{{ a.detalle }} Búscalo y súbelo.</small></span>
+                  @if (!cerrado()) { <button type="button" class="btn-m sec chico" [disabled]="ocupado()" (click)="reciboAnulado(a)">Se anuló</button> }</div>
+              } @else {
+                <a class="aviso" [class.calma]="a.tipo === 'FOTO_PEDIDA'" [routerLink]="['/gastos/detalle', a.idGasto]"><mat-icon>{{ icono(a) }}</mat-icon><span class="txt"><strong>{{ a.titulo }}</strong><small>{{ a.detalle }}</small></span>
+                  <span class="chip-m" [class.amarillo]="a.tipo === 'FOTO_PEDIDA'" [class.naranja]="a.tipo !== 'FOTO_PEDIDA'">{{ a.tipo === 'FOTO_PEDIDA' ? 'Esperando' : 'Ver' }}</span></a>
+              }
+            } @empty { <p class="vacio-m">Nada por revisar.</p> }
+          </section>
+
+          <section class="tarj">
+            <div class="tarj-t"><span class="ico verde"><mat-icon>attach_money</mat-icon></span><h2>Lo último que llegó</h2><a routerLink="/gastos/todos">Ver todos</a></div>
+            @for (f of ultimos(); track f.idGasto) {
+              <a class="gasto" [routerLink]="['/gastos/detalle', f.idGasto]"><span class="txt"><strong>{{ f.tienda || f.detalle }}</strong><small>{{ f.apodo }} · {{ grupo(f) }}</small></span><b>{{ f.monto | currency: 'PEN' : 'S/ ' : '1.2-2' }}</b></a>
+            } @empty { <p class="vacio-m">Todavía no hay gastos este mes.</p> }
+            @if (ultimos().length) { <div class="nota-m verde"><mat-icon>check_circle</mat-icon><span>Ya están sumados. No tienes que aprobarlos uno por uno.</span></div> }
+            @if (!cerrado()) { <a class="btn-m sec" routerLink="/gastos/registrar"><mat-icon>edit</mat-icon>Anotar un gasto sin comprobante</a> }
+            @if (reporteDelMes(); as r) { <a class="btn-m sec" [routerLink]="['/gastos/reporte', r.idReporte]"><mat-icon>history</mat-icon>Ver el reporte anterior de este mes</a> }
+          </section>
+        </div>
+      </div>
     </div>
-
-    <section class="tarj">
-      <div class="tarj-t"><span class="ico naranja"><mat-icon>download</mat-icon></span><h2>Reportes del mes</h2></div>
-      @for (r of reportes; track r.idReporte) {
-        <a class="fila-m blanca reporte" [routerLink]="['/gastos/reporte', r.idReporte]">
-          <span class="ico" [class.amarillo]="!aprobado(r)" [class.verde]="aprobado(r)"><mat-icon>bar_chart</mat-icon></span>
-          <span class="txt"><strong class="cap">{{ nombreMes(r.mes) }}</strong>
-            <small>{{ aprobado(r) ? 'Aprobado el ' + (r.fechaGeneracion | date: "d 'de' MMMM") : 'Revísalo y apruébalo' }}</small></span>
-          <span class="chip-m" [class.verde]="aprobado(r)" [class.amarillo]="!aprobado(r)">{{ aprobado(r) ? 'Aprobado' : 'Por revisar' }}</span>
-        </a>
-      } @empty {
-        <p class="vacio-m">Todavía no hay reportes.</p>
-      }
-      @if (faltaReporteDelMes) {
-        <button class="btn-m" [disabled]="generando" (click)="generarReporte()"><mat-icon>note_add</mat-icon>Generar reporte de {{ nombreDelMes }}</button>
-      }
-      @if (ultimoAprobado; as r) {
-        <button class="btn-m suave" (click)="descargar(r)"><mat-icon>download</mat-icon>Descargar reporte de {{ nombreMes(r.mes) }}</button>
-      }
-    </section>
-  </div>
+  }
 </main>

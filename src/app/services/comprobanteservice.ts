@@ -51,6 +51,20 @@ export class Comprobanteservice {
     return this.http.get<{ numero: string }>(`${this.apiURL}/siguiente-recibo`).pipe(map((r) => r.numero));
   }
 
+  // La administración pide otra foto a quien lo subió
+  pedirFoto(id: number): Observable<void> {
+    return this.http.put<void>(`${this.apiURL}/${id}/pedir-foto`, null);
+  }
+
+  cambiarFoto(id: number, fotoUrl: string): Observable<void> {
+    return this.http.put<void>(`${this.apiURL}/${id}/foto`, { fotoUrl });
+  }
+
+  // La factura tiene otro nombre, pero se deja así
+  nombreRevisado(id: number): Observable<void> {
+    return this.http.put<void>(`${this.apiURL}/${id}/nombre-revisado`, null);
+  }
+
   // Quién ya subió este comprobante; null si es nuevo
   buscarRepetido(tipo: string, serie: string, numero: string, ruc: string | null): Observable<ComprobanteRepetidoDTO | null> {
     const params: Record<string, string> = { tipo, serie, numero, ...(ruc ? { ruc } : {}) };

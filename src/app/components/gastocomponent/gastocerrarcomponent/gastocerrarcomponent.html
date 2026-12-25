@@ -1,0 +1,48 @@
+<main class="pagina pagina-clara">
+  <a class="volver-pag" routerLink="/gastos" [queryParams]="{ mes: mes() }"><mat-icon>chevron_left</mat-icon>Gastos del mes</a>
+  <h1 class="titulo-pag">{{ cerrado() ? 'Informe de ' : 'Cerrar ' }}{{ nombre() }}</h1>
+  <p class="sub-pag">{{ cerrado() ? 'El mes está cerrado. Puedes descargar todo cuando quieras.' : 'Tu informe ya está armado. Míralo y envíalo.' }}</p>
+  <div class="mes">
+    <button type="button" [disabled]="!!trabajando()" (click)="cambiarMes(1)" aria-label="Mes anterior"><mat-icon>chevron_left</mat-icon></button>
+    <strong aria-live="polite">{{ conAnio() }}</strong>
+    <button type="button" (click)="cambiarMes(-1)" [disabled]="esActual() || !!trabajando()" aria-label="Mes siguiente"><mat-icon>chevron_right</mat-icon></button>
+  </div>
+
+  @if (error()) {
+    <section class="tarj"><p class="vacio-m">{{ error() }}</p><button type="button" class="btn-m suave" (click)="cargar()"><mat-icon>refresh</mat-icon>Probar otra vez</button></section>
+  } @else if (i(); as x) {
+    <div class="dos-col" [class.espera]="cargando()">
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico verde"><mat-icon>check_circle</mat-icon></span><h2>{{ cerrado() ? 'Cómo quedó' : 'Antes de cerrar' }}</h2>@if (cerrado()) { <span class="chip-m verde">Cerrado</span> }</div>
+        <a class="aviso" [class.bien]="!sinDinero()" routerLink="/gastos/dinero" [queryParams]="{ mes: mes() }"><mat-icon>{{ sinDinero() ? 'attach_money' : 'check_circle' }}</mat-icon><span class="txt"><strong>{{ sinDinero() ? 'Anota el dinero que llegó' : 'Llegaron ' + (x.periodo.montoRecibido | currency: 'PEN' : 'S/ ' : '1.2-2') }}</strong><small>{{ sinDinero() ? 'Sin eso no se puede cerrar' : 'Se gastaron ' + (x.periodo.gastado | currency: 'PEN' : 'S/ ' : '1.2-2') }}</small></span></a>
+        <a class="aviso" [class.bien]="!sinFoto()" routerLink="/gastos/todos"><mat-icon>{{ sinFoto() ? 'photo_camera' : 'check_circle' }}</mat-icon><span class="txt"><strong>{{ x.filas.length }} {{ x.filas.length === 1 ? 'gasto' : 'gastos' }}</strong><small>{{ sinFoto() ? sinFoto() + (sinFoto() === 1 ? ' comprobante no tiene foto' : ' comprobantes no tienen foto') : 'Los comprobantes tienen su foto' }}</small></span></a>
+        <a class="aviso" [class.bien]="!x.avisos.length" routerLink="/gastos" [queryParams]="{ mes: mes() }"><mat-icon>{{ x.avisos.length ? 'warning' : 'check_circle' }}</mat-icon><span class="txt"><strong>{{ x.avisos.length ? x.avisos.length + (x.avisos.length === 1 ? ' aviso' : ' avisos') + ' por revisar' : 'Sin avisos' }}</strong><small>{{ x.avisos.length ? x.avisos[0].titulo : 'Todo está en orden' }}</small></span>@if (x.avisos.length) { <span class="chip-m naranja">Ver</span> }</a>
+        @if (!sinDinero()) {
+          <a class="aviso" [class.bien]="porDevolver() <= 0" routerLink="/gastos/dinero" [queryParams]="{ mes: mes() }"><mat-icon>{{ porDevolver() > 0 ? 'swap_horiz' : 'check_circle' }}</mat-icon><span class="txt"><strong>{{ porDevolver() > 0 ? 'Devolver el saldo' : x.periodo.montoDevuelto ? 'Saldo devuelto' : 'No queda saldo' }}</strong><small>{{ porDevolver() > 0 ? 'Falta anotar ' + (porDevolver() | currency: 'PEN' : 'S/ ' : '1.2-2') : x.periodo.montoDevuelto ? (x.periodo.montoDevuelto | currency: 'PEN' : 'S/ ' : '1.2-2') + ' el ' + (x.periodo.fechaDevolucion | date: "d 'de' MMMM") : 'No hay nada por devolver' }}</small></span></a>
+        }
+        @if (cerrado()) {
+          <button type="button" class="btn-m sec" [disabled]="!!trabajando()" (click)="reabrir()"><mat-icon>lock_open</mat-icon>Reabrir {{ nombre() }}</button>
+        } @else {
+          <button type="button" class="btn-m" [disabled]="!!trabajando() || sinDinero() || cargando()" (click)="cerrar()"><mat-icon>lock</mat-icon>Cerrar {{ nombre() }}</button>
+        }
+      </section>
+
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico naranja"><mat-icon>download</mat-icon></span><h2>Tu informe</h2></div>
+        <div class="pieza"><span class="ico verde"><mat-icon>bar_chart</mat-icon></span><span class="txt"><strong>Tu Excel</strong><small>Tu mismo formato, con las fórmulas</small></span></div>
+        <button type="button" class="btn-m suave" [disabled]="!!trabajando() || !x.filas.length" (click)="descargar('excel')"><mat-icon>download</mat-icon>{{ trabajando() === 'excel' ? 'Armando…' : 'Descargar Excel' }}</button>
+        <div class="pieza"><span class="ico naranja"><mat-icon>photo_camera</mat-icon></span><span class="txt"><strong>Comprobantes en PDF</strong><small>Con carátula y en orden. Imprime 2 y tienes las copias</small></span></div>
+        <button type="button" class="btn-m suave" [disabled]="!!trabajando() || !x.filas.length" (click)="descargar('pdf')"><mat-icon>download</mat-icon>{{ trabajando() === 'pdf' ? avance() || 'Armando…' : 'Descargar PDF' }}</button>
+        @if (sinFotoPdf().length) { <div class="nota-m"><mat-icon>photo_camera</mat-icon><span>{{ sinFotoPdf().length === 1 ? 'Un gasto salió' : sinFotoPdf().length + ' gastos salieron' }} sin foto en el PDF: {{ sinFotoPdf().slice(0, 3).join(', ') }}{{ sinFotoPdf().length > 3 ? '…' : '.' }}</span></div> }
+        <div class="pieza"><span class="ico"><mat-icon>mail</mat-icon></span><span class="txt"><strong>El correo</strong><small>Con el texto escrito. Lo revisas y lo envías tú</small></span></div>
+        @if (adjuntos().length) {
+          <div class="carta"><strong>{{ asunto() }}</strong><p>{{ cuerpo() }}</p></div>
+          <button type="button" class="btn-m" (click)="abrirCorreo()"><mat-icon>send</mat-icon>Abrir mi correo</button>
+          <div class="nota-m"><mat-icon>attach_file</mat-icon><span>{{ comparte() ? 'Elige tu correo: se abre con los archivos adjuntos.' : 'Se descargan ' + adjuntos().length + ' archivos y se abre tu correo. Adjúntalos antes de enviar.' }}</span></div>
+        } @else {
+          <button type="button" class="btn-m suave" [disabled]="!!trabajando() || !x.filas.length" (click)="prepararCorreo()"><mat-icon>mail</mat-icon>{{ trabajando() === 'correo' ? avance() || 'Preparando…' : 'Preparar correo' }}</button>
+        }
+      </section>
+    </div>
+  } @else { <section class="tarj"><p class="vacio-m">Cargando…</p></section> }
+</main>

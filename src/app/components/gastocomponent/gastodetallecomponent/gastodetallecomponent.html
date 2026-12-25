@@ -1,51 +1,66 @@
 <main class="pagina pagina-clara">
-  <a class="volver-pag" routerLink="/gastos/todos"><mat-icon>chevron_left</mat-icon>Todos los gastos</a>
-  <h1 class="titulo-pag">{{ gasto()?.concepto ?? 'Gasto' }}</h1>
-  <p class="sub-pag">
-    S/ {{ gasto()?.monto }} · {{ gasto()?.fecha }} · registró {{ gasto()?.apodoRegistradoPor }}
-    @if (gasto(); as gasto) { <span class="chip-m" [class.rojo]="anulado()" [class.amarillo]="gasto.estado === 'CORREGIDO'" [class.verde]="gasto.estado === 'REGISTRADO'">{{ anulado() ? 'Anulado' : gasto.estado === 'CORREGIDO' ? 'Corregido' : 'Registrado' }}</span> }
-  </p>
+  <a class="volver-pag" routerLink="/gastos" [queryParams]="{ mes: mes() }"><mat-icon>chevron_left</mat-icon>Gastos del mes</a>
+  <h1 class="titulo-pag">{{ tienda() || gasto()?.concepto || 'Gasto' }}</h1>
+  @if (gasto(); as g) {
+    <p class="sub-pag">{{ comprobante() ? 'Lo subió' : 'Lo anotó' }} {{ g.apodoRegistradoPor }} · {{ g.fecha | date: "d 'de' MMMM" }}
+      @if (anulado() || g.estado === 'CORREGIDO') { <span class="chip-m" [class.rojo]="anulado()" [class.amarillo]="!anulado()">{{ anulado() ? 'Anulado' : 'Corregido' }}</span> }</p>
 
-  <div class="dos-col">
-    <section class="tarj">
-      <div class="tarj-t"><span class="ico naranja"><mat-icon>edit</mat-icon></span><h2>Corregir</h2></div>
-      @if (anulado()) {
-        <div class="nota-m gris"><mat-icon>block</mat-icon><span>Un gasto anulado ya no se corrige.</span></div>
-      } @else {
-        <label class="campo-m"><span>Concepto</span><input maxlength="150" [(ngModel)]="form().concepto" /></label>
-        <div class="par">
-          <label class="campo-m"><span>Monto (S/)</span><input type="number" min="0" step="0.1" [(ngModel)]="form().monto" /></label>
-          <label class="campo-m"><span>Fecha</span><input type="date" [(ngModel)]="form().fecha" /></label>
-        </div>
-        <label class="campo-m"><span>Categoría</span>
-          <select [(ngModel)]="form().idCategoria">@for (c of categorias(); track c.idCategoria) { <option [ngValue]="c.idCategoria">{{ c.nombre }}</option> }</select>
-        </label>
-        @if (!gasto()?.idComprobante) {
-          <label class="campo-m"><span>Justificación (no tiene boleta)</span><textarea rows="2" maxlength="250" [(ngModel)]="form().justificacion"></textarea></label>
-        }
-        <label class="campo-m"><span>¿Por qué se corrige? (queda en el historial)</span><input maxlength="120" [ngModel]="motivo()" (ngModelChange)="motivo.set($event)" placeholder="Ej.: El monto de la boleta era otro." /></label>
-        <div class="botones-m">
-          <button class="btn-m" [disabled]="guardando()" (click)="corregir()"><mat-icon>save</mat-icon>Guardar corrección</button>
-          <button class="btn-m rojo" [disabled]="guardando()" (click)="anular()"><mat-icon>block</mat-icon>Anular gasto</button>
-        </div>
-      }
-    </section>
-
-    <div class="col">
+    <div class="dos-col">
       <section class="tarj">
-        <div class="tarj-t"><span class="ico verde"><mat-icon>receipt_long</mat-icon></span><h2>Sustento</h2></div>
+        <div class="tarj-t"><span class="ico"><mat-icon>photo_camera</mat-icon></span><h2>El comprobante</h2>@if (comprobante()?.fotoObservada) { <span class="chip-m amarillo">Esperando otra foto</span> }</div>
         @if (comprobante(); as c) {
-          <div class="fila-m"><span class="txt"><strong>Boleta {{ c.serie }}-{{ c.numero }}</strong><small>S/ {{ c.total }} · {{ c.fecha }}</small></span>
-            <span class="chip-m" [class.verde]="c.idConfirmadoPor" [class.amarillo]="!c.idConfirmadoPor">{{ c.idConfirmadoPor ? 'Confirmada' : 'Sin confirmar' }}</span></div>
-        } @else if (gasto()?.justificacion) {
-          <p class="cita">“{{ gasto()?.justificacion }}”</p>
-          @if (gasto()?.idJustificacionAutorizadaPor) {
-            <div class="nota-m verde"><mat-icon>verified</mat-icon><span>Justificación autorizada.</span></div>
-          } @else if (!anulado()) {
-            <button class="btn-m sec chico" [disabled]="guardando()" (click)="autorizar()"><mat-icon>verified</mat-icon>Autorizar sin boleta</button>
+          @if (c.fotoUrl) { <a class="papel" [href]="c.fotoUrl" target="_blank" rel="noopener" aria-label="Ver la foto en grande"><img [src]="c.fotoUrl" alt="Foto del comprobante" /></a> }
+          @else { <div class="nota-m"><mat-icon>photo_camera</mat-icon><span>Este comprobante no tiene foto.</span></div> }
+          @if (!anulado()) {
+            @if (c.fotoObservada) { <div class="nota-m"><mat-icon>notifications</mat-icon><span>{{ c.apodoUsuario }} ya tiene el aviso para tomarla otra vez.</span></div> }
+            @else { <button type="button" class="btn-m suave" [disabled]="guardando()" (click)="pedirFoto()"><mat-icon>photo_camera</mat-icon>Pedir {{ c.fotoUrl ? 'otra' : 'la' }} foto a {{ c.apodoUsuario }}</button> }
           }
+        } @else if (g.idComprobante) { <p class="vacio-m">Cargando…</p> }
+        @else if (g.justificacion) {
+          <p class="cita">“{{ g.justificacion }}”</p>
+          @if (g.idJustificacionAutorizadaPor) { <div class="nota-m verde"><mat-icon>verified</mat-icon><span>Autorizado sin comprobante.</span></div> }
+          @else if (!anulado()) { <button type="button" class="btn-m suave" [disabled]="guardando()" (click)="autorizar()"><mat-icon>verified</mat-icon>Autorizar sin comprobante</button> }
+        } @else { <div class="nota-m"><mat-icon>report</mat-icon><span>No tiene comprobante. Toca «Corregir» y escribe por qué.</span></div> }
+      </section>
+
+      <div class="col">
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico naranja"><mat-icon>sell</mat-icon></span><h2>{{ categoria()?.nombre ?? 'Gasto' }}</h2>@if (categoria()?.codigo) { <span class="chip-m">HTL {{ categoria()?.codigo }}</span> }</div>
+        @if (corrigiendo()) {
+          <label class="campo-m"><span>Detalle</span><input maxlength="150" [(ngModel)]="form().concepto" /></label>
+          <div class="par">
+            <label class="campo-m"><span>Monto (S/)</span><input type="number" min="0" step="0.1" [(ngModel)]="form().monto" /></label>
+            <label class="campo-m"><span>Fecha</span><input type="date" [(ngModel)]="form().fecha" /></label>
+          </div>
+          <label class="campo-m"><span>Grupo</span>
+            <select [(ngModel)]="form().idCategoria">@for (c of categorias(); track c.idCategoria) { <option [ngValue]="c.idCategoria">{{ c.nombre }}</option> }</select>
+          </label>
+          @if (!gasto()?.idComprobante) {
+            <label class="campo-m"><span>Justificación (no tiene comprobante)</span><textarea rows="2" maxlength="250" [(ngModel)]="form().justificacion"></textarea></label>
+          }
+          <label class="campo-m"><span>¿Por qué se corrige? (queda en el historial)</span><input maxlength="120" [ngModel]="motivo()" (ngModelChange)="motivo.set($event)" placeholder="Ej.: El monto de la boleta era otro." /></label>
+          <div class="botones-m">
+            <button type="button" class="btn-m" [disabled]="guardando()" (click)="corregir()"><mat-icon>save</mat-icon>{{ guardando() ? 'Guardando…' : 'Guardar corrección' }}</button>
+            <button type="button" class="btn-m sec" [disabled]="guardando()" (click)="cancelar()">Cancelar</button>
+          </div>
         } @else {
-          <div class="nota-m"><mat-icon>report</mat-icon><span>No tiene boleta ni justificación. Escribe la justificación para poder aprobar el reporte del mes.</span></div>
+          @if (otroNombre() && !anulado()) { <div class="nota-m naranja"><mat-icon>warning</mat-icon><span>No está a nombre de Buckner Perú. Pide el cambio en la tienda o déjala así.</span></div> }
+          <div class="total"><span>Total</span><b>{{ g.monto | currency: 'PEN' : 'S/ ' : '1.2-2' }}</b></div>
+          <dl>
+            <div><dt>Fecha</dt><dd>{{ g.fecha | date: 'dd/MM/yyyy' }}</dd></div>
+            @if (comprobante(); as c) { <div><dt>{{ tipoDoc(c) }}</dt><dd>{{ numeroDoc(c) }}</dd></div> }
+            @if (tienda()) { <div class="todo"><dt>Tienda</dt><dd>{{ tienda() }}</dd></div> }
+            <div class="todo"><dt>Detalle</dt><dd>{{ g.concepto }}</dd></div>
+          </dl>
+          @if (aNombre()) { <div class="nota-m verde"><mat-icon>check_circle</mat-icon><span>Está a nombre de Buckner Perú.</span></div> }
+          @if (anulado()) { <div class="nota-m gris"><mat-icon>block</mat-icon><span>Está anulado: ya no suma en el mes.</span></div> }
+          @else {
+            <div class="botones-m">
+              @if (otroNombre()) { <button type="button" class="btn-m" [disabled]="guardando()" (click)="dejarla()"><mat-icon>check_circle</mat-icon>Dejarla así</button> }
+              <button type="button" class="btn-m" [class.sec]="otroNombre()" [disabled]="guardando()" (click)="corrigiendo.set(true)"><mat-icon>edit</mat-icon>Corregir</button>
+              <button type="button" class="btn-m rojo" [disabled]="guardando()" (click)="anular()">Anular</button>
+            </div>
+          }
         }
       </section>
 
@@ -57,4 +72,5 @@
       </section>
     </div>
   </div>
+  } @else { <p class="sub-pag">Cargando…</p> }
 </main>

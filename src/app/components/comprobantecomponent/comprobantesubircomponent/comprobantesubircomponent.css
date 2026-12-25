@@ -42,3 +42,5 @@
 .angosta { max-width:560px; }
 @media (max-width:1023px) { .papel img { max-height:260px; } }
 @media (max-width:360px) { .par { grid-template-columns:minmax(0,1fr); } }
+.repite { margin-bottom:var(--gap); }
+.toca.corto { width:auto; flex:none; }

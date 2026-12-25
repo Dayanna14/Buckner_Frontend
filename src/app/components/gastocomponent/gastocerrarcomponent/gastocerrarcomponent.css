@@ -1,0 +1,22 @@
+/* Cerrar el mes: piezas comunes en styles.css */
+.mes { display:inline-flex; align-items:center; gap:6px; margin:0 0 14px; }
+.mes strong { min-width:150px; text-align:center; font:800 15px Nunito,sans-serif; color:var(--c-texto); }
+.mes button { width:44px; height:44px; border-radius:var(--r-boton); border:1.5px solid var(--c-borde); background:#fff; color:var(--c-texto); display:grid; place-items:center; cursor:pointer; }
+.mes button:disabled { opacity:.4; cursor:default; }
+.aviso { display:flex; align-items:center; gap:12px; box-sizing:border-box; width:100%; padding:12px 14px; border-radius:var(--r-fila); border:1.5px solid #f3c9a9; background:#fff4ea; color:var(--c-texto); text-decoration:none; }
+.aviso > mat-icon { color:var(--chip-naranja); flex:none; }
+.aviso .txt { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; overflow-wrap:anywhere; }
+.aviso strong { font:800 15px Nunito,sans-serif; }
+.aviso small { font:600 13px Nunito,sans-serif; color:var(--c-gris); }
+.aviso.calma { background:var(--c-fila); border-color:var(--c-borde); }
+.aviso.calma > mat-icon { color:var(--chip-amarillo); }
+.aviso.bien { background:var(--c-fila); border-color:var(--c-borde); }
+.aviso.bien > mat-icon { color:var(--chip-verde); }
+.pieza { display:flex; align-items:center; gap:12px; color:var(--c-texto); }
+.pieza .txt { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.pieza strong { font:800 15px Nunito,sans-serif; }
+.pieza small { font:600 13px Nunito,sans-serif; color:var(--c-gris); }
+.carta { background:var(--c-fila); border:1.5px solid var(--c-borde); border-radius:var(--r-fila); padding:14px; color:var(--c-texto); }
+.carta strong { font:800 14px Nunito,sans-serif; }
+.carta p { white-space:pre-line; margin:8px 0 0; font:600 14px/1.5 Nunito,sans-serif; }
+.espera { opacity:.55; }

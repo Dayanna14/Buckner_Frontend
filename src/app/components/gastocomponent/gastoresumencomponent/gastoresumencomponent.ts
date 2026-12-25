@@ -1,125 +1,111 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { CurrencyPipe, DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { catchError, of } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
-import { GastoListDTO } from '../../../models/GastoListDTO';
+import { AvisoGastoDTO, FilaInformeDTO, InformeMesDTO } from '../../../models/InformeMesDTO';
 import { ReporteMensualListDTO } from '../../../models/ReporteMensualListDTO';
-import { Gastoservice } from '../../../services/gastoservice';
-import { Categoriagastoservice } from '../../../services/categoriagastoservice';
+import { Periodoeconomicoservice } from '../../../services/periodoeconomicoservice';
 import { Reportemensualservice } from '../../../services/reportemensualservice';
-import { Usersservice } from '../../../services/usersservice';
-import { ReporteMensualInsertDTO } from '../../../models/ReporteMensualInsertDTO';
-import { Router } from '@angular/router';
 import { Ui } from '../../../services/uiservice';
-import { descargarExcel, mesActual, nombreMes, rangoMes } from '../gasto-util';
-import { Mascotacomponent } from '../../mascotacomponent/mascotacomponent';
+import { mesActual, mesAnterior, mesConAnio, mesDe, nombreMes } from '../gasto-util';
 
-// Gastos y reportes: en qué se gastó este mes, los últimos gastos y los reportes mensuales
+const COLORES = ['#d97833', '#6b52c7', '#d9534a', '#6b52c7', '#bf8c0d', '#2fb37f', '#2fb37f', '#9a96b5'];
+
+// Gastos del mes: cuánto llegó, en qué se gastó y lo único que hay que revisar (Figma: Administración · Gastos 1)
 @Component({
   selector: 'app-gastoresumencomponent',
-  imports: [Mascotacomponent, CurrencyPipe, DatePipe, RouterLink, MatIconModule],
+  imports: [CurrencyPipe, RouterLink, MatIconModule],
   templateUrl: './gastoresumencomponent.html',
   styleUrl: './gastoresumencomponent.css',
 })
 export class Gastoresumencomponent implements OnInit {
-  mes: string = mesActual();
-  gastos: GastoListDTO[] = [];
-  categorias = new Map<number, string>();
-  porCategoria: { nombre: string; total: number; color: string }[] = [];
-  total: number = 0;
-  reportes: ReporteMensualListDTO[] = [];
-  cargando: boolean = true;
-  generando: boolean = false;
-  colores = ['#d97833', '#6b52c7', '#2fb37f', '#9a96b5', '#3f9bd9', '#bf8c0d'];
+  private readonly pS = inject(Periodoeconomicoservice);
+  private readonly rS = inject(Reportemensualservice);
+  private readonly ui = inject(Ui);
+  private readonly ruta = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
-  constructor(
-    private gS: Gastoservice,
-    private cS: Categoriagastoservice,
-    private rS: Reportemensualservice,
-    private ui: Ui,
-    private uS: Usersservice,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-  ) {}
+  mes = signal(mesActual());
+  i = signal<InformeMesDTO | null>(null);
+  reportes = signal<ReporteMensualListDTO[]>([]); // los que se aprobaron antes de que existiera «Cerrar el mes»
+  cargando = signal(true);
+  error = signal('');
+  ocupado = signal(false);
+
+  nombre = computed(() => nombreMes(this.mes()));
+  conAnio = computed(() => mesConAnio(this.mes()));
+  esActual = computed(() => this.mes() >= mesActual());
+  cerrado = computed(() => this.i()?.periodo.estado === 'CERRADO');
+  mayor = computed(() => Math.max(1, ...(this.i()?.periodo.grupos ?? []).map((g) => Number(g.total))));
+  ultimos = computed(() => [...(this.i()?.filas ?? [])].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.idGasto - a.idGasto).slice(0, 5));
 
   ngOnInit(): void {
-    const r = rangoMes(this.mes);
-    forkJoin({ gastos: this.gS.listarPorRango(r.inicio, r.fin), categorias: this.cS.list(), reportes: this.rS.list() }).subscribe({
-      next: ({ gastos, categorias, reportes }) => {
-        this.categorias = new Map(categorias.map((c) => [c.idCategoria, c.nombre]));
-        this.gastos = [...gastos].sort((a, b) => b.fecha.localeCompare(a.fecha));
-        // Los anulados se ven en la lista, pero no suman (igual que el total del reporte del mes)
-        const activos = gastos.filter((g) => g.estado !== 'ANULADO');
-        this.total = activos.reduce((s, g) => s + Number(g.monto), 0);
-        const suma = new Map<string, number>();
-        activos.forEach((g) => { const n = this.categorias.get(g.idCategoria) ?? 'Otros'; suma.set(n, (suma.get(n) ?? 0) + Number(g.monto)); });
-        this.porCategoria = [...suma.entries()].sort((a, b) => b[1] - a[1]).map(([nombre, total], i) => ({ nombre, total, color: this.colores[i % this.colores.length] }));
-        // El reporte más nuevo de cada mes
-        const ultimo = new Map<string, ReporteMensualListDTO>();
-        reportes.forEach((x) => { const y = ultimo.get(x.mes); if (!y || x.version > y.version) ultimo.set(x.mes, x); });
-        this.reportes = [...ultimo.values()].sort((a, b) => b.mes.localeCompare(a.mes)).slice(0, 3);
-        this.cargando = false;
-        this.cdr.detectChanges();
-      },
-      error: () => { this.cargando = false; this.cdr.detectChanges(); },
+    this.mes.set(mesDe(this.ruta.snapshot.queryParamMap.get('mes')));
+    this.cargar();
+    this.rS.list().pipe(catchError(() => of([] as ReporteMensualListDTO[]))).subscribe((l) => {
+      const ultimo = new Map<string, ReporteMensualListDTO>();
+      l.forEach((x) => { const y = ultimo.get(x.mes); if (!y || x.version > y.version) ultimo.set(x.mes, x); });
+      this.reportes.set([...ultimo.values()].sort((a, b) => b.mes.localeCompare(a.mes)));
     });
   }
 
-  // RF: el reporte del mes se arma con los gastos registrados; el total lo calcula el backend
-  get faltaReporteDelMes(): boolean {
-    return !this.cargando && !this.reportes.some((r) => r.mes === this.mes);
+  reporteDelMes = computed(() => this.reportes().find((r) => r.mes === this.mes()));
+
+  cambiarMes(n: number): void {
+    this.mes.set(mesAnterior(this.mes(), n));
+    this.router.navigate([], { relativeTo: this.ruta, queryParams: { mes: this.mes() }, replaceUrl: true });
+    this.cargar();
   }
 
-  generarReporte(): void {
-    if (this.generando) return;
-    this.generando = true;
-    this.uS.yo().subscribe({
-      next: (yo) => {
-        const obj = new ReporteMensualInsertDTO();
-        obj.mes = this.mes;
-        obj.estado = 'BORRADOR';
-        obj.idGeneradoPor = yo.id;
-        this.rS.insert(obj).subscribe({
-          next: (r) => { this.generando = false; this.ui.exito('Reporte generado'); this.router.navigate(['/gastos/reporte', r.idReporte]); },
-          error: (e) => { this.generando = false; this.ui.error(e?.error?.message ?? 'No se pudo generar el reporte'); this.cdr.detectChanges(); },
-        });
+  cargar(): void {
+    const mes = this.mes();
+    this.cargando.set(true);
+    this.error.set('');
+    this.pS.informe(mes).subscribe({
+      next: (i) => { if (mes === this.mes()) { this.i.set(i); this.cargando.set(false); } },
+      error: (e) => {
+        if (mes !== this.mes()) return;
+        this.i.set(null);
+        this.cargando.set(false);
+        this.error.set(e?.error?.message ?? 'No se pudieron cargar los gastos del mes.');
       },
-      error: () => { this.generando = false; this.ui.error('No se encontró tu usuaria'); this.cdr.detectChanges(); },
     });
-  }
-
-  get nombreDelMes(): string {
-    return nombreMes(this.mes);
-  }
-
-  nombreMes(mes: string): string {
-    return nombreMes(mes);
   }
 
   ancho(total: number): string {
-    const max = this.porCategoria[0]?.total || 1;
-    return `${Math.max(4, (total / max) * 100)}%`;
+    return `${Number(total) ? Math.max(3, (Number(total) / this.mayor()) * 100) : 0}%`;
   }
 
-  aprobado(r: ReporteMensualListDTO): boolean {
-    return r.estado === 'APROBADO';
+  color(k: number): string {
+    return COLORES[k % COLORES.length];
   }
 
-  descargarMes(): void {
-    descargarExcel(`gastos-${this.mes}`, this.gastos, this.categorias);
+  grupo(f: FilaInformeDTO): string {
+    return this.i()?.periodo.grupos.find((g) => g.idCategoria === f.idCategoria)?.nombre ?? '';
   }
 
-  // Descarga los gastos del mes de un reporte
-  descargar(r: ReporteMensualListDTO): void {
-    const x = rangoMes(r.mes);
-    this.gS.listarPorRango(x.inicio, x.fin).subscribe({
-      next: (g) => descargarExcel(`reporte-${r.mes}`, g, this.categorias),
-      error: () => this.ui.error('No se pudo descargar'),
+  icono(a: AvisoGastoDTO): string {
+    return { RECIBO_FALTA: 'search', OTRO_NOMBRE: 'person', FOTO_PEDIDA: 'photo_camera', SIN_COMPROBANTE: 'receipt_long' }[a.tipo];
+  }
+
+  subtitulo(i: InformeMesDTO): string {
+    if (this.cerrado()) return 'Mes cerrado.';
+    const n = i.avisos.length;
+    return n ? `Hay ${n} ${n === 1 ? 'cosa' : 'cosas'} por revisar.` : i.filas.length ? 'Todo está en orden.' : 'Todavía no hay gastos.';
+  }
+
+  // El papel se malogró: el número deja de salir como faltante
+  reciboAnulado(a: AvisoGastoDTO): void {
+    if (!a.numero || this.ocupado()) return;
+    const n = String(a.numero).padStart(6, '0');
+    this.ui.confirmar({ titulo: `¿El recibo ${n} se anuló?`, detalle: 'Márcalo solo si el papel se malogró o no se usó. Ya no saldrá como faltante.', boton: 'Sí, se anuló' }).subscribe((si) => {
+      if (!si) return;
+      this.ocupado.set(true);
+      this.pS.anularRecibo(a.numero!).subscribe({
+        next: () => { this.ocupado.set(false); this.ui.exito('Recibo ' + n + ' anulado'); this.cargar(); },
+        error: (e) => { this.ocupado.set(false); this.ui.error(e?.error?.message ?? 'No se pudo guardar'); },
+      });
     });
-  }
-
-  get ultimoAprobado(): ReporteMensualListDTO | undefined {
-    return this.reportes.find((r) => this.aprobado(r));
   }
 }

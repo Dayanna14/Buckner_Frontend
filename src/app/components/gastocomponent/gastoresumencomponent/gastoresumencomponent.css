@@ -1,17 +1,33 @@
-/* Gastos y reportes: piezas comunes en styles.css */
-.cap { text-transform:capitalize; }
-.sub-pag .cap { display:inline; }
-.acciones { display:flex; gap:12px; margin:-8px 0 var(--gap); flex-wrap:wrap; }
+/* Gastos del mes: piezas comunes en styles.css */
+.mes { display:inline-flex; align-items:center; gap:6px; margin:0 0 14px; }
+.mes strong { min-width:150px; text-align:center; font:800 15px Nunito,sans-serif; color:var(--c-texto); }
+.mes button { width:44px; height:44px; border-radius:var(--r-boton); border:1.5px solid var(--c-borde); background:#fff; color:var(--c-texto); display:grid; place-items:center; cursor:pointer; }
+.mes button:disabled { opacity:.4; cursor:default; }
+.acciones { display:flex; gap:12px; margin:0 0 var(--gap); flex-wrap:wrap; }
+.datos { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:var(--gap); }
+.dato { border-radius:18px; padding:16px; color:var(--c-texto); text-decoration:none; min-width:0; }
+.dato strong { display:block; font:700 23px Fraunces,serif; white-space:nowrap; }
+.dato small { font:600 13px Nunito,sans-serif; color:#4a4d75; }
+.lila { background:#efe8fd; } .celeste { background:#e4f4fc; } .durazno { background:#fdf1e6; } .menta { background:#e4f8ee; } .dato.rojo { background:var(--chip-rojo-bg); }
 .barra { display:flex; flex-direction:column; gap:6px; }
-.barra-t { display:flex; justify-content:space-between; font:800 14px Nunito,sans-serif; color:var(--c-texto); }
-.barra-t span { font-weight:700; }
+.barra-t { display:flex; justify-content:space-between; gap:10px; font:800 14px Nunito,sans-serif; color:var(--c-texto); }
+.barra-t em { margin-left:8px; font:700 12px Nunito,sans-serif; color:var(--c-gris); white-space:nowrap; }
+.barra-t span { white-space:nowrap; }
 .riel { height:8px; border-radius:99px; background:var(--chip-gris-bg); overflow:hidden; }
 .lleno { height:100%; border-radius:99px; }
-.gasto { display:flex; align-items:center; gap:12px; padding:6px 0; border-bottom:1px solid var(--c-borde); }
-.gasto:last-of-type { border-bottom:0; }
-.gasto .txt { flex:1; display:flex; flex-direction:column; gap:2px; }
-.gasto strong { font:800 15px Nunito,sans-serif; color:var(--c-texto); }
+.aviso { display:flex; align-items:center; gap:12px; box-sizing:border-box; width:100%; padding:12px 14px; border-radius:var(--r-fila); border:1.5px solid #f3c9a9; background:#fff4ea; color:var(--c-texto); text-decoration:none; }
+.aviso > mat-icon { color:var(--chip-naranja); flex:none; }
+.aviso .txt { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; overflow-wrap:anywhere; }
+.aviso strong { font:800 15px Nunito,sans-serif; }
+.aviso small { font:600 13px Nunito,sans-serif; color:var(--c-gris); }
+.aviso.calma { background:var(--c-fila); border-color:var(--c-borde); }
+.aviso.calma > mat-icon { color:var(--chip-amarillo); }
+.aviso.bien { background:var(--c-fila); border-color:var(--c-borde); }
+.aviso.bien > mat-icon { color:var(--chip-verde); }
+.gasto { display:flex; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid var(--c-borde); color:var(--c-texto); text-decoration:none; }
+.gasto .txt { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; overflow-wrap:anywhere; }
+.gasto strong, .gasto b { font:800 15px Nunito,sans-serif; }
+.gasto b { white-space:nowrap; }
 .gasto small { font:600 13px Nunito,sans-serif; color:var(--c-gris); }
-.monto { white-space:nowrap; }
-.reporte { box-sizing:border-box; width:100%; text-align:left; cursor:pointer; font:inherit; }
-.reporte { text-decoration:none; color:inherit; }
+.espera { opacity:.55; }
+@media (max-width:800px) { .datos { grid-template-columns:repeat(2,minmax(0,1fr)); } .dato { padding:14px; } .dato strong { font-size:20px; } }

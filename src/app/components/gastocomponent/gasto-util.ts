@@ -24,6 +24,20 @@ export function rangoMes(mes: string): { inicio: string; fin: string } {
   return { inicio: `${mes}-01`, fin: `${mes}-${String(ultimo).padStart(2, '0')}` };
 }
 
+// Mes elegido en la dirección (?mes=AAAA-MM); si no viene o es futuro, el actual
+export function mesDe(valor: string | null): string {
+  return valor && /^20\d{2}-(0[1-9]|1[0-2])$/.test(valor) && valor <= mesActual() ? valor : mesActual();
+}
+
+export function mesConAnio(mes: string): string {
+  const n = nombreMes(mes);
+  return `${n[0].toUpperCase()}${n.slice(1)} ${mes.slice(0, 4)}`;
+}
+
+export function soles(n: number): string {
+  return 'S/ ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 // Descarga los gastos como archivo que abre Excel (CSV con ; y tildes)
 export function descargarExcel(nombre: string, gastos: GastoListDTO[], categorias: Map<number, string>): void {
   const filas = [['Fecha', 'Concepto', 'Categoría', 'Monto (S/)', 'Estado', 'Registró'],

@@ -10,6 +10,15 @@
       <h1 class="titulo-pag">¿Qué compraste?</h1>
       <p class="sub-pag">Súbelo apenas termines. Le llega directo a la administración.</p>
       @if (error()) { <div class="nota-m naranja" role="alert"><mat-icon>error</mat-icon><span>{{ error() }}</span></div> }
+      @if (porRepetir().length) {
+        <section class="tarj repite">
+          <div class="tarj-t"><span class="ico naranja"><mat-icon>photo_camera</mat-icon></span><h2>Toma otra vez {{ porRepetir().length === 1 ? 'esta foto' : 'estas fotos' }}</h2></div>
+          @for (c of porRepetir(); track c.idComprobante) {
+            <div class="linea"><span class="txt"><strong>{{ tiendaDe(c) }}</strong><small>{{ c.fecha | date: 'd MMM' }} · {{ c.total | currency: 'PEN' : 'S/ ' : '1.2-2' }} · no se leía bien</small></span>
+              <label class="btn-m suave chico toca corto"><mat-icon>photo_camera</mat-icon>{{ cambiando() === c.idComprobante ? 'Subiendo…' : 'Tomar foto' }}<input type="file" accept="image/*" capture="environment" [disabled]="!!cambiando()" (change)="repetir($event, c)" /></label></div>
+          }
+        </section>
+      }
       <div class="dos-col">
         <section class="tarj">
           <div class="tarj-t"><span class="ico"><mat-icon>photo_camera</mat-icon></span><h2>¿Cómo lo vas a subir?</h2></div>

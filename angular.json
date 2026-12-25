@@ -46,7 +46,9 @@
             ],
             "allowedCommonJsDependencies": [
               "regenerator-runtime/runtime",
-              "tesseract.js"
+              "tesseract.js",
+              "exceljs",
+              "pako"
             ]
           },
           "configurations": {

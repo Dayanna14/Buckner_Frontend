@@ -14,6 +14,7 @@ import { Comprobanteservice } from '../../../services/comprobanteservice';
 import { FotoLista, Lectorservice } from '../../../services/lectorservice';
 import { Listacompraservice } from '../../../services/listacompraservice';
 import { Loginservice } from '../../../services/loginservice';
+import { Ui } from '../../../services/uiservice';
 import { hoyISO } from '../../usuarioscomponent/usuarias-util';
 import { Dato, Lectura, RUC_BUCKNER, grupoSugerido, lecturaVacia, rucValido } from '../lectura-util';
 
@@ -35,12 +36,16 @@ export class Comprobantesubircomponent implements OnInit, OnDestroy {
   private readonly cloud = inject(Cloudinaryservice);
   private readonly lector = inject(Lectorservice);
   private readonly ruta = inject(ActivatedRoute);
+  private readonly ui = inject(Ui);
   readonly esAdmin = inject(Loginservice).hasAnyRole(['ADMIN']);
 
   paso = signal<Paso>('inicio');
   grupos = signal<CategoriaGastoListDTO[]>([]);
   listas = signal<ListaCompraListDTO[]>([]);
   mios = signal<ComprobanteListDTO[]>([]);
+  porRepetir = signal<ComprobanteListDTO[]>([]); // la administración pidió otra foto
+  cambiando = signal(0);
+  private malas = 0;
   foto = signal<FotoLista | null>(null);
   intentos = signal(0); // fotos malas seguidas: a la segunda se puede usar igual
   lectura = signal<Lectura>(lecturaVacia());
@@ -85,7 +90,28 @@ export class Comprobantesubircomponent implements OnInit, OnDestroy {
   }
 
   private cargarMios(): void {
-    this.cS.listarMios().subscribe({ next: (l) => this.mios.set(l.slice(0, 5)), error: () => {} });
+    this.cS.listarMios().subscribe({ next: (l) => { const v = l.filter((c) => !c.anulado); this.porRepetir.set(v.filter((c) => c.fotoObservada)); this.mios.set(v.slice(0, 5)); }, error: () => {} });
+  }
+
+  // Solo se cambia la foto: el gasto ya está registrado
+  async repetir(ev: Event, c: ComprobanteListDTO): Promise<void> {
+    const input = ev.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    input.value = '';
+    if (!archivo || this.cambiando()) return;
+    this.cambiando.set(c.idComprobante);
+    this.error.set('');
+    try {
+      const f = await this.lector.preparar(archivo);
+      URL.revokeObjectURL(f.vista);
+      if (f.problema && ++this.malas < 2) { this.error.set('Todavía no se lee bien. Busca más luz, acércate y tómala otra vez.'); return; }
+      const url = await firstValueFrom(this.cloud.subir(f.archivo, 'facturas'));
+      await firstValueFrom(this.cS.cambiarFoto(c.idComprobante, url));
+      this.malas = 0;
+      this.ui.exito('¡Foto cambiada! Gracias');
+      this.cargarMios();
+    } catch { this.error.set('No se pudo cambiar la foto. Revisa tu internet y prueba otra vez.'); }
+    finally { this.cambiando.set(0); }
   }
 
   // ===== Paso 1: la foto =====
