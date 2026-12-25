@@ -103,9 +103,9 @@ export class Reportarcomponent implements OnInit {
         this.reportes.update((l) => [...l, g]);
         // Le llega a la delegada (y al administrativo) en sus notificaciones
         const destino = this.usuarias().filter((u) => u.enabled && u.id !== yo.id && (u.roles ?? []).some((r) => r === 'DELEGADA' || r === 'ADMIN')).map((u) => u.id);
-        this.nS.avisarVarias(destino, 'DESPENSA', `${yo.apodo} reportó: ${p.nombre} · ${tipoRep(this.tipo()).texto.toLowerCase()}.${this.tipo() === 'AGOTADO' ? ' Ya está en la lista de compras.' : ''}`, g.idReporte).subscribe();
+        this.nS.avisarVarias(destino, 'DESPENSA', `${yo.apodo} reportó: ${p.nombre} · ${tipoRep(this.tipo()).texto.toLowerCase()}.${this.tipo() !== 'AGOTADO' || p.compra === 'OCASION' ? '' : p.compra === 'MAKRO' ? ' Está en la lista de Makro; si urge, decide si se compra antes.' : ' Ya está en la lista de la semana.'}`, g.idReporte).subscribe();
         this.texto = '';
-        this.ui.exito(g.tipo === 'AGOTADO' ? `${p.nombre} ya está en la lista de compras` : 'Reporte enviado. La delegada ya lo puede ver.');
+        this.ui.exito(g.tipo === 'AGOTADO' ? p.compra === 'MAKRO' ? `${p.nombre} entró a la lista de Makro. Ya le avisamos a la administración.` : p.compra === 'OCASION' ? 'Reporte enviado.' : `${p.nombre} ya está en la lista de la semana` : 'Reporte enviado. La delegada ya lo puede ver.');
       },
       error: (e) => { this.enviando.set(false); this.ui.error(textoError(e, 'No se pudo enviar el reporte.')); },
     });

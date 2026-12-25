@@ -9,7 +9,7 @@ import { Movimientosservice } from '../../services/movimientosservice';
 import { Reportesdespensaservice } from '../../services/reportesdespensaservice';
 import { Restriccionservice } from '../../services/restriccionservice';
 import { Usersservice } from '../../services/usersservice';
-import { ProductoDTO } from '../../models/ProductoDTO';
+import { LUGARES_COMPRA, ProductoDTO } from '../../models/ProductoDTO';
 import { InventarioMensualDTO } from '../../models/InventarioMensualDTO';
 import { RestriccionAlimentariaDTO } from '../../models/RestriccionAlimentariaDTO';
 import { UsersListDTO } from '../../models/UsersListDTO';
@@ -26,6 +26,8 @@ const igual = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLo
 const OPC = (l: { valor: string; texto: string }[]): Opcion[] => l.map((t) => ({ valor: t.valor, texto: t.texto }));
 
 // Mockup 05_modulo_24: Productos · /api/productos
+const lugarCorto = (v: string | null) => (v === 'MERCADO' ? 'Mercado' : v === 'OCASION' ? 'Celebraciones' : 'Makro');
+
 export function configProductos(): ConfigCrud {
   const pS = inject(Productosservice);
   let todos: ProductoDTO[] = [];
@@ -40,6 +42,7 @@ export function configProductos(): ConfigCrud {
     columnas: [
       { campo: 'nombre', titulo: 'Producto' },
       { campo: 'categoria', titulo: 'Categoría' },
+      { campo: 'compra', titulo: 'Se compra en', valor: (p) => lugarCorto(p.compra) },
       { campo: 'stockEstimado', titulo: 'Stock', valor: (p) => cant(p.stockEstimado, p.unidad) },
       { campo: 'stockMinimo', titulo: 'Mínimo', valor: (p) => cant(p.stockMinimo, p.unidad) },
       { campo: 'estado', titulo: 'Estado', tipo: 'chip', valor: (p) => (porAgotarse(p) ? 'BAJO' : 'BIEN'), chip: (p) => (porAgotarse(p) ? 't-mal' : 't-ok') },
@@ -48,6 +51,7 @@ export function configProductos(): ConfigCrud {
     campos: [
       { campo: 'nombre', label: 'Nombre', tipo: 'texto', requerido: true, max: 100, completo: true },
       { campo: 'categoria', label: 'Categoría', tipo: 'texto', requerido: true, max: 50, sugerencias: CATEGORIAS_PRODUCTO, porDefecto: () => 'Abarrotes' },
+      { campo: 'compra', label: '¿Dónde se compra?', tipo: 'select', requerido: true, opciones: () => LUGARES_COMPRA, porDefecto: () => 'MAKRO', ayuda: 'Así entra sola a la lista que le toca.' },
       { campo: 'unidad', label: 'Unidad', tipo: 'texto', requerido: true, max: 20, sugerencias: UNIDADES, porDefecto: () => 'kg' },
       { campo: 'stockEstimado', label: 'Stock inicial', tipo: 'numero', requerido: true, porDefecto: () => 0, bloqueadoAlEditar: true,
         ayuda: 'Después solo cambia con movimientos (ingreso, salida o ajuste).' },
@@ -58,6 +62,7 @@ export function configProductos(): ConfigCrud {
     ],
     filtros: [
       { texto: 'Por categoría', opciones: () => [...new Set(todos.map((p) => p.categoria))].sort().map((c) => ({ valor: c, texto: c })), cumple: (p, v) => p.categoria === v },
+      { texto: 'Se compra en', opciones: () => LUGARES_COMPRA, cumple: (p, v) => p.compra === v },
       { texto: 'Estado', opciones: () => [{ valor: 'bajo', texto: 'Por agotarse' }, { valor: 'bien', texto: 'Con stock' }, { valor: 'off', texto: 'Inactivos' }],
         cumple: (p, v) => (v === 'off' ? !p.activo : v === 'bajo' ? porAgotarse(p) : !porAgotarse(p)) },
     ],

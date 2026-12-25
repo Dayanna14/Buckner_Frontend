@@ -10,7 +10,7 @@
       </select>
     </label>
     <label class="campo-m chico"><span>¿Para cuántas?</span><input type="number" min="1" max="100" [ngModel]="personas()" (ngModelChange)="personas.set($event)" (change)="calcular()" /></label>
-    <button class="btn-m" [disabled]="!idMenu() || creando() || !porComprar().length || !!yaExiste()" (click)="crear()"><mat-icon>playlist_add</mat-icon>{{ creando() ? 'Creando…' : 'Crear la lista' }}</button>
+    <button class="btn-m" [disabled]="!idMenu() || creando() || !(porComprar().length + faltaMakro().length) || !!yaExiste()" (click)="crear()"><mat-icon>playlist_add</mat-icon>{{ creando() ? 'Creando…' : 'Crear la lista' }}</button>
   </section>
 
   @if (yaExiste(); as l) {
@@ -25,14 +25,21 @@
   } @else {
     <div class="dos-col">
       <section class="tarj">
-        <div class="tarj-t"><span class="ico naranja"><mat-icon>shopping_cart</mat-icon></span><h2>Hay que comprar</h2><span class="enl">{{ porComprar().length }}</span></div>
+        <div class="tarj-t"><span class="ico naranja"><mat-icon>shopping_cart</mat-icon></span><h2>Para el mercado</h2><span class="enl">{{ porComprar().length }}</span></div>
         @for (c of porComprar(); track c.idProducto) {
           <div class="fila-m">
             <span class="txt"><strong>{{ c.producto }}</strong><small>Se necesita {{ num(c.cantidadNecesaria) }} {{ c.unidad }} · quedarán {{ num(c.existenciaConfirmada) }}@if (!c.verificado) { (por comprobar) }</small></span>
             <span class="cant">{{ num(c.cantidadPorComprar) }} {{ c.unidad }}</span>
           </div>
         } @empty {
-          <p class="vacio-m">{{ calculando() ? 'Calculando…' : 'Con lo que hay en la despensa alcanza.' }}</p>
+          <p class="vacio-m">{{ calculando() ? 'Calculando…' : 'No falta nada del mercado.' }}</p>
+        }
+        @if (faltaMakro().length) {
+          <div class="tarj-t"><span class="ico"><mat-icon>store</mat-icon></span><h2>Falta de Makro</h2><span class="enl">{{ faltaMakro().length }}</span></div>
+          @for (c of faltaMakro(); track c.idProducto) {
+            <div class="fila-m"><span class="txt"><strong>{{ c.producto }}</strong><small>Se necesita {{ num(c.cantidadNecesaria) }} {{ c.unidad }} · quedarán {{ num(c.existenciaConfirmada) }}</small></span><span class="cant">{{ num(c.cantidadPorComprar) }} {{ c.unidad }}</span></div>
+          }
+          <div class="nota-m"><mat-icon>info</mat-icon><span>Van a la lista de Makro, no a la de la semana. La administración recibe el aviso.</span></div>
         }
       </section>
       <section class="tarj">

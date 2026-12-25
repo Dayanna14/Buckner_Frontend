@@ -1,11 +1,9 @@
 /* Precios: piezas comunes en styles.css */
-.pre { display:flex; align-items:center; gap:12px; width:100%; box-sizing:border-box; padding:8px; border:1.5px solid transparent; border-radius:var(--r-fila); background:none; color:var(--c-texto); text-align:left; font:inherit; cursor:pointer; }
+.pre { display:flex; align-items:center; gap:12px; width:100%; box-sizing:border-box; padding:8px; border:1.5px solid transparent; border-radius:var(--r-fila); background:none; color:var(--c-texto); text-align:left; text-decoration:none; font:inherit; cursor:pointer; }
 .pre:hover, .pre.on { background:var(--c-fila); border-color:var(--c-borde); }
-.pre.quieta { cursor:default; padding:0; background:none; border-color:transparent; }
 .txt { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; overflow-wrap:anywhere; }
 .pre strong { font:800 15px Nunito,sans-serif; }
 .pre small { font:600 13px Nunito,sans-serif; color:var(--c-gris); }
 .der { display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
 .der b { font:800 15px Nunito,sans-serif; white-space:nowrap; color:var(--c-texto); }
-.nota-m.amarillo { background:var(--chip-amarillo-bg); color:#6b4a00; }
 #tiendas { scroll-margin-top:80px; }

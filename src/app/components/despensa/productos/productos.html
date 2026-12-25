@@ -48,7 +48,7 @@
           <span class="ico dur grande-i"><mat-icon>{{ iconoCat(p.categoria) }}</mat-icon></span>
           <div class="nom-p">
             <h2>{{ p.nombre }}</h2>
-            <p>{{ p.categoria }}@if (p.codigoBarras) { · código {{ p.codigoBarras }} }</p>
+            <p>{{ p.categoria }} · {{ lugar(p) }}@if (p.codigoBarras) { · código {{ p.codigoBarras }} }</p>
           </div>
         </div>
         <div class="stock" [class.bajo]="bajo(p)">
@@ -122,6 +122,11 @@
         <input id="pca" class="in" [(ngModel)]="form.categoria" maxlength="50" list="l-cat" [class.mal]="errores['categoria']" />
         <datalist id="l-cat">@for (c of categoriasSug; track c) { <option [value]="c"></option> }</datalist>
         @if (errores['categoria']) { <div class="err"><mat-icon>error</mat-icon>{{ errores['categoria'] }}</div> }
+      </div>
+      <div class="campo">
+        <label class="l" for="plu">¿Dónde se compra?</label>
+        <select id="plu" class="in" [(ngModel)]="form.compra" [class.mal]="errores['compra']"><option [ngValue]="null">Elige…</option>@for (l of lugares; track l.valor) { <option [ngValue]="l.valor">{{ l.texto }}</option> }</select>
+        @if (errores['compra']) { <div class="err"><mat-icon>error</mat-icon>{{ errores['compra'] }}</div> }
       </div>
       <div class="campo">
         <label class="l" for="pu">Unidad</label>

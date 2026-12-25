@@ -11,7 +11,7 @@ import { Productosrestriccionservice } from '../../../services/productosrestricc
 import { Restriccionservice } from '../../../services/restriccionservice';
 import { Openfoodfactsservice } from '../../../services/openfoodfactsservice';
 import { Loginservice } from '../../../services/loginservice';
-import { ProductoDTO } from '../../../models/ProductoDTO';
+import { LUGARES_COMPRA, ProductoDTO } from '../../../models/ProductoDTO';
 import { ProductoRestriccionDTO } from '../../../models/ProductoRestriccionDTO';
 import { RestriccionAlimentariaDTO } from '../../../models/RestriccionAlimentariaDTO';
 import { CATEGORIAS_PRODUCTO, Choques, GrupoRestriccion, UNIDADES, agrupar, cant, iconoCategoria, num, porAgotarse, usuariasTexto } from '../../cocina/cocina-util';
@@ -71,6 +71,8 @@ export class Productoscomponent implements OnInit {
 
   // Formulario del diálogo
   form: ProductoDTO = new ProductoDTO();
+  readonly lugares = LUGARES_COMPRA;
+  lugar(p: ProductoDTO): string { return this.lugares.find((l) => l.valor === p.compra)?.texto ?? ''; }
   esNuevo = true;
   errores: Record<string, string> = {};
   errorDlg = signal<string | null>(null);
@@ -197,6 +199,7 @@ export class Productoscomponent implements OnInit {
     else if (this.productos().some((x) => x.idProducto !== f.idProducto && x.nombre.trim().toLowerCase() === f.nombre.toLowerCase())) e['nombre'] = 'Ya existe un producto con ese nombre.';
     if (!f.categoria) e['categoria'] = 'Escribe la categoría.';
     else if (f.categoria.length > 50) e['categoria'] = 'Máximo 50 caracteres.';
+    if (!f.compra) e['compra'] = 'Elige dónde se compra.';
     if (!f.unidad) e['unidad'] = 'Elige la unidad.';
     else if (f.unidad.length > 20) e['unidad'] = 'Máximo 20 caracteres.';
     if (this.esNuevo && (f.stockEstimado == null || (f.stockEstimado as any) === '')) e['stockEstimado'] = 'Escribe cuánto hay ahora (0 si no hay).';

@@ -36,12 +36,10 @@
           </section>
         }
         <section class="tarj">
-          <div class="tarj-t"><span class="ico naranja"><mat-icon>shopping_cart</mat-icon></span><h2>La próxima lista</h2>@if (lista(); as l) { <a [routerLink]="['/compras/productos', l.idLista]">Ver lista</a> }</div>
-          @if (!costo().productos) { <p class="vacio-m">No hay nada pendiente por comprar.</p> }
-          @else {
-            <div class="pre quieta"><span class="ico amarillo"><mat-icon>attach_money</mat-icon></span><span class="txt"><strong>{{ costo().faltan < costo().productos ? 'Costaría cerca de ' + (costo().total | currency: 'PEN' : 'S/ ' : '1.2-2') : 'Todavía no se puede calcular' }}</strong><small>{{ costo().productos }} {{ costo().productos === 1 ? 'producto' : 'productos' }}, {{ costo().faltan < costo().productos ? 'con los últimos precios' : 'sin precios todavía' }}</small></span></div>
-            @if (costo().faltan && costo().faltan < costo().productos) { <div class="nota-m amarillo"><mat-icon>help</mat-icon><span>Es una referencia: falta el precio de {{ costo().faltan }} {{ costo().faltan === 1 ? 'producto' : 'productos' }}.</span></div> }
-          }
+          <div class="tarj-t"><span class="ico naranja"><mat-icon>shopping_cart</mat-icon></span><h2>Las próximas compras</h2></div>
+          @for (x of costos(); track x.lista.idLista) {
+            <a class="pre" [routerLink]="['/compras/productos', x.lista.idLista]"><span class="ico amarillo"><mat-icon>{{ x.nombre === 'Makro' ? 'store' : 'shopping_basket' }}</mat-icon></span><span class="txt"><strong>{{ x.nombre }}: {{ x.c.faltan < x.c.productos ? 'cerca de ' + (x.c.total | currency: 'PEN' : 'S/ ' : '1.2-2') : 'sin precios todavía' }}</strong><small>{{ x.c.productos }} {{ x.c.productos === 1 ? 'producto' : 'productos' }}@if (x.c.faltan && x.c.faltan < x.c.productos) { · falta el precio de {{ x.c.faltan }} }</small></span><mat-icon>chevron_right</mat-icon></a>
+          } @empty { <p class="vacio-m">No hay nada pendiente por comprar.</p> }
         </section>
       </div>
     </div>

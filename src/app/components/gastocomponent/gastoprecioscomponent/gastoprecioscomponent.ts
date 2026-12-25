@@ -3,7 +3,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { catchError, forkJoin, of, switchMap } from 'rxjs';
+import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { PrecioProductoDTO } from '../../../models/CompraProductoDTO';
 import { ItemListaCompraListDTO } from '../../../models/ItemListaCompraListDTO';
 import { ListaCompraListDTO } from '../../../models/ListaCompraListDTO';
@@ -32,8 +32,7 @@ export class Gastoprecioscomponent implements OnInit {
   error = signal('');
   historial = signal<PrecioProductoDTO[]>([]);
   productos = signal<ProductoDTO[]>([]);
-  lista = signal<ListaCompraListDTO | null>(null);
-  items = signal<ItemListaCompraListDTO[]>([]);
+  proximas = signal<{ lista: ListaCompraListDTO; items: ItemListaCompraListDTO[] }[]>([]); // la de la semana y la de Makro
   elegido = signal<number | null>(null);
   busca = signal('');
   todos = signal(false);
@@ -47,7 +46,7 @@ export class Gastoprecioscomponent implements OnInit {
   visibles = computed(() => (this.todos() || this.busca() ? this.filtrados() : this.filtrados().slice(0, 12)));
   producto = computed(() => this.productos().find((p) => p.idProducto === this.elegido()) ?? null);
   tiendas = computed(() => (this.elegido() ? tiendasDe(this.historial(), this.elegido()!) : []));
-  costo = computed(() => costoLista(this.items(), this.historial()));
+  costos = computed(() => this.proximas().map((x) => ({ ...x, nombre: x.lista.tipo === 'MAKRO' ? 'Makro' : 'Mercado', c: costoLista(x.items, this.historial()) })).filter((x) => x.c.productos));
 
   ngOnInit(): void { this.cargar(); }
 
@@ -58,18 +57,18 @@ export class Gastoprecioscomponent implements OnInit {
       h: this.cpS.historial(), p: this.pS.list(),
       l: this.lS.list().pipe(
         switchMap((l) => {
-          // La próxima compra de la casa; si no hay, la última que sigue abierta
-          const abiertas = l.filter((x) => !x.cerrada && x.tipo !== 'PERSONAL').sort((a, b) => a.fecha.localeCompare(b.fecha));
-          const lista = abiertas.find((x) => x.fecha >= hoyISO()) ?? abiertas[abiertas.length - 1] ?? null;
-          this.lista.set(lista);
-          return lista ? this.iS.listarPorLista(lista.idLista) : of([] as ItemListaCompraListDTO[]);
+          // La próxima de cada tipo; si no hay, la última que sigue abierta
+          const abiertas = l.filter((x) => !x.cerrada).sort((a, b) => a.fecha.localeCompare(b.fecha));
+          const proxima = (de: ListaCompraListDTO[]) => de.find((x) => x.fecha >= hoyISO()) ?? de[de.length - 1];
+          const dos = [proxima(abiertas.filter((x) => x.tipo !== 'MAKRO')), proxima(abiertas.filter((x) => x.tipo === 'MAKRO'))].filter((x) => !!x);
+          return dos.length ? forkJoin(dos.map((lista) => this.iS.listarPorLista(lista.idLista).pipe(map((items) => ({ lista, items }))))) : of([]);
         }),
-        catchError(() => of([] as ItemListaCompraListDTO[]))),
+        catchError(() => of([] as { lista: ListaCompraListDTO; items: ItemListaCompraListDTO[] }[]))),
     }).subscribe({
       next: ({ h, p, l }) => {
         this.historial.set(h);
         this.productos.set(p);
-        this.items.set(l);
+        this.proximas.set(l);
         // Empieza con uno que se haya comprado en varias tiendas
         const c = this.lCambios();
         this.elegido.set((c.find((x) => tiendasDe(h, x.p.idProducto!).length > 1) ?? c[0])?.p.idProducto ?? null);

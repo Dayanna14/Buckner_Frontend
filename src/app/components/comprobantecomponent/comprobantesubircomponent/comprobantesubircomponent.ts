@@ -211,7 +211,9 @@ export class Comprobantesubircomponent implements OnInit, OnDestroy {
     // La compra de la casa más cercana a la fecha del comprobante (hasta 6 días antes o después)
     const dia = (f: string) => new Date(f.slice(0, 10) + 'T00:00:00').getTime() / 86_400_000;
     const lejos = (l: ListaCompraListDTO) => Math.abs(dia(l.fecha) - dia(this.d().fecha || this.hoy));
-    const actual = this.listas().filter((l) => lejos(l) <= 6).sort((x, y) => lejos(x) - lejos(y))[0];
+    // La factura de Makro va con la lista del mes; las demás, con la de la semana
+    const enMakro = /MAKRO/i.test(this.d().razonSocial ?? '');
+    const actual = this.listas().filter((l) => (l.tipo === 'MAKRO') === enMakro && (enMakro || lejos(l) <= 6)).sort((x, y) => lejos(x) - lejos(y))[0];
     this.d.update((x) => ({
       ...x, idCategoria: g.idCategoria,
       detalle: this.detalleTocado ? x.detalle : 'Compra de ' + g.nombre.toLowerCase(),

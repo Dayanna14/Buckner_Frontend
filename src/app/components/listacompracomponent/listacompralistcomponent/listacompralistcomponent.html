@@ -6,6 +6,7 @@
         </div>
         <div class="botones">
             <button mat-stroked-button routerLink="/compras/rendiciones"><mat-icon>payments</mat-icon> Rendiciones</button>
+            <button mat-stroked-button [disabled]="armando" (click)="armarMakro()"><mat-icon>store</mat-icon> Lista de Makro</button>
             <button mat-stroked-button routerLink="/compras/generar"><mat-icon>auto_awesome</mat-icon> Desde el menú</button>
             <button mat-flat-button class="btn-registrar" routerLink="/compras/insertar"><mat-icon>add</mat-icon> Registrar lista de compras</button>
         </div>

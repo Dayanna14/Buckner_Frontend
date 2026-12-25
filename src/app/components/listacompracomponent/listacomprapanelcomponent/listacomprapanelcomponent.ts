@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ListaCompraListDTO } from '../../../models/ListaCompraListDTO';
@@ -36,7 +36,10 @@ export class Listacomprapanelcomponent implements OnInit {
   comprobantes: ComprobanteListDTO[] = [];
   tipo: string = '';
 
+  armando: boolean = false;
+
   constructor(
+    private router: Router,
     private lS: Listacompraservice,
     private iS: Itemlistacompraservice,
     private pmS: Platomenuservice,
@@ -120,6 +123,16 @@ export class Listacomprapanelcomponent implements OnInit {
     this.iS.update(dto).subscribe({
       next: () => { i.estado = dto.estado; this.cdr.detectChanges(); },
       error: (err) => this.notificar(err?.error?.message ?? 'No se pudo cambiar', 'error'),
+    });
+  }
+
+  // La compra del mes: la arma o la completa, y la abre
+  armarMakro(): void {
+    if (this.armando) return;
+    this.armando = true;
+    this.lS.armarMakro().subscribe({
+      next: (l) => { this.armando = false; this.router.navigate(['/compras/productos', l.idLista]); },
+      error: (e) => { this.armando = false; this.notificar(e?.error?.message ?? 'No se pudo armar la lista de Makro', 'error'); this.cdr.detectChanges(); },
     });
   }
 

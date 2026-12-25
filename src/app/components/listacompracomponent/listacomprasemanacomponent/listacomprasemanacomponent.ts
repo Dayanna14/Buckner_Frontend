@@ -46,6 +46,7 @@ export class Listacomprasemanacomponent implements OnInit {
   miId: number = 0;
   lista: ListaCompraListDTO | null = null;
   items: ItemListaCompraListDTO[] = [];
+  makro: ItemListaCompraListDTO[] = []; // lo que falta de la compra del mes
   boletas: ComprobanteListDTO[] = [];
   dinero: EntregaDineroListDTO[] = [];
   agotados = new Set<number>();
@@ -101,9 +102,12 @@ export class Listacomprasemanacomponent implements OnInit {
         this.boletas = [...boletas].sort((a, b) => (b.fecha ?? '').localeCompare(a.fecha ?? '') || b.idComprobante - a.idComprobante);
         this.agotados = new Set(agotados.map((p) => p.idProducto));
         // La lista vigente: la abierta más reciente que ya empezó (o la próxima)
-        const abiertas = listas.filter((l) => !l.cerrada).sort((a, b) => b.fecha.localeCompare(a.fecha));
+        const abiertas = listas.filter((l) => !l.cerrada && l.tipo !== 'MAKRO').sort((a, b) => b.fecha.localeCompare(a.fecha));
         this.lista = abiertas.find((x) => x.fecha <= this.hoy) ?? abiertas[abiertas.length - 1] ?? null;
         this.cargando = false;
+        // La de Makro es del mes: se mira aparte
+        const makro = listas.filter((l) => !l.cerrada && l.tipo === 'MAKRO').sort((a, b) => b.fecha.localeCompare(a.fecha))[0];
+        if (makro) this.iS.listarPorLista(makro.idLista).pipe(catchError(() => of([] as ItemListaCompraListDTO[]))).subscribe((l) => { this.makro = l.filter((i) => i.estado !== 'COMPRADO'); this.cdr.detectChanges(); });
         this.armar();
         if (this.lista) this.listarLista(this.lista.idLista);
       },
@@ -147,6 +151,10 @@ export class Listacomprasemanacomponent implements OnInit {
     this.gastado = this.boletas.filter((b) => b.idLista === this.lista?.idLista).reduce((s, b) => s + Number(b.total ?? 0), 0);
     this.pendientes = this.items.filter((i) => i.estado !== 'COMPRADO').length;
     this.cdr.detectChanges();
+  }
+
+  get nombresMakro(): string {
+    return this.makro.map((i) => i.nombreProducto).join(', ') + '.';
   }
 
   marcar(i: ItemListaCompraListDTO): void {

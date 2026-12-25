@@ -50,6 +50,7 @@
           } @empty {
             <div class="vacio">La lista está vacía.</div>
           }
+          @if (makro.length) { <details class="makro"><summary><mat-icon>store</mat-icon>Para Makro, a inicio de mes: {{ makro.length }}</summary><p class="ayuda">{{ nombresMakro }}</p></details> }
           @if (items.length) { <p class="ayuda">{{ pendientes === 0 ? '¡Ya compraron todo!' : 'Faltan ' + pendientes + ' producto' + (pendientes === 1 ? '' : 's') + '.' }}</p> }
         }
       </section>

@@ -5,7 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { ListaCompraListDTO } from '../../../models/ListaCompraListDTO';
 import { Listacompraservice } from '../../../services/listacompraservice';
@@ -24,7 +24,10 @@ export class Listacompralistcomponent implements OnInit {
   @ViewChild('dialogEliminar') dialogEliminar!: TemplateRef<any>;
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
+  armando: boolean = false;
+
   constructor(
+    private router: Router,
     private xS: Listacompraservice,
     private loginService: Loginservice,
     private dialog: MatDialog,
@@ -49,6 +52,16 @@ export class Listacompralistcomponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: () => this.notificar('No se pudo cargar la lista', 'error'),
+    });
+  }
+
+  // La compra del mes: la arma o la completa, y la abre
+  armarMakro(): void {
+    if (this.armando) return;
+    this.armando = true;
+    this.xS.armarMakro().subscribe({
+      next: (l) => { this.armando = false; this.router.navigate(['/compras/productos', l.idLista]); },
+      error: (e) => { this.armando = false; this.notificar(e?.error?.message ?? 'No se pudo armar la lista de Makro', 'error'); this.cdr.detectChanges(); },
     });
   }
 

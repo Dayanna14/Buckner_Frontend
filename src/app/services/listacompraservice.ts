@@ -59,6 +59,11 @@ export class Listacompraservice {
     return this.http.post<ListaCompraListDTO>(`${this.apiURL}/generar`, null, { params });
   }
 
+  // La compra del mes: crea la lista de Makro o completa la que ya está
+  armarMakro(): Observable<ListaCompraListDTO> {
+    return this.http.post<ListaCompraListDTO>(`${this.apiURL}/makro`, null);
+  }
+
   calculo(idMenuSemanal: number, personas: number | null): Observable<CalculoCompraDTO[]> {
     const params: Record<string, number> = personas ? { idMenuSemanal, personas } : { idMenuSemanal };
     return this.http.get<CalculoCompraDTO[]>(`${this.apiURL}/calculo`, { params });

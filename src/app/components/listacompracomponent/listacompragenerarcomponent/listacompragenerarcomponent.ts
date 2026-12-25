@@ -83,7 +83,8 @@ export class Listacompragenerarcomponent implements OnInit {
     return this.listas().find((l) => l.tipo === 'SEMANAL' && l.fecha === domingo) ?? null;
   });
 
-  readonly porComprar = computed(() => this.calculo().filter((c) => Number(c.cantidadPorComprar) > 0));
+  readonly porComprar = computed(() => this.calculo().filter((c) => Number(c.cantidadPorComprar) > 0 && c.compra !== 'MAKRO'));
+  readonly faltaMakro = computed(() => this.calculo().filter((c) => Number(c.cantidadPorComprar) > 0 && c.compra === 'MAKRO'));
   readonly alcanza = computed(() => this.calculo().filter((c) => Number(c.cantidadPorComprar) <= 0));
 
   crear(): void {
