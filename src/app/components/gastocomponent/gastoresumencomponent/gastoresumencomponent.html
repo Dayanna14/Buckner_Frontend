@@ -10,6 +10,7 @@
     <a class="btn-m" routerLink="/facturas/subir"><mat-icon>add</mat-icon>Subir comprobante</a>
     <a class="btn-m sec" routerLink="/gastos/dinero" [queryParams]="{ mes: mes() }"><mat-icon>attach_money</mat-icon>Dinero y saldo</a>
     <a class="btn-m sec" routerLink="/gastos/cerrar" [queryParams]="{ mes: mes() }"><mat-icon>{{ cerrado() ? 'download' : 'lock' }}</mat-icon>{{ cerrado() ? 'Ver el informe' : 'Cerrar el mes' }}</a>
+    <a class="btn-m sec" routerLink="/gastos/precios"><mat-icon>bar_chart</mat-icon>Precios</a>
   </div>
 
   @if (error()) {

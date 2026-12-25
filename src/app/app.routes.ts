@@ -85,6 +85,7 @@ import { Gastocomponent } from './components/gastocomponent/gastocomponent';
 import { Gastoresumencomponent } from './components/gastocomponent/gastoresumencomponent/gastoresumencomponent';
 import { Gastoinsertcomponent } from './components/gastocomponent/gastoinsertcomponent/gastoinsertcomponent';
 import { Gastodinerocomponent } from './components/gastocomponent/gastodinerocomponent/gastodinerocomponent';
+import { Gastoprecioscomponent } from './components/gastocomponent/gastoprecioscomponent/gastoprecioscomponent';
 import { Gastocerrarcomponent } from './components/gastocomponent/gastocerrarcomponent/gastocerrarcomponent';
 import { Gastolistcomponent } from './components/gastocomponent/gastolistcomponent/gastolistcomponent';
 import { configCategorias } from './components/gastocomponent/gasto.config';
@@ -381,6 +382,7 @@ export const routes: Routes = [
       { path: '', component: Gastoresumencomponent },
       { path: 'registrar', component: Gastoinsertcomponent, title: 'RedBeca | Registrar gasto' },
       { path: 'dinero', component: Gastodinerocomponent, title: 'RedBeca | Dinero y saldo' },
+      { path: 'precios', component: Gastoprecioscomponent, title: 'RedBeca | Precios' },
       { path: 'cerrar', component: Gastocerrarcomponent, title: 'RedBeca | Cerrar el mes' },
       { path: 'todos', component: Gastolistcomponent, title: 'RedBeca | Todos los gastos' },
       { path: 'detalle/:id', component: Gastodetallecomponent, title: 'RedBeca | Gasto' },

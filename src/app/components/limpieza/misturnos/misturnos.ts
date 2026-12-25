@@ -94,6 +94,7 @@ export class Misturnoscomponent implements OnInit {
     return this.mios().filter((t) => t.tipoActividad === 'COCINA' && t.estado === 'PENDIENTE' && t.fechaProgramada <= hoyISO() && t.fechaProgramada >= aISO(ayer))
       .sort((a, b) => a.fechaProgramada.localeCompare(b.fechaProgramada))[0] ?? null;
   });
+  readonly otraComida = signal(false); // no se cocinó lo del menú: no se descuenta
   readonly esDeHoy = (t: TurnoDTO) => t.fechaProgramada === hoyISO();
   readonly compraPorCerrar = computed(() => this.mios().find((t) => t.tipoActividad === 'COMPRAS' && t.estado === 'PENDIENTE' && this.esEstaSemana(t) && t.fechaProgramada >= hoyISO()) ?? null);
 
@@ -102,12 +103,13 @@ export class Misturnoscomponent implements OnInit {
     if (this.guardando()) return;
     this.guardando.set(true);
     const fotos = t.tipoActividad === 'COCINA' ? this.fotosCocina().join(' ') : null;
-    this.tS.cumplir(t.idTurno!, fotos).subscribe({
+    this.tS.cumplir(t.idTurno!, fotos, null, t.tipoActividad === 'COCINA' && this.otraComida()).subscribe({
       next: (n) => {
         this.guardando.set(false);
         this.fotosCocina.set([]);
+        this.otraComida.set(false);
         this.d.update((d) => (d ? { ...d, turnos: d.turnos.map((x) => (x.idTurno === n.idTurno ? n : x)) } : d));
-        this.ui.exito(mensaje);
+        this.ui.exito(n.platosDescontados?.length ? `¡Gracias! Ya bajé de la despensa lo de ${n.platosDescontados.join(' y ')}.` : mensaje);
       },
       error: (e) => { this.guardando.set(false); this.ui.error(textoError(e, 'No se pudo marcar.')); },
     });

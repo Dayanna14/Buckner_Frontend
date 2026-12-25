@@ -22,6 +22,11 @@ export class Compraproductoservice {
     return this.http.get<PrecioProductoDTO[]>(`${this.apiURL}/precios`);
   }
 
+  // Todos los precios de los últimos seis meses, del más antiguo al más nuevo
+  historial(): Observable<PrecioProductoDTO[]> {
+    return this.http.get<PrecioProductoDTO[]>(`${this.apiURL}/historial`);
+  }
+
   // Productos de la lista que ya subieron a la despensa
   yaIngresados(idLista: number): Observable<number[]> {
     return this.http.get<number[]>(`${this.apiURL}/lista/${idLista}`);

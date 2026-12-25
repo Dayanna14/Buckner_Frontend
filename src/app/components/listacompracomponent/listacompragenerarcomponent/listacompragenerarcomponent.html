@@ -28,7 +28,7 @@
         <div class="tarj-t"><span class="ico naranja"><mat-icon>shopping_cart</mat-icon></span><h2>Hay que comprar</h2><span class="enl">{{ porComprar().length }}</span></div>
         @for (c of porComprar(); track c.idProducto) {
           <div class="fila-m">
-            <span class="txt"><strong>{{ c.producto }}</strong><small>Se necesita {{ num(c.cantidadNecesaria) }} {{ c.unidad }} · hay {{ num(c.existenciaConfirmada) }}@if (!c.verificado) { (por comprobar) }</small></span>
+            <span class="txt"><strong>{{ c.producto }}</strong><small>Se necesita {{ num(c.cantidadNecesaria) }} {{ c.unidad }} · quedarán {{ num(c.existenciaConfirmada) }}@if (!c.verificado) { (por comprobar) }</small></span>
             <span class="cant">{{ num(c.cantidadPorComprar) }} {{ c.unidad }}</span>
           </div>
         } @empty {
@@ -38,11 +38,11 @@
       <section class="tarj">
         <div class="tarj-t"><span class="ico verde"><mat-icon>kitchen</mat-icon></span><h2>Ya alcanza</h2></div>
         @for (c of alcanza(); track c.idProducto) {
-          <div class="fila-m"><span class="txt"><strong>{{ c.producto }}</strong><small>Se necesita {{ num(c.cantidadNecesaria) }} {{ c.unidad }} · hay {{ num(c.existenciaConfirmada) }}</small></span><span class="chip-m verde">Alcanza</span></div>
+          <div class="fila-m"><span class="txt"><strong>{{ c.producto }}</strong><small>Se necesita {{ num(c.cantidadNecesaria) }} {{ c.unidad }} · quedarán {{ num(c.existenciaConfirmada) }}</small></span><span class="chip-m verde">Alcanza</span></div>
         } @empty {
           <p class="vacio-m">{{ calculando() ? 'Calculando…' : 'Nada alcanza con lo que hay.' }}</p>
         }
-        <div class="nota-m gris"><mat-icon>info</mat-icon><span>«Por comprobar»: hace más de un mes que nadie cuenta ese producto. Dale una mirada antes de comprar.</span></div>
+        <div class="nota-m gris"><mat-icon>info</mat-icon><span>«Por comprobar»: hace más de un mes que nadie cuenta ese producto. Dale una mirada antes de comprar. «Quedarán» ya descuenta lo que se cocinará antes de esa semana.</span></div>
       </section>
     </div>
   }

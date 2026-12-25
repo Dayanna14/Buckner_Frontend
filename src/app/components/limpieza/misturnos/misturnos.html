@@ -15,6 +15,7 @@
       <div class="c-cab"><span class="ico dur"><mat-icon>restaurant</mat-icon></span>
         <div><h2>{{ esDeHoy(t) ? 'Hoy te toca la cocina' : 'Falta cerrar la cocina de ayer' }}</h2><p>Al terminar el día, deja la cocina limpia y sube la foto.</p></div></div>
       <app-fotoscasacomponent carpeta="cocina" [max]="4" [(fotos)]="fotosCocina" />
+      <label class="otra"><input type="checkbox" [checked]="otraComida()" (change)="otraComida.set(!otraComida())" />No cocinamos lo del menú</label>
       <div class="cocina-b">
         <button type="button" class="btn" [disabled]="!fotosCocina().length || guardando()" (click)="cumplir(t, '¡Gracias! La cocina quedó registrada.')"><mat-icon>check</mat-icon>Cocina limpia</button>
         <a class="btn sec" routerLink="/pendientes/reportar"><mat-icon>local_dining</mat-icon>Quedaron platos de otra</a>

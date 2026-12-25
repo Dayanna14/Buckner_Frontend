@@ -132,7 +132,7 @@ export class Aprobarmenucomponent implements OnInit {
           } else {
             this.nS.avisar(m.idGeneradoPor, 'MENU', `Se aprobó tu menú ${this.semana(m)}.`, m.idMenuSemanal).subscribe();
           }
-          this.terminar(publicar ? 'Menú publicado. Ya lo ve toda la casa.' : 'Menú aprobado.');
+          this.terminar(publicar ? 'Menú publicado. La lista de compras se armó sola.' : 'Menú aprobado. La lista de compras se armó sola.');
         },
         error: (e) => { this.ui.error(textoError(e, 'No se pudo guardar la decisión.')); this.cargar(); },
       });

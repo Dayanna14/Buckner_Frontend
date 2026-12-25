@@ -1,0 +1,49 @@
+<main class="pagina pagina-clara">
+  <a class="volver-pag" routerLink="/gastos"><mat-icon>chevron_left</mat-icon>Gastos del mes</a>
+  <h1 class="titulo-pag">Precios</h1>
+  <p class="sub-pag">Lo que subió y lo que bajó, según las boletas.</p>
+
+  @if (error()) {
+    <section class="tarj"><p class="vacio-m">{{ error() }}</p><button type="button" class="btn-m suave" (click)="cargar()"><mat-icon>refresh</mat-icon>Probar otra vez</button></section>
+  } @else if (cargando()) { <section class="tarj"><p class="vacio-m">Cargando…</p></section> }
+  @else {
+    <div class="dos-col">
+      <section class="tarj">
+        <div class="tarj-t"><span class="ico"><mat-icon>bar_chart</mat-icon></span><h2>Desde la última compra</h2></div>
+        @if (historial().length) {
+          <label class="campo-m"><span>Buscar un producto</span><input type="search" placeholder="Arroz, papa…" [ngModel]="busca()" (ngModelChange)="busca.set($event)" /></label>
+        }
+        @for (c of visibles(); track c.p.idProducto) {
+          <button type="button" class="pre" [class.on]="elegido() === c.p.idProducto" [attr.aria-pressed]="elegido() === c.p.idProducto" (click)="ver(c.p.idProducto!)">
+            <span class="ico" [class.naranja]="c.pct > 0" [class.verde]="c.pct < 0"><mat-icon>{{ c.pct > 0 ? 'trending_up' : c.pct < 0 ? 'trending_down' : 'schedule' }}</mat-icon></span>
+            <span class="txt"><strong>{{ c.p.nombre }}</strong><small>@if (c.antes && c.pct) { Antes {{ c.antes * medida(c.p.unidad).k | currency: 'PEN' : 'S/ ' : '1.2-2' }} · Ahora {{ c.ahora * medida(c.p.unidad).k | currency: 'PEN' : 'S/ ' : '1.2-2' }} } @else { {{ c.ahora * medida(c.p.unidad).k | currency: 'PEN' : 'S/ ' : '1.2-2' }} } {{ medida(c.p.unidad).por }}</small></span>
+            <span class="chip-m" [class.naranja]="c.pct > 0" [class.verde]="c.pct < 0" [class.gris]="!c.pct">{{ c.pct > 0 ? 'Subió ' + c.pct + ' %' : c.pct < 0 ? 'Bajó ' + -c.pct + ' %' : c.antes ? 'Igual' : 'Primera vez' }}</span>
+          </button>
+        } @empty { <p class="vacio-m">{{ historial().length ? 'No hay compras de ese producto.' : 'Los precios aparecen solos cuando se suben boletas con sus productos.' }}</p> }
+        @if (filtrados().length > visibles().length) { <button type="button" class="btn-m sec" (click)="todos.set(true)">Ver los {{ filtrados().length }}</button> }
+      </section>
+
+      <div class="col">
+        @if (producto(); as p) {
+          <section class="tarj" id="tiendas">
+            <div class="tarj-t"><span class="ico verde"><mat-icon>search</mat-icon></span><h2>¿Dónde cuesta menos? {{ p.nombre }}</h2></div>
+            @for (t of tiendas(); track t.tienda; let k = $index) {
+              <div class="fila-m"><span class="ico" [class.verde]="k === 0"><mat-icon>{{ k === 0 ? 'check_circle' : 'shopping_cart' }}</mat-icon></span>
+                <span class="txt"><strong>{{ t.tienda }}</strong><small>{{ t.fecha | date: "d 'de' MMMM" }}</small></span>
+                <span class="der"><b>{{ t.precio * medida(p.unidad).k | currency: 'PEN' : 'S/ ' : '1.2-2' }}</b>@if (k === 0 && tiendas().length > 1) { <span class="chip-m verde">Cuesta menos</span> }</span></div>
+            }
+            @if (tiendas().length === 1) { <div class="nota-m"><mat-icon>info</mat-icon><span>Solo se compró en una tienda. Cuando se compre en otra, aquí se comparan.</span></div> }
+          </section>
+        }
+        <section class="tarj">
+          <div class="tarj-t"><span class="ico naranja"><mat-icon>shopping_cart</mat-icon></span><h2>La próxima lista</h2>@if (lista(); as l) { <a [routerLink]="['/compras/productos', l.idLista]">Ver lista</a> }</div>
+          @if (!costo().productos) { <p class="vacio-m">No hay nada pendiente por comprar.</p> }
+          @else {
+            <div class="pre quieta"><span class="ico amarillo"><mat-icon>attach_money</mat-icon></span><span class="txt"><strong>{{ costo().faltan < costo().productos ? 'Costaría cerca de ' + (costo().total | currency: 'PEN' : 'S/ ' : '1.2-2') : 'Todavía no se puede calcular' }}</strong><small>{{ costo().productos }} {{ costo().productos === 1 ? 'producto' : 'productos' }}, {{ costo().faltan < costo().productos ? 'con los últimos precios' : 'sin precios todavía' }}</small></span></div>
+            @if (costo().faltan && costo().faltan < costo().productos) { <div class="nota-m amarillo"><mat-icon>help</mat-icon><span>Es una referencia: falta el precio de {{ costo().faltan }} {{ costo().faltan === 1 ? 'producto' : 'productos' }}.</span></div> }
+          }
+        </section>
+      </div>
+    </div>
+  }
+</main>

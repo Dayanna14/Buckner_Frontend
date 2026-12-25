@@ -31,8 +31,8 @@ export class Turnosservice {
   }
 
   // La propia usuaria marca su turno: cocina (con foto), basura o compras
-  cumplir(id: number, urlEvidencia: string | null, comentario: string | null = null): Observable<TurnoDTO> {
-    return this.http.put<TurnoDTO>(`${this.apiURL}/${id}/cumplir`, { urlEvidencia, comentario });
+  cumplir(id: number, urlEvidencia: string | null, comentario: string | null = null, otraComida = false): Observable<TurnoDTO> {
+    return this.http.put<TurnoDTO>(`${this.apiURL}/${id}/cumplir`, { urlEvidencia, comentario, otraComida });
   }
 
   delete(id: number): Observable<void> {

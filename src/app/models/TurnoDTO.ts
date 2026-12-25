@@ -12,4 +12,5 @@ export class TurnoDTO {
   origen: string | null = null;
   urlEvidencia?: string | null = null; // fotos de la cocina limpia, separadas por espacio
   fechaCumplido?: string | null = null;
+  platosDescontados?: string[] | null = null; // al cerrar la cocina: lo que bajó de la despensa
 }

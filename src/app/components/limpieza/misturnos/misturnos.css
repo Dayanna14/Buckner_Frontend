@@ -105,3 +105,5 @@ select.in { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xml
 /* Cierre de la cocina del día */
 .cocina { margin-bottom:20px; border:2px solid #f0a070; }
 .cocina-b { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.otra { display:flex; align-items:center; gap:10px; min-height:44px; font:700 14px Nunito,sans-serif; cursor:pointer; }
+.otra input { width:20px; height:20px; accent-color:#cba2ea; }

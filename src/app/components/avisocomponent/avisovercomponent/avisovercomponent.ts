@@ -87,7 +87,7 @@ export class Avisovercomponent implements OnInit {
   }
 
   icono(tipo: string): string {
-    return { RESPUESTA: 'chat', LIMPIEZA: 'cleaning_services', COMPRA: 'shopping_cart', BOLETA: 'receipt_long', BASURA: 'delete', TURNO: 'event' }[tipo] ?? 'notifications';
+    return { RESPUESTA: 'chat', LIMPIEZA: 'cleaning_services', COMPRA: 'shopping_cart', BOLETA: 'receipt_long', INFORME: 'bar_chart', DESPENSA: 'kitchen', RESTRICCION: 'no_food', BASURA: 'delete', TURNO: 'event' }[tipo] ?? 'notifications';
   }
 
   ahora(): string {
